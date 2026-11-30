@@ -238,7 +238,7 @@
   "use strict";
   const root = document.querySelector("[data-notes]");
   if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const stage = root.querySelector(".pn-stage");
+  const stage = root.querySelector(".pn-plate"); // «прилипающая» плашка: по её высоте считаем запас прокрутки
   const view = root.querySelector(".pp-view");
   const feed = root.querySelector(".pp-feed");
   const items = [...root.querySelectorAll(".pp-item")];
@@ -254,7 +254,10 @@
     root.querySelectorAll("[data-notes-when] li").forEach((li, i) => li.classList.toggle("is-on", i <= s));
     const it = items[s];
     // --pp-safe (в пикселях, без единиц): сколько снизу ленты закрыто, если что-то лежит поверх экрана (сейчас не используется)
-    const safe = parseFloat(getComputedStyle(view).getPropertyValue("--pp-safe")) || 0;
+    let safe = parseFloat(getComputedStyle(view).getPropertyValue("--pp-safe")) || 0;
+    // низ телефона может уходить за нижний край плашки (на невысоких экранах): поднимаем ленту на эту часть
+    const plate = root.querySelector(".pn-plate");
+    if (plate) safe += Math.max(0, view.getBoundingClientRect().bottom - plate.getBoundingClientRect().bottom + 12);
     const shift = it.offsetTop + it.offsetHeight + 14 + safe - view.clientHeight;
     feed.style.transform = "translateY(" + -Math.max(0, shift) + "px)";
   };
@@ -269,4 +272,42 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => { step = -1; onScroll(); });
   update();
+})();
+
+/* ---------- 8 · «Навигатор решений»: стрелка компаса шагает по пяти вопросам ----------
+   Как в сторис: когда карточка на экране, стрелка доходит до номера 1, потом по очереди до 2…5 (шаг 1,6 с),
+   в списке подсвечивается вопрос с тем же номером. На пятом пауза, потом всё сначала. Стрелка крутится всегда вперёд
+   (угол копится), поэтому с пятого номера на первый она проходит круг, а не крутится назад.
+   Вне экрана — пауза. Если в системе отключено движение, стрелка стоит на первом номере, вопросы все одинаковые. */
+(() => {
+  "use strict";
+  const card = document.querySelector("[data-compass]");
+  if (!card) return;
+  const needle = card.querySelector(".nv-needle");
+  const marks = [...card.querySelectorAll(".nv-mark")];
+  const items = [...card.querySelectorAll(".nv-list li")];
+  if (!needle || marks.length !== 5) return;
+  const set = (i, turns) => {
+    needle.style.setProperty("--rot", (turns * 360 + i * 72) + "deg");
+    marks.forEach((m, k) => { m.classList.toggle("is-on", k === i); m.classList.toggle("is-seen", k <= i); });
+    items.forEach((li, k) => li.classList.toggle("is-on", k === i));
+  };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { set(0, 0); return; }
+  card.classList.add("is-anim");
+  needle.style.setProperty("--rot", "-55deg");
+  let step = -1, turns = 0, timer = 0, visible = false;
+  const tick = () => {
+    if (!visible) return;
+    step += 1;
+    if (step > 4) { step = 0; turns += 1; }
+    set(step, turns);
+    timer = setTimeout(tick, step === 4 ? 3200 : 1600);
+  };
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      visible = e.isIntersecting;
+      clearTimeout(timer);
+      if (visible) timer = setTimeout(tick, step < 0 ? 400 : 1600);
+    });
+  }, { threshold: 0.35 }).observe(card);
 })();

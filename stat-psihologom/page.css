@@ -42,11 +42,8 @@ body { margin: 0; background: #f5f5f5; }
    становится прозрачным и под ним проступает обычный серый фон. Прозрачность ставит page.js (раздел 6).
    Тёмное состояние — по умолчанию, чтобы при загрузке ничего не мигало. Без скрипта слой прячет <noscript> в index.html. */
 .ps-backdrop { position: fixed; inset: 0; z-index: 0; opacity: 1; pointer-events: none; will-change: opacity;
-  /* с 30.11: плавный переход от фиолетового сверху справа к почти чёрному внизу слева (тёмный блок сайта #2b2334 посередине).
-     Внизу темно — фиолетовая кнопка там хорошо видна. Цвета: #5e49a6 → #4a3a80 → #2b2334 → #1b1521 */
-  background: linear-gradient(340deg, #1b1521 0%, #2b2334 35%, #4a3a80 78%, #5e49a6 100%); }
-/* полупрозрачные облака на фоне: большие белые силуэты 5 %, неподвижные, растворяются вместе со слоем */
-.ps-backdrop_art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* едва заметный переход: сверху справа чуть светлее и фиолетовее, внизу слева чуть темнее тёмного блока сайта #2b2334 */
+  background: linear-gradient(340deg, #251e2d 0%, #2b2334 45%, #33293f 85%, #372b46 100%); }
 .ps-page { position: relative; z-index: 1; }
 .ps-page *, .ps-page *::before, .ps-page *::after { box-sizing: border-box; }
 .ps-page ::selection { background: #dad6ff; color: #2b2334; }
@@ -54,11 +51,14 @@ body { margin: 0; background: #f5f5f5; }
 
 /* ============ общие размеры и типографика ============ */
 .wa {
-  --pad: 1rem; --sec-y: 3.5rem; --gap: 0.75rem; --head-gap: 2rem;
+  /* --pad: поля страницы от края экрана (шапка, первый экран и все блоки). --plate-pad: внутренние поля тёмных и сиреневых
+     плашек по бокам, --plate-pad-y — сверху и снизу («Давно думаете…», «Что разберём», «Решать за вас не будем», регистрация);
+     одинаковые во всех плашках, по образцу «Давно думаете…» */
+  --pad: 1.125rem; --plate-pad: 1.5rem; --plate-pad-y: 2rem; --sec-y: 3.5rem; --gap: 0.75rem; --head-gap: 2rem;
   --title: 2rem; --sub: 1.125rem; --body: 1rem; --h3: 1.375rem; --big: 1.375rem;
   /* цвета текста ролей v1 на светлом фоне страницы: темнее серого v1, контраст выше 4,5:1 */
   --body-text-color: var(--wa-ink-2); --section-subtitle-color: var(--wa-ink-3);
-  --card-pad: 1rem; --r: 0.75rem;
+  --card-pad: 1.125rem; --r: 0.75rem;
   /* имена переменных, которые читает общий блок записи (скопирован с других вебинаров) */
   --color-accent-primary: var(--wa-accent); --color-accent-hover: var(--wa-accent-hover);
   --color-accent-soft-strong: rgb(255 255 255 / 22%);
@@ -78,10 +78,10 @@ body { margin: 0; background: #f5f5f5; }
 }
 @container stage (min-width: 48rem) {
   .wa { --pad: clamp(1.5rem, 4.76cqi, 5rem); --sec-y: 5rem; --gap: 1rem; --head-gap: 2.625rem;
-        --title: 2.75rem; --sub: 1.25rem; --body: 1.125rem; --h3: 1.5rem; --big: 1.75rem; --card-pad: 1.5rem; --r: 1rem; }
+        --title: 2.75rem; --sub: 1.25rem; --body: 1.125rem; --h3: 1.5rem; --big: 1.75rem; --card-pad: 1.5rem; --plate-pad: 2.5rem; --plate-pad-y: 2.5rem; --r: 1rem; }
 }
 @container stage (min-width: 64.0625rem) {
-  .wa { --sec-y: 6.5rem; --head-gap: 3.5rem; --title: 3.25rem; --sub: 1.375rem; --body: 1.25rem; --h3: 1.5rem; --big: 2rem; --card-pad: 2rem; }
+  .wa { --sec-y: 6.5rem; --head-gap: 3.5rem; --title: 3.25rem; --sub: 1.375rem; --body: 1.25rem; --h3: 1.5rem; --big: 2rem; --card-pad: 2rem; --plate-pad: 3.5rem; --plate-pad-y: 3.5rem; }
 }
 .wa :where(h1, h2, h3, p, ul, ol, li, figure, fieldset, legend) { margin: 0; padding: 0; }
 .wa :where(ul, ol) { list-style: none; }
@@ -112,18 +112,25 @@ body { margin: 0; background: #f5f5f5; }
 /* ---------- 0 · Шапка лендинга: логотип, якоря, кнопка ----------
    Не липкая: на Тильде сверху может стоять шапка сайта. На телефоне и планшете — логотип и кнопка,
    с 1025px — ещё название Академии и якоря по странице. */
-.lh { padding: 0 var(--pad); }
+/* шапка поверх облачков первого экрана: они проплывают под логотипом, кнопкой и облаками-подложкой */
+.lh { position: relative; z-index: 2; padding: 0 var(--pad); }
+.lh-clouds { position: absolute; top: 0; left: 50%; width: max(100%, 160dvh); height: auto; aspect-ratio: 1440 / 160; translate: -50% 0; display: block; pointer-events: none; }
+.lh-in { position: relative; }
+/* телефон и планшет: подложка прижата влево, левое облако лежит под логотипом — анимированные облачка уходят под него
+   и не перекрывают белый логотип. Медиазапрос «до 1024px»: на узком экране своя раскладка подложки */
+@container stage (max-width: 64rem) {
+  .lh-clouds { left: 0; width: 54rem; translate: none; }
+}
 /* цвета шапки и первого экрана: по умолчанию светлые (под ними тёмный слой).
    Когда тёмный слой растворился наполовину, page.js ставит класс is-light-hero на <main> и цвет плавно становится тёмным */
 .ps-page { --hs-head: #fff; --hs-text: var(--wa-on-dark-2); --hs-line: rgb(255 255 255 / 18%); --hs-icon: var(--wa-accent-soft); }
 .ps-page.is-light-hero { --hs-head: var(--wa-ink); --hs-text: var(--wa-ink-2); --hs-line: var(--wa-grey-2); --hs-icon: var(--wa-accent); }
-.lh-logo, .lh-name, .lh-nav a, .wa .hs-title, .hs-lead, .hs-note, .hs-facts li, .hs-facts .ic { transition: color 0.3s ease; }
+.lh-logo, .lh-nav a, .wa .hs-title, .hs-lead, .hs-note, .hs-facts li, .hs-facts .ic { transition: color 0.3s ease; }
 .lh-in { max-width: 95rem; margin-inline: auto; min-height: 4.5rem; display: flex; align-items: center; gap: 1.5rem; }
 .lh-logo { display: inline-flex; align-items: center; gap: 0.75rem; margin-right: auto; text-decoration: none; }
 /* цвет логотипа с повышенной точностью: общее правило для ссылок иначе красит его в тёмный */
 .wa .lh-logo, .wa .lh-logo:visited { color: var(--hs-head) !important; }
 .lh-logo svg { width: 4.25rem; height: 1.45rem; flex: none; display: block; }
-.lh-name { display: none; padding-left: 0.75rem; border-left: 1px solid var(--hs-line); max-width: 10rem; font-size: 1rem; line-height: 1.2; color: var(--hs-text); }
 .lh-nav { display: none; gap: 2rem; }
 .lh-nav a { color: var(--hs-head); font-size: 1rem; font-weight: 500; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .lh-nav a:hover { color: var(--hs-icon); } }
@@ -135,18 +142,18 @@ body { margin: 0; background: #f5f5f5; }
 @media (hover: hover) and (pointer: fine) { .wa .lh-cta:hover { background-color: var(--wa-accent-hover); } }
 @container stage (min-width: 64.0625rem) {
   .lh-in { min-height: 5.5rem; }
-  .lh-name { display: block; }
-  .lh-nav { display: flex; }
+    .lh-nav { display: flex; }
   .wa .lh-cta { min-height: 3rem; padding: 0.625rem 2rem; font-size: 1rem; }
 }
 /* при переходе по якорю блок не прилипает к краю экрана: 32 px сверху, по правилам вёрстки */
 .wa-sec[id] { scroll-margin-top: 2rem; }
 
-/* ---------- 1 · Первый экран спецпроекта: заголовок, подводка, кнопка и факты слева, мысли-облачка справа ----------
+/* ---------- 1 · Первый экран спецпроекта: текст и кнопка, вокруг всплывают мысли-облачка ----------
    Без плашки, на тёмном фоне, который при прокрутке уходит в серый (см. «Тёмный фон» в начале файла).
    Телефон и планшет: шапка и первый экран вместе ровно в высоту экрана (100dvh). Сверху мысли-облачка — они занимают
-   всё свободное место, под ними заголовок, абзац, факты в строку, кнопка. Высота шапки 4.5rem вычтена из высоты экрана.
-   Десктоп (от 1025px): две колонки, текст слева, облачка справа, факты столбиком. */
+   всё свободное место, под ними заголовок, абзац, кнопка с подписью, факты в строку. Высота шапки 4.5rem вычтена из высоты экрана.
+   Десктоп (от 1025px): всё по центру (заголовок, абзац, кнопка, подпись, факты в строку), облачка всплывают по бокам,
+   под текст не заходят: слева шесть мыслей, справа ещё шесть (зеркальные, хвостик справа). */
 .wa-sec.is-hero { display: grid; min-height: calc(100dvh - 4.5rem); padding-bottom: 1rem; }
 .wa-sec.is-hero > .wa-in { display: grid; width: 100%; }
 .hs { display: grid; gap: 0.75rem; grid-template-rows: minmax(8rem, 1fr) auto; grid-template-areas: "thoughts" "copy"; }
@@ -154,13 +161,13 @@ body { margin: 0; background: #f5f5f5; }
 /* спецпроект: заголовок крупнее библиотечного hero_heading (40 px на телефоне → 76 px на десктопе) */
 .wa .hs-title { color: var(--hs-head); text-wrap: balance; font-size: clamp(2.5rem, 1.6rem + 3.6cqi, 4.75rem); line-height: 1; letter-spacing: -0.04em; }
 .hs-lead { font-size: var(--sub); line-height: 1.4; color: var(--hs-text); max-width: 40ch; text-wrap: pretty; }
-.hs-action { display: grid; gap: 0.625rem; padding-top: 0.25rem; }
+/* после абзаца средний отступ (0,875 + 0,875 = 1,75rem), потом кнопка и подпись, потом такой же отступ и факты */
+.hs-action { display: grid; gap: 0.625rem; padding-top: 0.875rem; }
 /* кнопка — обычная кнопка дизайн-системы, растянута на ширину колонки */
 .wa .hs-button { width: 100%; }
 .hs-note { font-size: 1rem; line-height: 1.35; color: var(--hs-text); }
-/* три факта под абзацем, перед кнопкой. Телефон и планшет: в строку (не влезают — переносятся),
-   от абзаца отступ чуть больше обычного (0,875 + 0,375 = 1,25rem), чтобы факты не слипались с текстом */
-.hs-facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.375rem; }
+/* три факта под кнопкой и подписью, через тот же средний отступ. В строку (не влезают — переносятся) */
+.hs-facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.875rem; }
 .hs-facts li { display: flex; align-items: center; gap: 0.625rem; font-size: var(--body); line-height: 1.3; color: var(--hs-head); }
 .hs-facts .ic { color: var(--hs-icon); }
 @container stage (min-width: 48rem) {
@@ -168,12 +175,19 @@ body { margin: 0; background: #f5f5f5; }
 }
 @container stage (min-width: 64.0625rem) {
   .wa-sec.is-hero { display: block; min-height: 0; padding-bottom: var(--sec-y); }
-  .hs { padding-top: 2rem; padding-bottom: 1rem; column-gap: 4rem; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy thoughts"; }
-  .hs-copy { align-self: center; padding-block: 1rem; gap: 1.25rem; }
-  .hs-action { gap: 0.75rem; padding-top: 0.5rem; }
-  /* десктоп: от заголовка до абзаца втрое больше общего (1,25 + 2,5 = 3,75rem), чтобы облачкам хватило места; факты столбиком */
-  .hs-title + .hs-lead { margin-top: 2.5rem; }
-  .hs-facts { display: grid; gap: 0.75rem; margin-top: 0; }
+  /* --copy-w: ширина центральной колонки с текстом; по бокам от неё дорожки для облачков */
+  .hs { --copy-w: min(38rem, 40%); padding-top: 1rem; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr) var(--copy-w) minmax(0, 1fr);
+        grid-template-areas: ". copy ."; column-gap: 0; }
+  .hs-copy { position: relative; z-index: 1; align-self: center; justify-items: center; text-align: center; gap: 0; padding-block: 2rem; }
+  .hs-title + .hs-lead { margin-top: 1.5rem; }
+  .hs-lead { margin-inline: auto; }
+  .hs-facts { justify-content: center; gap: 0.75rem 2rem; margin-top: 2rem; }
+  .hs-action { justify-items: center; gap: 0.75rem; padding-top: 2rem; }
+  .wa .hs-button { width: auto; min-width: 20rem; }
+}
+/* широкий десктоп: колонка текста шире, заголовок в две строки */
+@container stage (min-width: 80rem) {
+  .hs { --copy-w: min(38rem, 46%); }
 }
 
 /* ---------- Мысли-облачка: всплывают снизу вверх волнами и тают наверху ----------
@@ -181,81 +195,74 @@ body { margin: 0; background: #f5f5f5; }
    следом выходит следующее, по кругу. Чётные левее, нечётные правее, чтобы соседние не наезжали друг на друга.
    Время всего цикла — --th-time (можно менять: больше — спокойнее). Двигаются только transform и opacity (правило Safari).
    Когда блок уходит с экрана, page.js ставит его на паузу. При отключённом движении облачка стоят столбиком. */
-.th { --th-time: 24s; grid-area: thoughts; position: relative; min-height: 8rem; overflow: hidden;
-  /* мягкие края: сверху и снизу облачка растворяются, а не обрезаются по линии. Маска неподвижна, меняется только
-     прозрачность — двигаются по-прежнему только облачка (transform) */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); }
+.th { --th-time: 48s; --th-travel: -185%; --th-up: 5.5rem; grid-area: thoughts; position: relative; min-height: 9rem; overflow: hidden;
+  /* блок облачков заходит вверх под шапку (на её высоту и верхний отступ первого экрана): облачка уходят за верх экрана,
+     проплывая под логотипом и кнопкой. На телефоне и планшете растворяются снизу, у заголовка, длинной мягкой растяжкой
+     (с середины блока). На десктопе маски нет: облачка выплывают из-за следующего блока. Маска неподвижна */
+  margin-top: calc(var(--th-up) * -1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%); }
 .th-list { position: absolute; inset: 0; }
-/* каждая мысль едет внутри своей невидимой полосы высотой с весь блок: облачко стоит сразу под полосой,
-   а полоса сдвигается вверх на свою высоту и ещё немного — так облачко проходит блок целиком снизу доверху */
-.th-item { position: absolute; top: 0; left: var(--x, 4%); width: 72%; height: 100%; opacity: 0; will-change: transform, opacity;
-  animation: th-rise var(--th-time) linear infinite; animation-delay: calc(var(--th-time) / -6 * var(--i) - 1s); }
-.th-item:nth-child(1) { --x: 2%; }
-.th-item:nth-child(2) { --x: 27%; }
-.th-item:nth-child(3) { --x: 6%; }
-.th-item:nth-child(4) { --x: 25%; }
-.th-item:nth-child(5) { --x: 1%; }
-.th-item:nth-child(6) { --x: 24%; }
-/* облачко как на референсах Дарьи: силуэт из кругов разного размера — крупные сверху, мельче снизу.
-   С 30.11 «наклейки» (выбор Дарьи из четырёх стилей): белая заливка, тёмная обводка #2b2334 и сдвинутая жёсткая тень, как у стикера. Обводка по внешнему
-   контуру: силуэт — один замкнутый контур из дуг восьми кругов, поэтому внутренних линий нет. Цвета записаны прямо в картинке: переменные CSS туда не доходят.
-   Картинка облака лежит фоном и растягивается под текст (поля облачка в em — растут вместе с текстом).
-   Хвостик мысли — два кружка уменьшающегося размера под облаком слева (псевдоэлементы .th-cloud).
-   Тени нет: живой фильтр на движущемся элементе тормозит в Safari. */
-.th-cloud { position: absolute; top: 100%; left: 0; display: block; width: max-content; max-width: 100%; min-width: 11em;
-  padding: 2.75em 2.5em 2.25em; text-align: center; color: var(--wa-ink);
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 132' preserveAspectRatio='none'><path d='M39.4 111.6 A30 30 0 0 1 40.0 52.3 A30 30 0 0 1 75.5 22.5 A36 36 0 0 1 140.7 22.9 A30 30 0 0 1 177.7 56.5 A28 28 0 0 1 159.4 109.2 A24 24 0 0 1 117.1 118.8 A22 22 0 0 1 77.9 116.8 A22 22 0 0 1 39.4 111.6 Z' transform='translate(4 6)' fill='%230e0a14' fill-opacity='0.55'/><path d='M39.4 111.6 A30 30 0 0 1 40.0 52.3 A30 30 0 0 1 75.5 22.5 A36 36 0 0 1 140.7 22.9 A30 30 0 0 1 177.7 56.5 A28 28 0 0 1 159.4 109.2 A24 24 0 0 1 117.1 118.8 A22 22 0 0 1 77.9 116.8 A22 22 0 0 1 39.4 111.6 Z' fill='%23ffffff' stroke='%232b2334' stroke-width='2' vector-effect='non-scaling-stroke'/></svg>") center / 100% 100% no-repeat;
-  font-size: 1rem; font-weight: 500; line-height: 1.3; text-wrap: balance;
-  animation: th-sway calc(var(--th-time) / 3) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.7s); }
-/* текст по центру облака и не шире 10em: облако получается выше и ближе к пропорциям рисунка, бугорки не сплющиваются */
-.th-text { position: relative; display: block; max-width: 10em; margin-inline: auto; }
-.th-cloud::before, .th-cloud::after { content: ""; position: absolute; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2px solid #2b2334; box-shadow: 0.15em 0.2em 0 rgb(14 10 20 / 55%); }
-.th-cloud::before { left: 22%; bottom: -0.625em; width: 0.875em; height: 0.875em; }
-.th-cloud::after { left: 17%; bottom: -1.5em; width: 0.5em; height: 0.5em; }
+/* Двенадцать мыслей: шесть в левой дорожке, шесть в правой (.is-right, рисунок отражён, хвостик справа).
+   Каждая едет внутри своей невидимой полосы высотой с весь блок: облачко стоит сразу под полосой, полоса за четверть
+   цикла поднимается на --th-travel (блок + высота облачка), остальное время облачка нет. Двенадцать мыслей со сдвигом
+   на 1/12 цикла — на экране всегда около трёх, левые и правые по очереди. */
+.th-item { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; will-change: transform, opacity;
+  animation: th-rise var(--th-time) linear infinite; animation-delay: calc(var(--th-time) / -6 * var(--i)); }
+/* облачко в стиле руки из второго блока (с 30.11): сиреневая заливка #E4DCFF, тёмная обводка #2B2334, без тени.
+   Размер облачка постоянный (ширина в em, высота по пропорциям рисунка 216×140), от длины текста не зависит —
+   рисунок не сплющивается и не растягивается. Облачко 16em, текст по центру, не шире 9em.
+   Хвостик мысли — два кружка под облаком. Тени нет: живой фильтр на движущемся элементе тормозит в Safari. */
+.th-cloud { position: absolute; top: 100%; left: var(--cx, 0.5rem); display: flex; align-items: center; justify-content: center;
+  width: 16em; aspect-ratio: 216 / 140; padding: 0.75em 1.5em 0.25em; text-align: center; color: var(--wa-ink);
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 140' preserveAspectRatio='none'><g transform='translate(4 4)'><path d='M39.4 111.6 A30 30 0 0 1 40.0 52.3 A30 30 0 0 1 75.5 22.5 A36 36 0 0 1 140.7 22.9 A30 30 0 0 1 177.7 56.5 A28 28 0 0 1 159.4 109.2 A24 24 0 0 1 117.1 118.8 A22 22 0 0 1 77.9 116.8 A22 22 0 0 1 39.4 111.6 Z' fill='%23E4DCFF' stroke='%232B2334' stroke-width='2.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat;
+  font-size: 1.125rem; font-weight: 500; line-height: 1.25; text-wrap: balance;
+  animation: th-sway 4s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); }
+.th-item.is-right .th-cloud { left: auto; right: var(--cx, 0.5rem); background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 140' preserveAspectRatio='none'><g transform='translate(212 4) scale(-1 1)'><path d='M39.4 111.6 A30 30 0 0 1 40.0 52.3 A30 30 0 0 1 75.5 22.5 A36 36 0 0 1 140.7 22.9 A30 30 0 0 1 177.7 56.5 A28 28 0 0 1 159.4 109.2 A24 24 0 0 1 117.1 118.8 A22 22 0 0 1 77.9 116.8 A22 22 0 0 1 39.4 111.6 Z' fill='%23E4DCFF' stroke='%232B2334' stroke-width='2.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></g></svg>"); }
+/* текст не шире 9em при облачке 16em: вокруг остаётся воздух, как у «А смогу ли я?» */
+.th-text { position: relative; display: block; max-width: 9em; }
+.th-cloud::before, .th-cloud::after { content: ""; position: absolute; box-sizing: border-box; border-radius: 50%; background: #E4DCFF; border: 2px solid #2b2334; }
+.th-cloud::before { left: 22%; bottom: -0.25em; width: 0.875em; height: 0.875em; }
+.th-cloud::after { left: 17%; bottom: -1.125em; width: 0.5em; height: 0.5em; }
+.th-item.is-right .th-cloud::before { left: auto; right: 22%; }
+.th-item.is-right .th-cloud::after { left: auto; right: 17%; }
 @keyframes th-rise {
-  0% { transform: translateY(0) scale(0.96); opacity: 0; }
-  8% { opacity: 0; }
-  22% { opacity: 1; }
-  55% { opacity: 1; transform: translateY(-80%) scale(1); }
-  85% { opacity: 0; }
-  100% { transform: translateY(-150%) scale(0.96); opacity: 0; }
+  0% { transform: translateY(0); opacity: 1; }
+  25% { transform: translateY(var(--th-travel)); opacity: 1; }
+  25.01%, 100% { transform: translateY(var(--th-travel)); opacity: 0; }
 }
+/* покачивание вбок небольшой волной, пока облачко поднимается */
 @keyframes th-sway {
-  from { transform: translateX(-0.75rem); }
-  to { transform: translateX(0.75rem); }
+  from { transform: translateX(calc(var(--th-sway, 1rem) * -1)); }
+  to { transform: translateX(var(--th-sway, 1rem)); }
 }
 .th.is-paused .th-item, .th.is-paused .th-cloud { animation-play-state: paused; }
-/* Телефон (до 768px): блок облачков невысокий — сколько осталось над заголовком. Там облачка не плывут через весь
-   блок толпой, а приходят по одному: всплывает в середине, чуть поднимается и тает, следом следующее.
-   Медиазапрос «до 768px», а не «от»: на телефоне у анимации другой сценарий, не уменьшенная копия десктопной.
-   Облачко компактнее: текст 16 px, поля уже. */
-@container stage (max-width: 47.99rem) {
-  .th-item { display: grid; place-items: center; animation-name: th-pop; }
-  .th-cloud { position: relative; top: auto; padding: 2.25em 2em 1.875em; }
-}
-@keyframes th-pop {
-  0% { transform: translateY(25%) scale(0.96); opacity: 0; }
-  4% { opacity: 1; }
-  14% { opacity: 1; }
-  17% { transform: translateY(-25%) scale(1); opacity: 0; }
-  100% { transform: translateY(-25%); opacity: 0; }
-}
+/* планшет: блок облачков высокий, облачка крупнее (текст 20 px), качаются шире */
 @container stage (min-width: 48rem) {
-  .th-item { width: 60%; }
-  .th-cloud { font-size: 1.125rem; }
-  /* с планшета блок шире: облачка разносим дальше влево и вправо */
-  .th-item:nth-child(1) { --x: 4%; }
-  .th-item:nth-child(2) { --x: 40%; }
-  .th-item:nth-child(3) { --x: 12%; }
-  .th-item:nth-child(4) { --x: 36%; }
-  .th-item:nth-child(5) { --x: 2%; }
-  .th-item:nth-child(6) { --x: 32%; }
+  .th { --th-time: 56s; --th-travel: -140%; --th-sway: 1.5rem; }
+  .th-cloud { font-size: 1.25rem; --cx: 2rem; }
 }
+/* десктоп: облачка на всю ширину первого экрана, но едут только по боковым дорожкам — под текст не заходят.
+   Облачко шире (14em), поднимается медленно (цикл 60 с), волна ±1rem */
 @container stage (min-width: 64.0625rem) {
-  .th { min-height: 40rem; align-self: stretch; }
+  /* без маски; низ блока облачков опущен до верха следующей плашки (нижний отступ первого экрана + верхний следующего блока):
+     облачко появляется из-под плашки «Давно думаете…», которая лежит поверх */
+  .th { grid-column: 1 / -1; grid-row: 1; align-self: stretch; --th-time: 60s; --th-travel: -130%; --th-sway: 1rem;
+        --th-up: 7.5rem; --th-down: calc(var(--sec-y) * 2); min-height: calc(40rem + var(--th-up) + var(--th-down));
+        margin-bottom: calc(var(--th-down) * -1); -webkit-mask-image: none; mask-image: none; }
+  /* облачко 15em и текст до 8.75em: тот же запас вокруг текста, но облачко влезает в боковую дорожку */
+  .th-cloud { width: min(15em, 100% - 3rem); font-size: 1rem; }
+  .th-text { max-width: 8.75em; }
+  /* дорожка: от края до текста минус 1rem зазора; облачко в ней со сдвигом, чтобы соседние не шли по одной линии */
+  .th-item { width: calc((100% - var(--copy-w)) / 2 - 1rem); }
+  .th-item.is-right { left: auto; right: 0; }
+  .th-item:nth-child(3n+1) { --cx: 0.25rem; }
+  .th-item:nth-child(3n+2) { --cx: 1rem; }
+  .th-item:nth-child(3n) { --cx: 0.5rem; }
+}
+/* от ~1400px облачка с текстом 20 px: дорожки достаточно широкие */
+@container stage (min-width: 87.5rem) {
   .th-cloud { font-size: 1.25rem; }
-  .th-item { width: 62%; }
 }
 /* движение отключено: облачка стоят столбиком, по очереди левее и правее */
 @media (prefers-reduced-motion: reduce) {
@@ -263,7 +270,8 @@ body { margin: 0; background: #f5f5f5; }
   .th-list { position: static; display: grid; gap: 1.5rem; padding-bottom: 1rem; }
   .th-item { position: static; opacity: 1; animation: none; width: auto; height: auto; max-width: 80%; }
   .th-item:nth-child(even) { justify-self: end; }
-  .th-cloud { position: relative; top: auto; width: auto; animation: none; }
+  .th-cloud { position: relative; top: auto; animation: none; }
+  .th .th-item.is-right { display: none; }
 }
 
 /* видео ведущего — запасной вариант первого экрана (разметка в комментарии в index.html) */
@@ -287,22 +295,37 @@ body { margin: 0; background: #f5f5f5; }
    видны сразу, ленту в телефоне можно прокрутить пальцем.
    Кегли внутри телефона фиксированные, 16 px: это интерфейс телефона, он не растёт вместе со страницей.
    ===================================================================== */
-/* Плашка — карточка фиксированной высоты (--pn-h), она и «прилипает», пока листается высокая прозрачная обёртка.
-   Телефон: плашка в высоту экрана. С 1025px: плашка ниже экрана (до 640 px) и стоит посередине экрана, вокруг виден фон страницы.
-   overflow: clip, а не hidden: hidden ломает «прилипание». Низ телефона уходит за край плашки на всех ширинах. */
-.pn-scrolly { --pn-h: 100dvh; }
-.pn-plate { position: relative; height: var(--pn-h); border-radius: var(--r); overflow: clip; background: var(--wa-dark); }
+/* Плашка «прилипает», пока листается высокая прозрачная обёртка.
+   Телефон и планшет: плашка по высоте содержимого, низ руки = низ плашки (не выше экрана).
+   С 1025px: плашка фиксированной высоты (до 640 px) посередине экрана, вокруг виден фон страницы.
+   overflow: clip, а не hidden: hidden ломает «прилипание». */
+/* телефон и планшет: плашка по высоте содержимого и кончается там, где кончается рисунок руки (низ руки = низ плашки),
+   но не выше экрана — на невысоком экране низ руки и телефона обрезается краем плашки */
+.pn-plate { position: relative; max-height: 100dvh; border-radius: var(--r); overflow: clip; background: var(--wa-dark); }
 .pn-head { display: grid; gap: 0.75rem; justify-items: center; text-align: center; }
 .wa .pn-head .section-title_component { color: #fff; max-width: 20ch; }
 .wa .pn-head { --section-subtitle-color: var(--wa-on-dark-2); }
-/* сцена на всю плашку: сверху заголовок, остальное место отдаём телефону */
-.pn-stage { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.5rem; justify-items: center; padding: 2rem var(--card-pad) 0; }
+/* сцена: сверху заголовок, под ним рука с телефоном */
+.pn-stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 1.5rem; justify-items: center; padding: var(--plate-pad-y) var(--plate-pad) 0; }
 /* высокая обёртка: шесть шагов по 45 % экрана плюс сама плашка. Класс is-anim ставит page.js */
-.pn-scrolly.is-anim { height: calc(6 * 45dvh + var(--pn-h)); }
-.pn-scrolly.is-anim .pn-plate { position: sticky; top: calc((100dvh - var(--pn-h)) / 2); }
-/* рука с телефоном есть только с 1025px; на телефоне и планшете обёртка «прозрачная», телефон стоит как обычно */
-.pp-hold { display: contents; }
-.pp-hand { display: none; }
+/* под плашкой запас прокрутки: шесть шагов по 45 % экрана, пока плашка «прилипла». Пустым элементом, а не отступом:
+   во внутренний отступ обёртки «прилипающая» плашка не заходит */
+.pn-scrolly.is-anim::after { content: ""; display: block; height: calc(6 * 45dvh); }
+.pn-scrolly.is-anim .pn-plate { position: sticky; top: 0; }
+/* Рука с телефоном (на всех ширинах). Картинка руки 573×874 (вдвое больше на ретине) лежит поверх телефона,
+   на месте телефона в ней пусто. Телефон встаёт в это место: слева 8.502 %, сверху 0, ширина 55.912 %, высота 74.991 %.
+   Картинка собрана из сгенерированной руки: пальцы, большой палец и ладонь разнесены, чтобы телефон был крупнее руки.
+   Размер задаёт ширина телефона --pp-w, картинка считается от неё. Низ руки уходит за край плашки.
+   Телефон и планшет: телефон по центру (картинка сдвинута вправо на 13.542 % своей ширины), рука справа уходит за край. */
+.pp-hold { --pp-w: 16.25rem; position: relative; display: block; justify-self: center; align-self: start;
+  width: calc(var(--pp-w) / 0.55912); max-width: none; aspect-ratio: 1145 / 1747; translate: 13.542% 0; }
+.pp-hand { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.pp-hold .pp-phone { position: absolute; z-index: 1; left: 8.502%; top: 0; width: 55.912%; height: 74.991%; margin: 0; padding: 0.375rem; border-radius: 2.25rem; }
+.pp-hold .pp-screen { border-radius: 1.875rem; }
+.pp-hold .pp-input { padding-bottom: 1.25rem; }
+.pp-hold .pp-home { display: block; }
+/* кончики пальцев слева заходят на экран: сообщения слева начинаем правее, чтобы пальцы их не закрывали */
+.pp-hold .pp-feed { padding-left: 1.875rem; }
 
 /* корпус телефона: светлый металл, тонкая кромка, мягкая тень.
    Телефон и планшет: ширина до 352 px, высота — всё, что осталось под заголовком, низ уходит за край плашки.
@@ -350,23 +373,22 @@ body { margin: 0; background: #f5f5f5; }
 .pn-scrolly.is-anim .pp-item.is-reply { transform-origin: 0 100%; }
 .pn-scrolly.is-anim .pp-item.is-on { opacity: 1; transform: none; }
 @container stage (min-width: 48rem) {
-  .pn-stage { padding: 2.5rem 2rem 0; gap: 2rem; }
+  .pn-stage { gap: 2rem; }
+  .pp-hold { --pp-w: 19rem; }
 }
 @container stage (min-width: 64.0625rem) {
+  /* десктоп: плашка фиксированной высоты (до 640 px) стоит посередине экрана, рука уходит за её нижний край */
   .pn-scrolly { --pn-h: min(40rem, calc(100dvh - 4rem)); }
-  .pn-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 4rem; padding: 0 3.5rem; }
+  .pn-plate { height: var(--pn-h); max-height: none; }
+  .pn-scrolly.is-anim .pn-plate { top: calc((100dvh - var(--pn-h)) / 2); }
+  .pn-stage { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 4rem; padding: 0 var(--plate-pad); }
   .pn-head { justify-items: start; text-align: left; align-self: center; }
   .wa .pn-head .section-title_component { max-width: 16ch; }
-  /* рука с телефоном: картинка 606×866 (в два раза больше на ретине), телефон 288 px шириной встаёт в пустое место
-     в картинке: слева 10.122 %, сверху 0.094 %, ширина 47.525 %, высота 68.108 %. Рука лежит поверх телефона.
-     Сверху отступ 40 px, низ руки уходит за край плашки */
-  .pp-hold { position: relative; display: block; justify-self: center; align-self: start; width: 37.875rem; max-width: none; aspect-ratio: 606 / 866; margin-top: 2.5rem; }
-  .pp-hand { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-  .pp-hold .pp-phone { position: absolute; z-index: 1; left: 10.122%; top: 0.094%; width: 47.525%; height: 68.108%; margin: 0; padding: 0.4375rem; border-radius: 2.75rem; }
+  /* десктоп: телефон 320 px, рука в правой колонке без сдвига, сверху отступ 32 px */
+  .pp-hold { --pp-w: 20rem; translate: none; margin-top: 2rem; }
+  .pp-hold .pp-phone { padding: 0.4375rem; border-radius: 2.75rem; }
   .pp-hold .pp-screen { border-radius: 2.3125rem; }
   .pp-hold .pp-input { padding-bottom: 1.5rem; }
-  .pp-hold .pp-home { display: block; }
-  /* кончики пальцев слева заходят на экран: сообщения слева начинаем правее, чтобы пальцы их не закрывали */
   .pp-hold .pp-feed { padding-left: 2rem; }
 }
 
@@ -377,7 +399,7 @@ body { margin: 0; background: #f5f5f5; }
    Название случая должно читаться на лету, поэтому оно отделено от абзаца тремя способами: крупнее (роль is-card),
    белое, а абзац приглушённый серо-сиреневый, и между ними больше воздуха. Номера светло-сиреневые.
    Все пары на тёмном фоне контрастнее 4,5:1. */
-.ag-plate { background: var(--wa-dark); color: #fff; border-radius: var(--r); padding: var(--card-pad);
+.ag-plate { background: var(--wa-dark); color: #fff; border-radius: var(--r); padding: var(--plate-pad-y) var(--plate-pad);
   --body-text-color: var(--wa-on-dark-3); --section-subtitle-color: var(--wa-on-dark-3); }
 .wa .ag-plate .content-heading_component { color: #fff; }
 .ag { display: grid; gap: var(--head-gap); }
@@ -393,12 +415,10 @@ body { margin: 0; background: #f5f5f5; }
 .ag-copy { display: grid; gap: 0.625rem; min-width: 0; }
 .ag-num { font-family: var(--font-family-body); font-size: var(--h3); font-weight: 500; color: var(--wa-accent-soft); letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 @container stage (min-width: 48rem) {
-  .ag-plate { padding: 2rem; }
   .ag-list { padding: 1rem 2rem; }
   .ag-item { padding: 1.25rem 0; }
 }
 @container stage (min-width: 64.0625rem) {
-  .ag-plate { padding: 3rem; }
   /* слева заголовок, факты и кнопка; список справа.
      Список не шире 42rem (672px), чтобы строки не растягивались; левая колонка забирает остальное место,
      но не уже 18rem, чтобы заголовок не ломался по словам. */
@@ -1090,7 +1110,7 @@ body { margin: 0; background: #f5f5f5; }
    Скрипт формы — page.js, раздел «Регистрация».
    Левая колонка: условия, шаги и бонус. Правая: белая карточка с формой регистрации.
    ========================================================================== */
-.signup_component { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--head-gap); padding: var(--card-pad); border-radius: var(--r); background: var(--wa-dark); }
+.signup_component { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--head-gap); padding: var(--plate-pad-y) var(--plate-pad); border-radius: var(--r); background: var(--wa-dark); }
 .signup_copy { display: flex; min-width: 0; flex-direction: column; gap: 1.5rem; }
 .wa .signup_heading { color: #fff; }
 .signup_description { --body-text-color: var(--wa-on-dark-2); max-width: 44ch; }
@@ -1164,11 +1184,10 @@ body { margin: 0; background: #f5f5f5; }
   .lead-form_fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 @container stage (min-width: 48rem) {
-  .signup_component { padding: 2.5rem; }
   .lead-form_component { padding: 2rem; }
 }
 @container stage (min-width: 64.0625rem) {
-  .signup_component { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding: 3.5rem 4rem; gap: 4rem; align-items: stretch; }
+  .signup_component { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; align-items: stretch; }
   .signup_copy { gap: 2rem; }
 }
 
@@ -1265,22 +1284,38 @@ body { margin: 0; background: #f5f5f5; }
    НАВИГАТОР РЕШЕНИЙ: сиреневая плашка. Слева заголовок, абзац и главная мысль в белой рамке,
    справа белая карточка с пятью вопросами навигатора.
    ===================================================================== */
-.nv { background: var(--wa-lav); border-radius: calc(var(--r) + 0.5rem); padding: 1.25rem var(--card-pad) var(--card-pad); display: grid; gap: 2rem; }
+.nv { background: var(--wa-lav); border-radius: calc(var(--r) + 0.5rem); padding: var(--plate-pad-y) var(--plate-pad); display: grid; gap: 2rem; }
 .nv-copy { display: grid; gap: 1.25rem; align-content: start; }
 .wa .nv .section-subtitle_component { max-width: 40ch; }
-.nv-quote { padding: 1rem 1.25rem; border-left: 3px solid var(--wa-accent); border-radius: 0 var(--r) var(--r) 0; background: #fff; font-size: var(--sub); font-weight: 500; line-height: 1.35; color: var(--wa-ink); text-wrap: pretty; }
-.nv-card { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; gap: 0.5rem; align-content: start; }
+.nv-card { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; gap: 1rem; align-content: start; }
+/* компас: циферблат и стрелка — картинки на всю площадь, номера стоят по кругу (поворот на свой угол, сдвиг к краю,
+   обратный поворот, чтобы цифра стояла прямо). Размеры в долях компаса, поэтому он одинаково выглядит в любом размере */
+.nv-compass { position: relative; justify-self: center; width: min(100%, 16rem); aspect-ratio: 1; container-type: inline-size; margin-block: 0.5rem; }
+.nv-dial, .nv-needle { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nv-needle { transform: rotate(var(--rot, 0deg)); }
+.nv-mark { position: absolute; left: 50%; top: 50%; width: 15%; height: 15%; margin: -7.5% 0 0 -7.5%; box-sizing: border-box; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: var(--wa-ink); border: 0.75cqi solid var(--wa-ink);
+  font-size: 8cqi; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  transform: rotate(var(--a)) translateY(-230%) rotate(calc(var(--a) * -1)); }
+.nv-mark.is-on { background: var(--wa-ink); color: #fff; }
+/* анимация включена: стрелка шагает с захлёстом, ещё не пройденные номера приглушены */
+.nv-card.is-anim .nv-needle { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.nv-card.is-anim .nv-mark { transition: opacity 0.3s ease; }
+.nv-card.is-anim .nv-mark:not(.is-seen) { opacity: 0.45; }
 .nv-label { justify-self: start; padding: 0.3125rem 0.75rem; border-radius: 999px; background: var(--wa-lav); color: var(--wa-ink); font-size: 1rem; font-weight: 500; line-height: 1.3; }
 .nv-list { display: grid; counter-reset: nv; }
 .nv-list li { counter-increment: nv; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.875rem; align-items: center; padding: 0.875rem 0; border-top: 1px solid var(--wa-line); font-size: var(--body); line-height: 1.35; color: var(--wa-ink); text-wrap: pretty; }
 .nv-list li:first-child { border-top: 0; }
-.nv-list li::before { content: counter(nv); width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--wa-chip); display: grid; place-items: center; font-size: 1rem; font-weight: 500; color: var(--wa-ink); font-variant-numeric: tabular-nums; }
+.nv-list li::before { content: counter(nv); width: 2.25rem; height: 2.25rem; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--wa-ink); display: grid; place-items: center; font-size: 1rem; font-weight: 600; color: var(--wa-ink); font-variant-numeric: tabular-nums; }
+.nv-list li.is-on::before { background: var(--wa-ink); color: #fff; }
+/* текущий вопрос — тот, на который показывает стрелка; остальные приглушены */
+.nv-card.is-anim .nv-list li { opacity: 0.5; transition: opacity 0.3s ease; }
+.nv-card.is-anim .nv-list li.is-on { opacity: 1; }
 @container stage (min-width: 48rem) {
-  .nv { padding: 2rem; }
   .nv-card { padding: 1.5rem 2rem; }
 }
 @container stage (min-width: 64.0625rem) {
-  .nv { padding: 3rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; align-items: center; }
+  .nv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; align-items: center; }
 }
 
 /* =====================================================================
