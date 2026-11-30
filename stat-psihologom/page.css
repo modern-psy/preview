@@ -1,0 +1,1255 @@
+/* Лендинг автовебинара «А что, если стать психологом?» (ведёт Алексей Бабурин, вебинар в записи на ГетКурсе,
+   доступ сразу после регистрации). Собран 27.11.2026 по образцу /webinar-ptsd (папка webinar-trauma):
+   общие правила, первый экран В3, «Боль», программа на тёмной плашке, ведущий, «Витрина Академии»,
+   «98 % студентов» и плашка записи взяты оттуда; новые блоки: путь психолога, сомнения, навигатор,
+   «После вебинара», видеоотзывы и форма регистрации под ГетКурс (в конце файла).
+   Стоит на общих стилях лендингов v1 (apps/preview/academy-base): шрифт, роли текста, кнопки берутся оттуда,
+   метка data-academy="1" стоит на обёртке .wa. Здесь — только раскладка блоков, фоны и цвета.
+   Кегли в этом файле НЕ задавать: тексты уникальных блоков берут размеры из переменных --body, --sub, --h3.
+   Фон #f5f5f5, белые карточки, тёмные плашки #2b2334, фиолетовый #7c5cdb только акцентом. Переломы через
+   @container: 521 px — большой телефон, 768 px — планшет, 1025 px — десктоп. Цвета менять только в переменных ниже. */
+
+.ps-page {
+  container: stage / inline-size;
+  --wa-page: #f5f5f5;
+  --wa-surface: #ffffff;
+  --wa-ink: #332f41;
+  --wa-ink-2: #625f6a;
+  --wa-ink-3: #6e6c75;
+  --wa-line: #e2e1e7;
+  --wa-grey: #e6e5eb;
+  --wa-grey-2: #d9d8df;
+  --wa-chip: #efeef2;
+  --wa-accent: #7c5cdb;
+  --wa-accent-hover: #6a4bc9;
+  --wa-accent-soft: #dad6ff;
+  --wa-dark: #2b2334;
+  --wa-dark-2: #362d41;
+  --wa-dark-3: #383041;
+  --wa-on-dark: #ffffff;
+  --wa-on-dark-2: #e6e5eb;
+  --wa-on-dark-3: #bdb7c9;
+  --wa-dark-line: rgb(255 255 255 / 14%);
+  --wa-lav: #efedf8;      /* сиреневая плашка блока «Что вы получите» */
+  --wa-lav-2: #f6f4fc;    /* подложка схем */
+  --wa-lav-line: #d0c4f2; /* линия на сиреневой плашке */
+}
+
+body { margin: 0; background: #f5f5f5; }
+/* ---------- Тёмный фон первого экрана, который при прокрутке уходит в серый ----------
+   Отдельный слой во весь экран под страницей (стоит в index.html перед <main>, иначе «прилипнет» не к экрану, а к странице).
+   Пока виден первый экран, слой тёмный; когда низ первого экрана поднимается выше середины экрана, слой плавно
+   становится прозрачным и под ним проступает обычный серый фон. Прозрачность ставит page.js (раздел 6).
+   Тёмное состояние — по умолчанию, чтобы при загрузке ничего не мигало. Без скрипта слой прячет <noscript> в index.html. */
+.ps-backdrop { --ps-dark: #2b2334; position: fixed; inset: 0; z-index: 0; background: var(--ps-dark); opacity: 1; pointer-events: none; will-change: opacity; }
+.ps-backdrop_art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ps-page { position: relative; z-index: 1; }
+.ps-page *, .ps-page *::before, .ps-page *::after { box-sizing: border-box; }
+.ps-page ::selection { background: #dad6ff; color: #2b2334; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ============ общие размеры и типографика ============ */
+.wa {
+  --pad: 1rem; --sec-y: 3.5rem; --gap: 0.75rem; --head-gap: 2rem;
+  --title: 2rem; --sub: 1.125rem; --body: 1rem; --h3: 1.375rem; --big: 1.375rem;
+  /* цвета текста ролей v1 на светлом фоне страницы: темнее серого v1, контраст выше 4,5:1 */
+  --body-text-color: var(--wa-ink-2); --section-subtitle-color: var(--wa-ink-3);
+  --card-pad: 1rem; --r: 0.75rem;
+  /* имена переменных, которые читает общий блок записи (скопирован с других вебинаров) */
+  --color-accent-primary: var(--wa-accent); --color-accent-hover: var(--wa-accent-hover);
+  --color-accent-soft-strong: rgb(255 255 255 / 22%);
+  --color-text-primary: var(--wa-ink); --color-text-secondary: var(--wa-ink-2);
+  --color-text-on-dark: var(--wa-on-dark); --color-text-on-dark-muted: var(--wa-on-dark-2); --color-text-muted: var(--wa-on-dark-3);
+  --color-surface-primary: #fff; --color-surface-dark: var(--wa-dark); --color-page-background: var(--wa-page);
+  --color-field-border: #d4d4d4; --color-field-placeholder: #a3a3a3; --color-focus: var(--wa-accent);
+  --radius-button: 0.5rem; --radius-card: var(--r); --transition-site: 0.18s ease;
+  --text-section-size: var(--title); --text-body-size: var(--body); --text-card-size: var(--h3);
+  --text-note-size: 0.9375rem; --text-subhead-size: var(--big); --text-lead-size: 1.125rem;
+  color: var(--wa-ink); background: transparent;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+@container stage (min-width: 32.5625rem) {
+  .wa { --title: 2.25rem; --sub: 1.125rem; --body: 1rem; --head-gap: 2.25rem; --big: 1.5rem; }
+}
+@container stage (min-width: 48rem) {
+  .wa { --pad: clamp(1.5rem, 4.76cqi, 5rem); --sec-y: 5rem; --gap: 1rem; --head-gap: 2.625rem;
+        --title: 2.75rem; --sub: 1.25rem; --body: 1.125rem; --h3: 1.5rem; --big: 1.75rem; --card-pad: 1.5rem; --r: 1rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .wa { --sec-y: 6.5rem; --head-gap: 3.5rem; --title: 3.25rem; --sub: 1.375rem; --body: 1.25rem; --h3: 1.5rem; --big: 2rem; --card-pad: 2rem; }
+}
+.wa :where(h1, h2, h3, p, ul, ol, li, figure, fieldset, legend) { margin: 0; padding: 0; }
+.wa :where(ul, ol) { list-style: none; }
+.wa-sec { padding: var(--sec-y) var(--pad); }
+.wa-sec.is-hero { padding-top: 1rem; }
+.wa-in { max-width: 95rem; margin-inline: auto; }
+.wa .section-subtitle_component { max-width: 44ch; }
+.wa .on-dark { color: var(--wa-on-dark); }
+/* кнопки — button_component из v1; страница задаёт ширину: на телефоне во всю колонку.
+   От 521px кнопка по ширине текста, поэтому поля по бокам 24px (минимум по правилам вёрстки, раздел 8):
+   у общей фиолетовой кнопки v1 поля всего 12px, и текст прилипает к краям. Светлой кнопке то же самое
+   через её переменную. Можно править число 1.5rem, если дизайн попросит другие поля. */
+.wa .button_component { width: 100%; }
+.wa button:focus-visible, .wa a:focus-visible { outline: 2px solid var(--wa-accent); outline-offset: 3px; }
+@container stage (min-width: 32.5625rem) {
+  .wa { --button-light-padding-inline: 1.5rem; }
+  .wa .button_component { width: auto; padding-inline: 1.5rem; }
+}
+.wa .ic { width: 1.25rem; height: 1.25rem; flex: none; display: block; }
+/* подписи внутри SVG-схем и обложки подарка — тем же шрифтом, что и страница (атрибут font-family в разметке перебиваем) */
+.wa svg text { font-family: var(--font-family-body); }
+.sec-head { text-align: center; margin-bottom: var(--head-gap); display: grid; gap: 1rem; justify-items: center; }
+.sec-head .section-title_component { max-width: 22ch; }
+.sec-head .section-subtitle_component { text-align: center; }
+.narrow { max-width: 64rem; margin-inline: auto; }
+
+
+/* ---------- 0 · Шапка лендинга: логотип, якоря, кнопка ----------
+   Не липкая: на Тильде сверху может стоять шапка сайта. На телефоне и планшете — логотип и кнопка,
+   с 1025px — ещё название Академии и якоря по странице. */
+.lh { padding: 0 var(--pad); }
+/* цвета шапки, первого экрана и заголовка второго блока: по умолчанию светлые (под ними тёмный слой).
+   Когда тёмный слой растворился наполовину, page.js ставит класс is-light-hero на <main> и цвет плавно становится тёмным */
+.ps-page { --hs-head: #fff; --hs-text: var(--wa-on-dark-2); --hs-line: rgb(255 255 255 / 18%); --hs-icon: var(--wa-accent-soft); }
+/* заголовок и подзаголовок второго блока («Давно думаете…») видны ещё на тёмном фоне — красим их так же, как первый экран */
+.wa .pn-head .section-title_component { color: var(--hs-head); }
+.wa .pn-head { --section-subtitle-color: var(--hs-text); }
+.ps-page.is-light-hero { --hs-head: var(--wa-ink); --hs-text: var(--wa-ink-2); --hs-line: var(--wa-grey-2); --hs-icon: var(--wa-accent); }
+.wa .pn-head .section-title_component, .lh-logo, .lh-name, .lh-nav a, .wa .hs-title, .hs-lead, .hs-note, .hs-facts li, .hs-facts .ic { transition: color 0.3s ease; }
+.lh-in { max-width: 95rem; margin-inline: auto; min-height: 4.5rem; display: flex; align-items: center; gap: 1.5rem; }
+.lh-logo { display: inline-flex; align-items: center; gap: 0.75rem; margin-right: auto; text-decoration: none; }
+/* цвет логотипа с повышенной точностью: общее правило для ссылок иначе красит его в тёмный */
+.wa .lh-logo, .wa .lh-logo:visited { color: var(--hs-head) !important; }
+.lh-logo svg { width: 4.25rem; height: 1.45rem; flex: none; display: block; }
+.lh-name { display: none; padding-left: 0.75rem; border-left: 1px solid var(--hs-line); max-width: 10rem; font-size: 1rem; line-height: 1.2; color: var(--hs-text); }
+.lh-nav { display: none; gap: 2rem; }
+.lh-nav a { color: var(--hs-head); font-size: 1rem; font-weight: 500; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .lh-nav a:hover { color: var(--hs-icon); } }
+/* кнопка шапки — один в один «Календарь обучения» из шапки сайта (apps/tilda/header/src/header.css, .site-header_cta):
+   44 px высотой и текст 15 px на телефоне, 48 px и 16 px с 1025px. Кнопки секций остаются кнопками дизайн-системы. */
+.wa .lh-cta { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-height: 2.75rem; padding: 0.5rem 1.125rem;
+  border: 0; border-radius: 0.5rem; background-color: var(--wa-accent); color: #fff !important; font-size: 0.9375rem; font-weight: 500;
+  line-height: 1.1; letter-spacing: -0.02em; text-align: center; text-decoration: none !important; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) and (pointer: fine) { .wa .lh-cta:hover { background-color: var(--wa-accent-hover); } }
+@container stage (min-width: 64.0625rem) {
+  .lh-in { min-height: 5.5rem; }
+  .lh-name { display: block; }
+  .lh-nav { display: flex; }
+  .wa .lh-cta { min-height: 3rem; padding: 0.625rem 2rem; font-size: 1rem; }
+}
+/* при переходе по якорю блок не прилипает к краю экрана: 32 px сверху, по правилам вёрстки */
+.wa-sec[id] { scroll-margin-top: 2rem; }
+
+/* ---------- 1 · Первый экран спецпроекта: заголовок, подводка, кнопка и факты слева, мысли-облачка справа ----------
+   Без плашки, на тёмном фоне, который при прокрутке уходит в серый (см. «Тёмный фон» в начале файла).
+   Телефон и планшет: заголовок, абзац, факты столбиком, кнопка, потом мысли. Десктоп (от 1025px): две колонки. */
+.hs { padding-top: 1rem; display: grid; gap: 1.5rem; grid-template-areas: "copy" "thoughts"; }
+.hs-copy { grid-area: copy; display: grid; gap: 1.25rem; align-content: start; }
+/* спецпроект: заголовок крупнее библиотечного hero_heading (40 px на телефоне → 76 px на десктопе) */
+.wa .hs-title { color: var(--hs-head); text-wrap: balance; font-size: clamp(2.5rem, 1.6rem + 3.6cqi, 4.75rem); line-height: 1; letter-spacing: -0.04em; }
+/* отступ от заголовка до абзаца втрое больше общего (1,25 + 2,5 = 3,75rem), по просьбе Дарьи */
+.hs-title + .hs-lead { margin-top: 2.5rem; }
+.hs-lead { font-size: var(--sub); line-height: 1.4; color: var(--hs-text); max-width: 40ch; text-wrap: pretty; }
+.hs-action { display: grid; gap: 0.75rem; padding-top: 0.5rem; }
+/* кнопка — обычная кнопка дизайн-системы, растянута на ширину колонки */
+.wa .hs-button { width: 100%; }
+.hs-note { font-size: 1rem; line-height: 1.35; color: var(--hs-text); }
+/* три факта столбиком под абзацем, перед кнопкой */
+.hs-facts { display: grid; gap: 0.75rem; }
+.hs-facts li { display: flex; align-items: center; gap: 0.625rem; font-size: var(--body); line-height: 1.3; color: var(--hs-head); }
+.hs-facts .ic { color: var(--hs-icon); }
+@container stage (min-width: 48rem) {
+  .hs { gap: 2rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .hs { padding-top: 2rem; padding-bottom: 1rem; column-gap: 4rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy thoughts"; }
+  .hs-copy { align-self: center; padding-block: 1rem; }
+}
+
+/* ---------- Мысли-облачка: всплывают снизу вверх волнами и тают наверху ----------
+   Шесть облачков по очереди: каждое выходит из-под нижнего края, плавно покачивается вбок и растворяется сверху,
+   следом выходит следующее, по кругу. Чётные левее, нечётные правее, чтобы соседние не наезжали друг на друга.
+   Время всего цикла — --th-time (можно менять: больше — спокойнее). Двигаются только transform и opacity (правило Safari).
+   Когда блок уходит с экрана, page.js ставит его на паузу. При отключённом движении облачка стоят столбиком. */
+.th { --th-time: 24s; grid-area: thoughts; position: relative; min-height: 36rem; overflow: hidden;
+  /* мягкие края: сверху и снизу облачка растворяются, а не обрезаются по линии. Маска неподвижна, меняется только
+     прозрачность — двигаются по-прежнему только облачка (transform) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); }
+.th-list { position: absolute; inset: 0; }
+/* каждая мысль едет внутри своей невидимой полосы высотой с весь блок: облачко стоит сразу под полосой,
+   а полоса сдвигается вверх на свою высоту и ещё немного — так облачко проходит блок целиком снизу доверху */
+.th-item { position: absolute; top: 0; left: var(--x, 4%); width: 72%; height: 100%; opacity: 0; will-change: transform, opacity;
+  animation: th-rise var(--th-time) linear infinite; animation-delay: calc(var(--th-time) / -6 * var(--i) - 1s); }
+.th-item:nth-child(1) { --x: 2%; }
+.th-item:nth-child(2) { --x: 27%; }
+.th-item:nth-child(3) { --x: 6%; }
+.th-item:nth-child(4) { --x: 25%; }
+.th-item:nth-child(5) { --x: 1%; }
+.th-item:nth-child(6) { --x: 24%; }
+/* облачко как на референсах Дарьи: силуэт из кругов разного размера — крупные сверху, мельче снизу.
+   Вариант от 27.11: полупрозрачная фиолетовая заливка (#7c5cdb, 34 %) и светло-сиреневая обводка по внешнему
+   контуру: силуэт — один замкнутый контур из дуг восьми кругов, поэтому внутренних линий нет. Цвета записаны прямо в картинке: переменные CSS туда не доходят.
+   Картинка облака лежит фоном и растягивается под текст (поля облачка в em — растут вместе с текстом).
+   Хвостик мысли — два кружка уменьшающегося размера под облаком слева (псевдоэлементы .th-cloud).
+   Тени нет: живой фильтр на движущемся элементе тормозит в Safari. */
+.th-cloud { position: absolute; top: 100%; left: 0; display: block; width: max-content; max-width: 100%; min-width: 11em;
+  padding: 2.75em 2.5em 2.25em; text-align: center; color: #fff;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 132' preserveAspectRatio='none'><path d='M39.4 111.6 A30 30 0 0 1 40.0 52.3 A30 30 0 0 1 75.5 22.5 A36 36 0 0 1 140.7 22.9 A30 30 0 0 1 177.7 56.5 A28 28 0 0 1 159.4 109.2 A24 24 0 0 1 117.1 118.8 A22 22 0 0 1 77.9 116.8 A22 22 0 0 1 39.4 111.6 Z' fill='rgba(124,92,219,0.34)' stroke='rgba(201,188,250,0.85)' stroke-width='1.5' vector-effect='non-scaling-stroke'/></svg>") center / 100% 100% no-repeat;
+  font-size: 1rem; font-weight: 500; line-height: 1.3; text-wrap: balance;
+  animation: th-sway calc(var(--th-time) / 3) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.7s); }
+/* текст по центру облака и не шире 10em: облако получается выше и ближе к пропорциям рисунка, бугорки не сплющиваются */
+.th-text { position: relative; display: block; max-width: 10em; margin-inline: auto; }
+.th-cloud::before, .th-cloud::after { content: ""; position: absolute; box-sizing: border-box; border-radius: 50%; background: rgba(124 92 219 / 34%); border: 1.5px solid rgba(201 188 250 / 85%); }
+.th-cloud::before { left: 22%; bottom: -0.625em; width: 0.875em; height: 0.875em; }
+.th-cloud::after { left: 17%; bottom: -1.5em; width: 0.5em; height: 0.5em; }
+@keyframes th-rise {
+  0% { transform: translateY(0) scale(0.96); opacity: 0; }
+  8% { opacity: 0; }
+  22% { opacity: 1; }
+  55% { opacity: 1; transform: translateY(-80%) scale(1); }
+  85% { opacity: 0; }
+  100% { transform: translateY(-150%) scale(0.96); opacity: 0; }
+}
+@keyframes th-sway {
+  from { transform: translateX(-0.75rem); }
+  to { transform: translateX(0.75rem); }
+}
+.th.is-paused .th-item, .th.is-paused .th-cloud { animation-play-state: paused; }
+/* на телефоне облачка ниже и текст 16 px, а блок выше: иначе соседние мысли наезжают друг на друга */
+@container stage (min-width: 48rem) {
+  .th { min-height: 34rem; }
+  .th-item { width: 60%; }
+  .th-cloud { font-size: 1.125rem; }
+  /* с планшета блок шире: облачка разносим дальше влево и вправо */
+  .th-item:nth-child(1) { --x: 4%; }
+  .th-item:nth-child(2) { --x: 40%; }
+  .th-item:nth-child(3) { --x: 12%; }
+  .th-item:nth-child(4) { --x: 36%; }
+  .th-item:nth-child(5) { --x: 2%; }
+  .th-item:nth-child(6) { --x: 32%; }
+}
+@container stage (min-width: 64.0625rem) {
+  .th { min-height: 40rem; align-self: stretch; }
+  .th-cloud { font-size: 1.25rem; }
+  .th-item { width: 62%; }
+}
+/* движение отключено: облачка стоят столбиком, по очереди левее и правее */
+@media (prefers-reduced-motion: reduce) {
+  .th { min-height: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .th-list { position: static; display: grid; gap: 1.5rem; padding-bottom: 1rem; }
+  .th-item { position: static; opacity: 1; animation: none; width: auto; height: auto; max-width: 80%; }
+  .th-item:nth-child(even) { justify-self: end; }
+  .th-cloud { position: relative; top: auto; width: auto; animation: none; }
+}
+
+/* видео ведущего — запасной вариант первого экрана (разметка в комментарии в index.html) */
+.hs-media { grid-area: thoughts; min-width: 0; position: relative; display: grid; gap: 0.5rem; }
+.hs-media_frame { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--wa-dark); aspect-ratio: 4 / 3; }
+.hs-media_video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.hs-sound { position: absolute; top: 0.75rem; right: 0.75rem; min-height: 2.75rem; padding: 0.5rem 0.875rem; border: 0; border-radius: 999px; background: rgb(255 255 255 / 92%); color: var(--wa-ink); font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; }
+.hs-badge { display: grid; gap: 0.125rem; padding: 0.75rem 1rem; border-radius: var(--r); background: #fff; }
+.hs-badge_name { font-size: var(--sub); font-weight: 500; line-height: 1.25; color: var(--wa-ink); }
+.hs-badge_role { font-size: 1rem; line-height: 1.35; color: var(--wa-ink-2); }
+
+
+/* =====================================================================
+   2 · БОЛЬ: «Вы ещё слушаете, а вопросов уже много»
+   Слева заголовок и вопрос, справа четыре мысли психолога «облачками» (белые карточки с хвостиком из двух кружков).
+   Внизу итоговая фраза в белой карточке со значком развилки.
+   ===================================================================== */
+.pn { display: grid; gap: var(--head-gap); }
+.pn-head { display: grid; gap: 1rem; align-content: start; }
+.pn-list { display: grid; gap: 1.75rem var(--gap); padding-bottom: 0.75rem; }
+/* облачко мысли: белая карточка, под ней слева два кружка уменьшающегося размера */
+.pn-thought { position: relative; background: #fff; border-radius: calc(var(--r) + 0.5rem); padding: 1.125rem 1.25rem; display: flex; align-items: center; }
+.pn-thought::before, .pn-thought::after { content: ""; position: absolute; border-radius: 50%; background: #fff; }
+.pn-thought::before { left: 1.5rem; bottom: -0.75rem; width: 0.875rem; height: 0.875rem; }
+.pn-thought::after { left: 1rem; bottom: -1.375rem; width: 0.5rem; height: 0.5rem; }
+.pn-thought p { font-size: var(--sub); line-height: 1.3; color: var(--wa-ink); text-wrap: pretty; }
+/* на телефоне значок над текстом: иначе крупная фраза зажата в узкую колонку */
+.pn-close { background: #fff; border-radius: var(--r); padding: 1.25rem var(--card-pad); display: grid; gap: 0.75rem; align-items: center; }
+.pn-close-ic { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--wa-chip); color: var(--wa-ink); display: grid; place-items: center; }
+.pn-close-text { display: grid; gap: 0.5rem; }
+.wa .pn-close-lead { color: var(--wa-ink); text-wrap: balance; }
+@container stage (min-width: 48rem) {
+  .pn-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pn-thought { padding: 1.5rem 1.75rem; min-height: 7.5rem; }
+  /* облачка в шахматном порядке: правые чуть ниже, как мысли, которые приходят одна за другой */
+  .pn-thought:nth-child(even) { transform: translateY(1.25rem); }
+  .pn-list { padding-bottom: 2rem; }
+  .pn-close { padding: 1.75rem 2rem; grid-template-columns: 3rem minmax(0, 1fr); gap: 1.5rem; }
+  .pn-close-ic { width: 3rem; height: 3rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .pn { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 4rem; }
+  .pn-close { grid-column: 1 / -1; padding: 2rem 2.5rem; }
+}
+
+/* ---------- 6 · Что будет на вебинаре: тема слева, три случая справа одной колонкой ----------
+   Акцентный блок: тёмная плашка во всю ширину, как «Разбор трёх случаев» (цвет #2B2334 из токена --wa-dark).
+   Десктоп: две колонки на всю плашку, слева заголовок, дата и кнопка внизу, справа список; длина строк описаний
+   ограничена 60 знаками, поэтому текст не растягивается.
+   Название случая должно читаться на лету, поэтому оно отделено от абзаца тремя способами: крупнее (роль is-card),
+   белое, а абзац приглушённый серо-сиреневый, и между ними больше воздуха. Номера светло-сиреневые.
+   Все пары на тёмном фоне контрастнее 4,5:1. */
+.ag-plate { background: var(--wa-dark); color: #fff; border-radius: var(--r); padding: var(--card-pad);
+  --body-text-color: var(--wa-on-dark-3); --section-subtitle-color: var(--wa-on-dark-3); }
+.wa .ag-plate .content-heading_component { color: #fff; }
+.ag { display: grid; gap: var(--head-gap); }
+.ag-aside { display: grid; gap: 1.25rem; align-content: start; }
+.ag-facts { display: grid; gap: 0.625rem; padding-top: 0.25rem; }
+.ag-facts li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; font-size: var(--body); line-height: 1.35; color: var(--wa-on-dark-2); }
+.ag-facts .ic { margin-top: 0.1rem; color: var(--wa-on-dark-3); }
+/* кнопка сразу под фактами, в той же колонке; в одну колонку она оказывается перед программой */
+.ag-cta { padding-top: 0.5rem; }
+.ag-list { background: var(--wa-dark-2); border-radius: calc(var(--r) - 0.25rem); padding: 0.5rem var(--card-pad); display: grid; }
+.ag-item { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--wa-dark-line); align-items: start; }
+.ag-item:first-child { border-top: 0; }
+.ag-copy { display: grid; gap: 0.625rem; min-width: 0; }
+.ag-num { font-family: var(--font-family-body); font-size: var(--h3); font-weight: 500; color: var(--wa-accent-soft); letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@container stage (min-width: 48rem) {
+  .ag-plate { padding: 2rem; }
+  .ag-list { padding: 1rem 2rem; }
+  .ag-item { padding: 1.25rem 0; }
+}
+@container stage (min-width: 64.0625rem) {
+  .ag-plate { padding: 3rem; }
+  /* слева заголовок, факты и кнопка; список справа.
+     Список не шире 42rem (672px), чтобы строки не растягивались; левая колонка забирает остальное место,
+     но не уже 18rem, чтобы заголовок не ломался по словам. */
+  .ag { grid-template-columns: minmax(18rem, 1fr) minmax(0, 42rem); column-gap: 4rem; row-gap: 0; align-items: start; }
+  .ag-aside { grid-column: 1; grid-row: 1; }
+  .ag-list { grid-column: 2; grid-row: 1; }
+  /* на десктопе кнопка растянута на всю ширину левой колонки */
+  .wa .ag-cta .button_component { width: 100%; }
+  .ag-copy { gap: 0.75rem; }
+  .ag-list { padding: 1.25rem 2.5rem; }
+  .ag-item { padding: 1.5rem 0; }
+  .ag-desc { max-width: 60ch; }
+}
+
+
+/* ---------- 7 · Ведущий: широкая карточка, регалии строками с галочкой ---------- */
+.sp-grid { display: grid; gap: var(--gap); }
+.tc { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem 1.25rem; align-items: center; }
+.tc-photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; border-radius: 0.75rem; background: var(--wa-grey); }
+.tc-id { display: grid; gap: 0.35rem; }
+.tc-role { --body-text-color: var(--wa-ink-3); }
+.tc-facts { grid-column: 1 / -1; display: grid; gap: 0.625rem; padding-top: 1rem; border-top: 1px solid var(--wa-line); align-content: start; }
+.tc-facts li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; font-size: var(--body); line-height: 1.35; color: var(--wa-ink); text-wrap: pretty; }
+.tc-facts .ic { margin-top: 0.1rem; color: var(--wa-ink-2); }
+@container stage (min-width: 48rem) {
+  .tc { grid-template-columns: 11rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.5rem 2rem; align-items: start; padding: 1.5rem; }
+  .tc-photo { grid-row: 1 / 3; aspect-ratio: 5 / 6; }
+  .tc-id { padding-top: 0.5rem; }
+  .tc-facts { grid-column: 2; }
+}
+@container stage (min-width: 64.0625rem) {
+  .tc { grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25rem 2.25rem; padding: 2rem; }
+}
+
+
+/* ============================================================================
+   8 · ВИТРИНА АКАДЕМИИ (доказательный блок, часть 1): готовый блок библиотеки, один в один.
+   Разметка и правила скопированы с лендинга «РО ДБТ в записи» (apps/preview/rodbt-record),
+   источник компонента: web-academy/shared/academy/academy-showcase.md (вариант is-responsive).
+   Править тексты можно в index.html; геометрию карточек не трогать, это утверждённый блок.
+   ========================================================================== */
+/* токены, которые читает блок: значения взяты с лендинга «РО ДБТ в записи» (тема Академии) */
+.academy-showcase_component {
+  --radius-card: 0.75rem;
+  --color-surface-primary: #ffffff;
+  --color-accent-soft: #dad6ff;
+  --color-surface-dark: #2b2334;
+  --color-accent-primary: #7c5cdb;
+  --color-accent-text: #644ab2;
+  --color-text-secondary-large: #747476;
+  --color-text-on-dark-muted: #e6e5eb;
+  --body-text-color: #747476;
+  --space-heading-copy: 1.25rem;
+  --space-subtitle-pair: 0.25rem;
+  --space-mark-heading: 0.75rem;
+  --space-section-content: 2rem;
+}
+@media (min-width: 32.5625rem) {
+  .academy-showcase_component { --space-subtitle-pair: 0.5rem; --space-section-content: 2.25rem; }
+}
+@media (min-width: 48rem) {
+  .academy-showcase_component { --radius-card: 1rem; --space-heading-copy: 1.5rem; --space-subtitle-pair: 0.75rem; --space-mark-heading: 1rem; --space-section-content: 2.625rem; }
+}
+@media (min-width: 64.0625rem) {
+  .academy-showcase_component { --space-heading-copy: 1.75rem; --space-subtitle-pair: 1rem; --space-section-content: 4.375rem; }
+}
+
+.academy-showcase_component {
+  display: flex;
+  width: 100%;
+  min-width: 0px;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2.5rem, 6.835vw, 4.375rem);
+}
+.academy-showcase_grid, .academy-showcase_side-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0px;
+  grid-template-columns: minmax(0px, 1fr);
+  gap: 1rem;
+}
+.academy-showcase_card {
+  position: relative;
+  min-width: 0px;
+  min-height: 24.5rem;
+  padding: clamp(1.25rem, 2.419vw, 1.5rem);
+  overflow: clip;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-primary);
+  isolation: isolate;
+}
+.academy-showcase_card.is-practice {
+  min-height: 32rem;
+  background: rgb(233, 233, 233);
+}
+.academy-showcase_practice-frame {
+  position: absolute;
+  inset: 0px;
+  z-index: 0;
+  overflow: clip;
+  border-radius: inherit;
+}
+.academy-showcase_practice-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+.academy-showcase_card-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: min(100%, 37.5rem);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--content-heading-gap);
+}
+.academy-showcase_community-media {
+  position: absolute;
+  right: -6%;
+  bottom: 0px;
+  z-index: 1;
+  width: 72%;
+}
+.academy-showcase_community-glow {
+  position: absolute;
+  top: 46.54%;
+  left: -23.37%;
+  z-index: -1;
+  width: 70.36%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  filter: blur(clamp(4.5rem, 8vw, 6.6875rem));
+}
+.academy-showcase_community-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.academy-showcase_card.is-graduates {
+  background: var(--color-surface-dark);
+}
+.academy-showcase_graduates-media {
+  position: absolute;
+  inset: 0px;
+  z-index: 1;
+}
+.academy-showcase_graduates-primary {
+  position: absolute;
+  top: 52.55%;
+  right: 1rem;
+  width: clamp(8.75rem, 23.94%, 11.25rem);
+  aspect-ratio: 1 / 1;
+}
+.academy-showcase_graduates-primary img, .academy-showcase_graduate-avatar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-surface-primary);
+  object-fit: cover;
+}
+.academy-showcase_graduates-glow {
+  position: absolute;
+  top: 13.33%;
+  left: -18.89%;
+  z-index: 0;
+  width: 162.22%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: rgb(55, 20, 98);
+  filter: blur(clamp(5rem, 9vw, 8.125rem));
+}
+.academy-showcase_graduate-avatar {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.academy-showcase_graduate-avatar.is-small {
+  top: 23.98%;
+  right: 1rem;
+  width: clamp(4rem, 10.77%, 5.0625rem);
+}
+.academy-showcase_graduate-avatar.is-medium {
+  bottom: 4.85%;
+  left: 12%;
+  width: clamp(5rem, 14.63%, 6.875rem);
+}
+@media screen and (min-width: 48rem) {
+  .academy-showcase_card.is-practice {
+    min-height: 0px;
+    aspect-ratio: 47 / 50;
+  }
+  .academy-showcase_community-media {
+    right: 3.19%;
+    width: 55.19%;
+  }
+  .academy-showcase_graduates-primary {
+    right: 9.57%;
+  }
+  .academy-showcase_graduate-avatar.is-small {
+    right: 4.26%;
+  }
+  .academy-showcase_graduate-avatar.is-medium {
+    left: 43.75%;
+  }
+}
+@media screen and (min-width: 64.0625rem) {
+  .academy-showcase_grid {
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    align-items: stretch;
+  }
+  .academy-showcase_side-grid {
+    height: 100%;
+    grid-template-rows: repeat(2, minmax(0px, 1fr));
+  }
+  .academy-showcase_card {
+    min-height: 0px;
+  }
+}
+@media screen and (max-width: 47.9375rem) {
+  .academy-showcase_card.is-community, .academy-showcase_card.is-graduates {
+    display: flex;
+    min-height: 0px;
+    flex-direction: column;
+  }
+  .academy-showcase_community-media {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(88%, 26rem);
+    margin: clamp(2rem, 8vw, 3.5rem) -1.5rem -1.5rem auto;
+  }
+  .academy-showcase_graduates-media {
+    position: relative;
+    inset: auto;
+    display: grid;
+    width: 100%;
+    margin-top: clamp(2.5rem, 10vw, 4rem);
+    grid-template-columns: minmax(0px, 0.8fr) minmax(0px, 1.4fr) minmax(0px, 0.65fr);
+    align-items: end;
+    gap: clamp(0.75rem, 3vw, 1.25rem);
+  }
+  .academy-showcase_graduates-primary {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(100%, 11.25rem);
+    grid-area: 1 / 2;
+    justify-self: center;
+  }
+  .academy-showcase_graduate-avatar.is-small {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(100%, 5.0625rem);
+    margin-bottom: clamp(2rem, 8vw, 3.5rem);
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+  .academy-showcase_graduate-avatar.is-medium {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 6.875rem);
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+}
+.academy-showcase_layout {
+  display: grid;
+  width: 100%;
+  min-width: 0px;
+  gap: 1rem;
+}
+.academy-showcase_card-copy.is-teachers {
+  width: min(100%, 53.125rem);
+}
+.academy-showcase_card.is-teachers {
+  display: grid;
+  width: 100%;
+  min-height: 0px;
+  grid-template-columns: minmax(0px, 1fr);
+  gap: 2rem;
+}
+.academy-showcase_teachers-media {
+  display: flex;
+  width: min(100%, 20rem);
+  min-width: 0px;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-self: center;
+}
+.academy-showcase_teachers-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 240 / 164;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  object-position: center top;
+}
+.academy-showcase_teachers-controls {
+  display: grid;
+  height: 1.25rem;
+  grid-template-columns: minmax(0px, 1fr) minmax(0px, 3fr);
+  gap: 0.25rem;
+}
+.academy-showcase_teachers-control {
+  border-radius: 0.25rem;
+  background: rgb(72, 72, 69);
+}
+.academy-showcase_teachers-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--color-accent-primary);
+}
+.academy-showcase_teachers-status span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-surface-primary);
+}
+@media (min-width: 48rem) {
+  .academy-showcase_card.is-teachers {
+    grid-template-columns: minmax(0px, 1fr) minmax(10rem, 15rem);
+    align-items: start;
+    min-height: 15rem;
+  }
+  .academy-showcase_teachers-media {
+    width: 100%;
+  }
+}
+/* Роли текста «Витрины» (body-text, section-title, content-heading, section-header, section-layout) берутся из общих стилей v1 — копии отсюда убраны 24.10.2026. */
+.academy-showcase_component.is-responsive {
+  --content-prominent-size: 1.5rem;
+  --content-heading-line-height: 1;
+  --content-heading-gap: 0.5rem;
+  --showcase-padding: 1rem;
+  --showcase-gap: 0.75rem;
+  --showcase-practice-height: 21.875rem;
+  --showcase-side-height: 16.8125rem;
+  --showcase-teachers-height: 16.8125rem;
+  --showcase-community-top: 8.8125rem;
+  --showcase-graduates-top: 6.5625rem;
+  --showcase-graduates-reserve: 9.25rem;
+  --body-text-color: var(--showcase-copy-color, var(--color-text-secondary-large, #747476));
+  gap: var(--section-layout-gap);
+  overflow-wrap: anywhere;
+}
+.academy-showcase_intro {
+  max-width: 63rem;
+}
+.academy-showcase_heading-break {
+  display: none;
+}
+.academy-showcase_component.is-responsive .academy-showcase_layout, .academy-showcase_component.is-responsive .academy-showcase_grid, .academy-showcase_component.is-responsive .academy-showcase_side-grid {
+  gap: var(--showcase-gap);
+}
+.academy-showcase_component.is-responsive .academy-showcase_grid {
+  grid-template-columns: minmax(0px, 1fr);
+  align-items: stretch;
+}
+.academy-showcase_component.is-responsive .academy-showcase_side-grid {
+  height: auto;
+  grid-template-rows: repeat(2, minmax(0px, 1fr));
+}
+.academy-showcase_component.is-responsive .academy-showcase_card {
+  display: grid;
+  min-height: var(--showcase-side-height);
+  padding: var(--showcase-padding);
+  grid-template-columns: minmax(0px, 1fr);
+  gap: 0px;
+  border-radius: var(--radius-card, 1rem);
+}
+.academy-showcase_component.is-responsive .academy-showcase_card-copy {
+  width: min(100%, 37.5rem);
+  align-self: start;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card.is-practice {
+  min-height: var(--showcase-practice-height);
+  aspect-ratio: auto;
+  align-content: start;
+  padding-bottom: 10rem;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card.is-community .academy-showcase_card-copy {
+  padding-bottom: 0.5rem;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card.is-community {
+  grid-template-rows: minmax(calc(var(--showcase-community-top) - var(--showcase-padding)), max-content) minmax(6rem, 1fr);
+  padding-bottom: 0px;
+}
+.academy-showcase_component.is-responsive .academy-showcase_community-media {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0px;
+  margin: 0px;
+}
+.academy-showcase_component.is-responsive .academy-showcase_community-image {
+  position: absolute;
+  top: 0px;
+  left: 50%;
+  width: min(100%, 16.4375rem);
+  height: auto;
+  transform: translateX(-50%);
+}
+.academy-showcase_component.is-responsive .academy-showcase_community-glow {
+  display: block;
+  inset: 8.0625rem auto auto 43.82%;
+  width: 38.5rem;
+  height: 38.5rem;
+  transform: translate(-50%, -50%);
+  background-color: transparent;
+  border-radius: 0px;
+  filter: none;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card.is-graduates {
+  --body-text-color: var(--showcase-dark-copy-color, #bdb7b7);
+  color: var(--color-text-on-dark-muted);
+  grid-template-rows: minmax(calc(var(--showcase-graduates-top) - var(--showcase-padding)), max-content) minmax(var(--showcase-graduates-reserve), 1fr);
+}
+.academy-showcase_component.is-responsive .academy-showcase_graduates-media {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  min-width: 0px;
+  margin: 0px;
+}
+.academy-showcase_component.is-responsive .academy-showcase_graduates-primary {
+  position: absolute;
+  inset: 2.1875rem auto auto 39.045%;
+  width: min(31.46%, 7rem);
+  aspect-ratio: 112 / 113;
+}
+.academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-small {
+  position: absolute;
+  inset: 0px 1.4% auto auto;
+  width: min(14.33%, 3.1875rem);
+  margin: 0px;
+}
+.academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-medium {
+  position: absolute;
+  inset: 4.5625rem auto auto 2.81%;
+  width: min(19.39%, 4.3125rem);
+  margin: 0px;
+}
+.academy-showcase_component.is-responsive .academy-showcase_graduates-glow {
+  display: block;
+  inset: 9.46875rem auto auto 43.12%;
+  width: 46.3125rem;
+  height: 46.3125rem;
+  transform: translate(-50%, -50%);
+  background-color: transparent;
+  border-radius: 0px;
+  filter: none;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card.is-teachers {
+  min-height: var(--showcase-teachers-height);
+  grid-template-columns: minmax(0px, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+}
+.academy-showcase_component.is-responsive .academy-showcase_card-copy.is-teachers {
+  width: 100%;
+  max-width: 53.125rem;
+}
+.academy-showcase_component.is-responsive .academy-showcase_teachers-media {
+  width: min(100%, 10.5312rem);
+  margin-top: 0px;
+  gap: 0.351rem;
+  justify-self: center;
+}
+.academy-showcase_component.is-responsive .academy-showcase_teachers-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 240 / 164;
+}
+.academy-showcase_component.is-responsive .academy-showcase_teachers-controls {
+  height: auto;
+  aspect-ratio: 12 / 1;
+  grid-template-columns: 3.75rem minmax(0px, 1fr);
+}
+.academy-showcase_component.is-responsive .is-wide {
+  display: none;
+}
+@media (min-width: 32.5625rem) {
+  .academy-showcase_component.is-responsive {
+    --content-prominent-size: 1.75rem;
+    --showcase-padding: 1.25rem;
+    --showcase-practice-height: 25rem;
+    --showcase-teachers-height: 19.8125rem;
+    --showcase-community-top: 8.0625rem;
+    --showcase-graduates-top: 6.0625rem;
+    --showcase-graduates-reserve: 9.5rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-glow {
+    top: 8.8125rem;
+    left: 50%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-glow {
+    top: 9.96875rem;
+    left: 50.85%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-image {
+    left: auto;
+    right: calc(-1 * var(--showcase-padding));
+    transform: none;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-primary {
+    top: 2.375rem;
+    left: 59.85%;
+    width: min(23.11%, 7.625rem);
+    aspect-ratio: 1 / 1;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-small {
+    right: 0px;
+    width: min(10.42%, 3.4375rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-medium {
+    top: 4.9375rem;
+    left: 33.52%;
+    width: min(14.2%, 4.6875rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_teachers-media {
+    width: min(100%, 12.6562rem);
+    gap: 0.422rem;
+    justify-self: end;
+    margin-right: 1.25rem;
+  }
+}
+@media (min-width: 48rem) {
+  .academy-showcase_component.is-responsive {
+    --content-prominent-size: 2rem;
+    --content-heading-gap: 0.75rem;
+    --showcase-padding: 1.5rem;
+    --showcase-gap: 1rem;
+    --showcase-practice-height: 37.5rem;
+    --showcase-side-height: 18.25rem;
+    --showcase-teachers-height: 15rem;
+    --showcase-community-top: 10.875rem;
+    --showcase-graduates-top: 8.125rem;
+    --showcase-graduates-reserve: 8rem;
+  }
+  .academy-showcase_heading-break {
+    display: block;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-glow {
+    top: 6rem;
+    left: 47.23%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-glow {
+    top: 7.90625rem;
+    left: 63.73%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_grid {
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-image {
+    right: 0px;
+    width: 57.1%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-primary {
+    left: 52.53%;
+    width: min(29.4%, 7.625rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-media {
+    top: -0.25rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-small {
+    right: -3.61%;
+    width: min(13.25%, 3.4375rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-medium {
+    left: 19.04%;
+    width: min(18.07%, 4.6875rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_card.is-teachers {
+    grid-template-columns: minmax(0px, 1fr) minmax(0px, 15rem);
+    gap: 2.9375rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_teachers-media {
+    width: 100%;
+    margin: 0px;
+    gap: 0.5rem;
+  }
+}
+@media (min-width: 64.0625rem) {
+  .academy-showcase_component.is-responsive {
+    --content-prominent-size: 2.25rem;
+    --showcase-practice-height: 50rem;
+    --showcase-side-height: 24.5rem;
+    --showcase-community-top: 10.9375rem;
+    --showcase-graduates-top: 5.875rem;
+    --showcase-graduates-reserve: 14rem;
+  }
+  .academy-showcase_component.is-responsive .is-wide {
+    display: block;
+  }
+  .academy-showcase_component.is-responsive .is-compact {
+    display: none;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-glow {
+    top: 15.4375rem;
+    left: 48%;
+    width: 45rem;
+    height: 45rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-glow {
+    top: 17.625rem;
+    left: 83.52%;
+    width: 50.75rem;
+    height: 50.75rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_community-image {
+    width: 58.95%;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-media {
+    top: -1.925rem;
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduates-primary {
+    top: 7rem;
+    left: 67.61%;
+    width: min(25.57%, 11.25rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-small {
+    right: 1.14%;
+    width: min(11.51%, 5.0625rem);
+  }
+  .academy-showcase_component.is-responsive .academy-showcase_graduate-avatar.is-medium {
+    top: 10.5625rem;
+    left: 43.32%;
+    width: min(15.625%, 6.875rem);
+  }
+}
+/* Роли текста «Витрины» (body-text, section-title, content-heading, section-header, section-layout) берутся из общих стилей v1 — копии отсюда убраны 24.10.2026. */
+
+
+/* ============================================================================
+   8 · ОЦЕНКИ НА АГРЕГАТОРАХ (доказательный блок, часть 2): общий компонент Web Academy «98 % студентов».
+   Правила перенесены один в один с «Психиатрии для психологов» (academy.css), обёртка .psy-acad
+   переименована в .acad-ratings. Роли текста (section-title, section-subtitle, section-header) — из общих стилей v1.
+   Тексты и цифры правим в index.html.
+   ========================================================================== */
+.acad-ratings { --radius-card: 0.75rem; --color-surface-primary: #ffffff; --color-surface-dark: #2b2334; --color-text-primary: #332f41; --color-text-on-dark-muted: #e6e5eb; }
+@media (min-width: 48rem) { .acad-ratings { --radius-card: 1rem; } }
+.acad-ratings :where(h2, p, ul, li) { margin: 0; padding: 0; }
+.acad-ratings ul { list-style: none; }
+.acad-ratings img { -webkit-user-drag: none; user-select: none; }
+.wa .acad-ratings .section-title_component { color: #fff; }
+.acad-ratings .ratings_component { --ratings-gap: 0.75rem; --ratings-padding: 1rem; --ratings-card-padding: 1rem; --ratings-summary-min-height: 15rem; --ratings-illustration-size: 3.125rem; --ratings-logo-height: 1.5rem; --ratings-score-size: 1.5rem; --ratings-tag-size: 0.625rem; --ratings-note-size: 0.625rem; --ratings-tags-width: 17.4375rem; --section-title-size: 2rem; --section-title-weight: 500; --section-title-line-height: 1.2; --section-title-tracking: -0.01em; --section-title-wrap: wrap; --section-heading-description-size: 1.125rem; --section-subtitle-line-height: 1.1; --section-subtitle-tracking: 0; --section-heading-gap: 0.5rem; --ratings-label-color: #bdb7b7; --ratings-tag-background: #4d3d5f; --ratings-tag-color: #ededed; --ratings-note-color: #747476; display: flex; min-width: 0px; flex-direction: column; gap: 0.5rem; }
+.acad-ratings .ratings_layout { display: grid; grid-template-columns: minmax(0px, 1fr); gap: var(--ratings-gap); }
+.acad-ratings .ratings_summary { display: flex; min-width: 0px; min-height: var(--ratings-summary-min-height); flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: var(--ratings-padding); border-radius: var(--radius-card); background: var(--color-surface-dark); }
+.acad-ratings .ratings_copy { --section-subtitle-color: var(--ratings-label-color); color: var(--color-text-on-dark-muted); display: flex; flex-direction: column; gap: var(--section-heading-gap); }
+.acad-ratings .ratings_footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.acad-ratings .ratings_tags { display: flex; min-width: 0px; max-width: var(--ratings-tags-width); flex-wrap: wrap; gap: 0.375rem; }
+.acad-ratings .ratings_tag { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.375rem 0.5rem; border-radius: 999px; background: var(--ratings-tag-background); color: var(--ratings-tag-color); font-size: var(--ratings-tag-size); line-height: 1; letter-spacing: -0.02em; }
+.acad-ratings .ratings_tag-icon { display: block; width: 0.875rem; height: 0.875rem; flex: 0 0 auto; }
+.acad-ratings .ratings_illustration { display: block; width: var(--ratings-illustration-size); height: var(--ratings-illustration-size); flex: 0 0 auto; }
+.acad-ratings .ratings_platforms { display: grid; min-width: 0px; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: var(--ratings-gap); }
+.acad-ratings .ratings_card { display: flex; min-width: 0px; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: var(--ratings-card-padding); border-radius: var(--radius-card); background: var(--color-surface-primary); }
+.acad-ratings .ratings_card.is-wide { grid-column: 1 / -1; }
+.acad-ratings .ratings_score { display: flex; align-items: center; gap: 0.375rem; color: var(--color-text-primary); font-size: var(--ratings-score-size); line-height: 1; letter-spacing: -0.02em; }
+.acad-ratings .ratings_star { display: block; width: 1.5rem; height: 1.5rem; flex: 0 0 auto; }
+.acad-ratings .ratings_logo { display: block; width: calc(var(--ratings-logo-width) * var(--ratings-logo-scale, 0.857142857)); max-width: 100%; height: var(--ratings-logo-height); object-fit: contain; }
+.acad-ratings .ratings_note { color: var(--ratings-note-color); font-size: var(--ratings-note-size); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+@media (min-width: 32.5625rem) { .acad-ratings .ratings_component { --ratings-padding: 1.25rem; --ratings-card-padding: 1.25rem; --ratings-summary-min-height: 15.875rem; --ratings-illustration-size: 4.375rem; --ratings-tag-size: 0.75rem; --ratings-note-size: 0.75rem; --ratings-tags-width: 19.3125rem; --section-title-size: 2.25rem; } }
+@media (min-width: 48rem) { .acad-ratings .ratings_component { --ratings-gap: 1rem; --section-title-size: 2.75rem; --section-heading-description-size: 1.25rem; --section-heading-gap: 0.75rem; } }
+@media (min-width: 48rem) { .acad-ratings .ratings_layout { grid-template-columns: minmax(0px, 543fr) minmax(0px, 384fr); align-items: stretch; } }
+@media (min-width: 48rem) { .acad-ratings .ratings_platforms { grid-template-rows: minmax(7.875rem, auto) minmax(0px, 1fr); } }
+@media (min-width: 64.0625rem) { .acad-ratings .ratings_component { --ratings-padding: 1.5rem; --ratings-summary-min-height: 18.75rem; --ratings-illustration-size: 5rem; --ratings-logo-height: 1.75rem; --ratings-logo-scale: 1; --ratings-score-size: 1.75rem; --section-title-size: 3.25rem; --section-heading-description-size: 1.375rem; } }
+@media (min-width: 64.0625rem) { .acad-ratings .ratings_layout { grid-template-columns: minmax(0px, 624fr) minmax(0px, 368fr); } }
+@media (min-width: 64.0625rem) { .acad-ratings .ratings_platforms { grid-template-rows: repeat(2, minmax(0px, 1fr)); } }
+@media (min-width: 64.0625rem) { .acad-ratings .ratings_card.is-wide { padding: 1.5rem; } }
+
+/* ============================================================================
+   РЕГИСТРАЦИЯ НА АВТОВЕБИНАР (тёмная плашка, раскладка как у записи на /webinar-ptsd).
+   Скрипт формы — page.js, раздел «Регистрация».
+   Левая колонка: условия, шаги и бонус. Правая: белая карточка с формой регистрации.
+   ========================================================================== */
+.signup_component { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--head-gap); padding: var(--card-pad); border-radius: var(--r); background: var(--wa-dark); }
+.signup_copy { display: flex; min-width: 0; flex-direction: column; gap: 1.5rem; }
+.wa .signup_heading { color: #fff; }
+.signup_description { --body-text-color: var(--wa-on-dark-2); max-width: 44ch; }
+.signup_steps { display: flex; flex-direction: column; gap: 1rem; }
+.signup_step { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; gap: 0.25rem 0.875rem; }
+.signup_num { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 30%); color: #fff; font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.signup_step-content { display: flex; min-width: 0; flex-direction: column; gap: 0.25rem; padding-top: 0.3rem; }
+.wa .signup_step-title { color: #fff; }
+.signup_step-description { --body-text-color: var(--wa-on-dark-3); }
+
+/* Бонус (две лекции): невысокая плашка, текст слева. Обложка лежит фоном справа: крупно, повёрнута на −11°
+   и уходит за правый и нижний край, лишнее срезает overflow. Один в один с /webinar-rodbt. */
+/* телефон: текст на всю ширину, под ним место для наклонной обложки в правом нижнем углу */
+.gift_component { position: relative; display: grid; margin-top: auto; padding: 1.25rem; overflow: hidden; border-radius: calc(var(--r) - 0.25rem); background: var(--wa-dark-2); }
+.gift_copy { position: relative; z-index: 1; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 0.625rem; padding-bottom: 5.5rem; }
+.gift_label { display: inline-flex; align-self: flex-start; padding: 0.3125rem 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 14%); color: #fff; font-size: 0.875rem; font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+.wa .gift_heading { color: #fff; text-wrap: balance; }
+.gift_text { --body-text-color: var(--wa-on-dark-3); }
+.gift_image { position: absolute; z-index: 0; right: -1.75rem; bottom: -4.5rem; width: 11.5rem; height: auto; transform: rotate(-11deg); pointer-events: none; }
+@container stage (min-width: 32.5625rem) {
+  /* от 521px: текст слева на 62 % ширины, обложка фоном справа сверху */
+  .gift_component { padding: 1.5rem; min-height: 10.5rem; }
+  .gift_copy { max-width: 62%; padding-bottom: 0; }
+  .gift_image { right: -2.75rem; bottom: auto; top: -0.5rem; width: 16rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .gift_image { right: -3.375rem; top: -0.25rem; width: 17rem; }
+}
+
+/* карточка регистрации: заголовок, подсказка, форма */
+.lead-form_component { display: flex; min-width: 0; flex-direction: column; gap: 1.5rem; align-self: start; padding: var(--card-pad); border-radius: calc(var(--r) - 0.25rem); background: #fff; }
+.lead-form_intro { display: flex; flex-direction: column; gap: 0.5rem; }
+.wa .lead-form_heading { color: var(--wa-ink); text-wrap: balance; }
+.lead-form_date { color: var(--wa-accent); font-size: var(--text-note-size); font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+.lead-form_hint { color: var(--wa-ink-2); font-size: var(--text-note-size); line-height: 1.35; letter-spacing: 0; text-wrap: pretty; }
+/* статус и запасные подсказки */
+.lead-form_note { color: var(--wa-ink-2); font-size: 0.875rem; line-height: 1.4; }
+.lead-form_status { font-size: 0.9375rem; line-height: 1.35; }
+.lead-form_status[data-state="error"] { color: #d92d20; }
+.lead-form_status[data-state="loading"] { color: var(--wa-ink-2); }
+.lead-form_status:empty { display: none; }
+.lead-form_manual { color: var(--wa-ink-2); font-size: 0.9375rem; line-height: 1.35; }
+
+/* --- форма регистрации: поля, галочка согласия, кнопка --- */
+[data-signup] [hidden] { display: none !important; }
+[data-signup-native-form-record] { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; border: 0 !important; clip: rect(0 0 0 0); clip-path: inset(50%); pointer-events: none !important; white-space: nowrap !important; }
+.lead-form_form, .lead-form_fields { display: flex; min-width: 0; flex-direction: column; gap: 1rem; margin: 0; padding: 0; border: 0; }
+.lead-form_form { gap: 1.25rem; }
+.lead-form_field { display: flex; min-width: 0; flex-direction: column; gap: 0.5rem; }
+.lead-form_label { display: block; padding: 0; color: var(--wa-ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+.lead-form_required { margin-left: 0.125rem; color: var(--wa-accent); }
+.lead-form_control { display: flex; min-height: 3.25rem; align-items: center; padding: 0 1rem; border: 1px solid var(--color-field-border); border-radius: var(--radius-button); background: #fff; transition: border-color var(--transition-site); }
+.lead-form_control:focus-within { border-color: var(--wa-accent); }
+.lead-form_field[data-state="invalid"] .lead-form_control { border-color: #d92d20; }
+.lead-form_input { width: 100%; min-width: 0; margin: 0; padding: 0.75rem 0; border: 0; background: transparent; box-shadow: none; color: var(--wa-ink); font-family: inherit; font-size: 1.125rem; font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; appearance: none; }
+.lead-form_input::placeholder { color: var(--color-field-placeholder); opacity: 1; }
+.lead-form_input:focus { outline: none; }
+.lead-form_error { color: #d92d20; font-size: 0.875rem; line-height: 1.35; }
+.lead-form_error:empty { display: none; }
+.lead-form_check { display: flex; align-items: flex-start; gap: 0.625rem; cursor: pointer; }
+.lead-form_check-input { width: 1.125rem; height: 1.125rem; flex: none; margin: 0.125rem 0 0; accent-color: var(--wa-accent); cursor: pointer; }
+.lead-form_check-label { color: var(--wa-ink-2); font-size: 0.875rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+/* !important: защита от правила Тильды a { color: inherit !important } */
+[data-signup] .lead-form_check-label a { color: var(--wa-accent) !important; text-decoration: underline; text-underline-offset: 0.15em; }
+.lead-form_submit { width: 100%; }
+.lead-form_submit[aria-busy="true"] { opacity: 0.65; cursor: progress; }
+.lead-form_success { display: flex; flex-direction: column; gap: 0.5rem; }
+.lead-form_success:focus { outline: none; }
+/* планшет: пока плашка в одну колонку, поля запасной формы встают по два в ряд */
+@container stage (min-width: 48rem) and (max-width: 64rem) {
+  .lead-form_fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@container stage (min-width: 48rem) {
+  .signup_component { padding: 2.5rem; }
+  .lead-form_component { padding: 2rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .signup_component { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding: 3.5rem 4rem; gap: 4rem; align-items: stretch; }
+  .signup_copy { gap: 2rem; }
+}
+
+
+/* ---------- 10 · FAQ: обычные <details>, скрипт только закрывает предыдущий вопрос ---------- */
+.fq { display: grid; gap: 0.5rem; }
+.fq-item { background: #fff; border-radius: var(--r); }
+.fq-q { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--card-pad); cursor: pointer; list-style: none; border-radius: var(--r); }
+.fq-q::-webkit-details-marker { display: none; }
+.fq-q:focus-visible { outline: 2px solid var(--wa-accent); outline-offset: 3px; }
+.wa .fq-title { color: var(--wa-ink); text-wrap: pretty; }
+.fq-icon { position: relative; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--wa-chip); transition: background-color 0.15s ease; }
+.fq-icon::before, .fq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.75rem; height: 1.5px; border-radius: 1px; background: var(--wa-ink); transform: translate(-50%, -50%); transition: transform 0.2s ease; }
+.fq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.fq-item[open] .fq-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) { .fq-q:hover .fq-icon { background: var(--wa-grey); } }
+.fq-a { padding: 0 var(--card-pad) 1.25rem; }
+.fq-a p { max-width: 62ch; }
+@container stage (min-width: 48rem) {
+  .fq-q { padding: 1.25rem var(--card-pad); }
+}
+@container stage (min-width: 64.0625rem) {
+  .fq-a { padding-bottom: 1.5rem; }
+}
+
+
+
+/* =====================================================================
+   ПУТЬ ПСИХОЛОГА: белая плашка, семь остановок маршрута (вариант «Волна», выбран Дарьей 27.11.2026).
+   Телефон и планшет: остановки столбиком, между кружками пунктир, внизу фраза и кнопка.
+   Десктоп (от 1025px): дорога змейкой через всю плашку, кружки по очереди наверху и внизу волны,
+   подписи над верхними и под нижними кружками. Так каждой подписи достаётся ширина двух колонок.
+   Первая остановка фиолетовая с подписью «Вы здесь», последняя тёмная.
+   ===================================================================== */
+.rt { background: #fff; border-radius: calc(var(--r) + 0.5rem); padding: 1.25rem var(--card-pad) var(--card-pad); display: grid; gap: 2rem; }
+.rt-list { display: grid; }
+.rt-stop { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1rem; padding-bottom: 1.5rem; }
+.rt-stop:last-child { padding-bottom: 0; }
+.rt-stop:not(:last-child)::before { content: ""; position: absolute; left: 1.25rem; top: 2.75rem; bottom: 0.25rem; border-left: 1.5px dashed var(--wa-grey-2); }
+.rt-dot { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--wa-chip); color: var(--wa-ink); display: grid; place-items: center; font-size: var(--body); font-weight: 500; font-variant-numeric: tabular-nums; }
+.rt-stop.is-here .rt-dot { background: var(--wa-accent); color: #fff; box-shadow: 0 0 0 0.375rem var(--wa-accent-soft); }
+.rt-stop.is-end .rt-dot { background: var(--wa-dark); color: #fff; }
+.rt-body { display: grid; gap: 0.25rem; align-content: start; padding-top: 0.375rem; min-width: 0; }
+.rt-here { justify-self: start; margin-bottom: 0.25rem; padding: 0.25rem 0.625rem; border-radius: 999px; background: var(--wa-dark); color: #fff; font-size: 0.875rem; font-weight: 500; line-height: 1.3; }
+.rt-title { font-size: var(--sub); font-weight: 500; line-height: 1.25; color: var(--wa-ink); text-wrap: balance; }
+.rt-text { font-size: var(--body); line-height: 1.35; color: var(--wa-ink-2); text-wrap: pretty; }
+.rt-foot { display: grid; gap: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--wa-line); }
+.rt-foot p { font-size: var(--sub); line-height: 1.35; color: var(--wa-ink); max-width: 46ch; text-wrap: pretty; }
+/* дорога-волна видна только на десктопе */
+.tw-road { display: none; }
+@container stage (min-width: 48rem) {
+  .rt { padding: 2rem; gap: 2.5rem; }
+  .rt-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .rt { padding: 3rem; }
+  /* сетка из семи колонок и трёх строк: подписи верхних кружков, дорога с кружками, подписи нижних кружков.
+     Список и пункты «растворяются» (display: contents), чтобы кружки и подписи встали прямо в эту сетку.
+     Номер колонки берётся из style="--i:N" у пункта в index.html */
+  .tw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto 8rem auto; row-gap: 1.25rem; padding-top: 1rem; }
+  .tw-road { display: block; grid-column: 1 / -1; grid-row: 2; width: 100%; height: 100%; overflow: visible; }
+  .tw .rt-list, .tw .rt-stop { display: contents; }
+  .tw .rt-stop::before { display: none; }
+  .tw .rt-dot { grid-column: var(--i); grid-row: 2; justify-self: center; position: relative; z-index: 1; width: 3rem; height: 3rem; box-shadow: 0 0 0 0.375rem #fff; }
+  /* кружок ровно на гребне волны: гребень на 20 % высоты строки (8rem), минус половина кружка (1.5rem) */
+  .tw .rt-stop:nth-child(odd) .rt-dot { align-self: start; margin-top: calc(8rem * 0.2 - 1.5rem); }
+  .tw .rt-stop:nth-child(even) .rt-dot { align-self: end; margin-bottom: calc(8rem * 0.2 - 1.5rem); }
+  .tw .rt-stop.is-here .rt-dot { box-shadow: 0 0 0 0.375rem #fff, 0 0 0 0.75rem var(--wa-accent-soft); }
+  .tw .rt-body { grid-column: var(--i); justify-self: center; width: 180%; max-width: 17rem; text-align: center; justify-items: center; padding: 0; }
+  /* крайние подписи уже, чтобы не вылезали за край плашки */
+  .tw .rt-stop:first-child .rt-body, .tw .rt-stop:last-child .rt-body { width: 140%; }
+  .tw .rt-stop:nth-child(odd) .rt-body { grid-row: 1; align-self: end; }
+  .tw .rt-stop:nth-child(even) .rt-body { grid-row: 3; align-self: start; }
+  .tw .rt-here { justify-self: center; }
+}
+
+/* =====================================================================
+   СОМНЕНИЯ: шесть карточек. Пять белых «вопрос в кавычках и короткий ответ»,
+   шестая тёмная с кнопкой. Телефон — столбик, планшет — две колонки, десктоп — три.
+   ===================================================================== */
+.dc { display: grid; gap: var(--gap); }
+.dc-card { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; gap: 0.75rem; align-content: start; }
+.wa .dc-card .content-heading_component { color: var(--wa-ink); text-wrap: pretty; }
+.dc-card.is-dark { background: var(--wa-dark); align-content: space-between; gap: 1.5rem; --body-text-color: var(--wa-on-dark-2); }
+.wa .dc-card.is-dark .content-heading_component { color: #fff; }
+@container stage (min-width: 48rem) {
+  .dc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container stage (min-width: 64.0625rem) {
+  .dc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =====================================================================
+   НАВИГАТОР РЕШЕНИЙ: сиреневая плашка. Слева заголовок, абзац и главная мысль в белой рамке,
+   справа белая карточка с пятью вопросами навигатора.
+   ===================================================================== */
+.nv { background: var(--wa-lav); border-radius: calc(var(--r) + 0.5rem); padding: 1.25rem var(--card-pad) var(--card-pad); display: grid; gap: 2rem; }
+.nv-copy { display: grid; gap: 1.25rem; align-content: start; }
+.wa .nv .section-subtitle_component { max-width: 40ch; }
+.nv-quote { padding: 1rem 1.25rem; border-left: 3px solid var(--wa-accent); border-radius: 0 var(--r) var(--r) 0; background: #fff; font-size: var(--sub); font-weight: 500; line-height: 1.35; color: var(--wa-ink); text-wrap: pretty; }
+.nv-card { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; gap: 0.5rem; align-content: start; }
+.nv-label { justify-self: start; padding: 0.3125rem 0.75rem; border-radius: 999px; background: var(--wa-lav); color: var(--wa-ink); font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.nv-list { display: grid; counter-reset: nv; }
+.nv-list li { counter-increment: nv; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.875rem; align-items: center; padding: 0.875rem 0; border-top: 1px solid var(--wa-line); font-size: var(--body); line-height: 1.35; color: var(--wa-ink); text-wrap: pretty; }
+.nv-list li:first-child { border-top: 0; }
+.nv-list li::before { content: counter(nv); width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--wa-chip); display: grid; place-items: center; font-size: 1rem; font-weight: 500; color: var(--wa-ink); font-variant-numeric: tabular-nums; }
+@container stage (min-width: 48rem) {
+  .nv { padding: 2rem; }
+  .nv-card { padding: 1.5rem 2rem; }
+}
+@container stage (min-width: 64.0625rem) {
+  .nv { padding: 3rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; align-items: center; }
+}
+
+/* =====================================================================
+   ПОСЛЕ ВЕБИНАРА: три белые карточки со значком в круге. У последней («Следующий шаг») значок фиолетовый.
+   ===================================================================== */
+.oc { display: grid; gap: var(--gap); }
+.oc-card { background: #fff; border-radius: var(--r); padding: var(--card-pad); display: grid; gap: 0.75rem; align-content: start; }
+.oc-ic { width: 3rem; height: 3rem; border-radius: 50%; background: var(--wa-chip); color: var(--wa-ink); display: grid; place-items: center; margin-bottom: 0.5rem; }
+.oc-ic .ic { width: 1.5rem; height: 1.5rem; }
+.oc-card.is-key .oc-ic { background: var(--wa-accent); color: #fff; }
+.wa .oc-card .content-heading_component { color: var(--wa-ink); }
+@container stage (min-width: 48rem) {
+  .oc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =====================================================================
+   ВИДЕООТЗЫВЫ: четыре карточки. На телефоне и планшете лента с прокруткой вбок, которая упирается в край экрана;
+   на десктопе четыре в ряд. Видео не грузится, пока не нажали на карточку: сначала только обложка.
+   По нажатию page.js ставит на место обложки плеер Kinescope или файл mp4 (раздел «Видеоотзывы»).
+   ===================================================================== */
+.vd-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 72%); gap: var(--gap);
+  margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.vd-row::-webkit-scrollbar { display: none; }
+.vd-card { scroll-snap-align: start; background: #fff; border-radius: var(--r); padding: 0.5rem; display: grid; gap: 0; align-content: start; min-width: 0; }
+.vd-media { position: relative; aspect-ratio: 4 / 5; border-radius: calc(var(--r) - 0.25rem); overflow: hidden; background: var(--wa-dark); }
+.vd-media img, .vd-media iframe, .vd-media video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.vd-media img { object-fit: cover; }
+.vd-media video { object-fit: cover; background: #000; }
+.vd-play { position: absolute; inset: 0; display: grid; place-items: end start; padding: 1rem; border: 0; background: linear-gradient(180deg, rgb(43 35 52 / 0) 55%, rgb(43 35 52 / 55%) 100%); cursor: pointer; }
+.vd-play span { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #fff; color: var(--wa-dark); display: grid; place-items: center; transition: transform 0.15s ease; }
+.vd-play svg { width: 1.25rem; height: 1.25rem; margin-left: 0.15rem; }
+@media (hover: hover) and (pointer: fine) { .vd-play:hover span { transform: scale(1.06); } }
+.vd-play:focus-visible { outline: 2px solid var(--wa-accent); outline-offset: -4px; }
+.vd-text { padding: 1rem 0.5rem 0.5rem; display: grid; gap: 0.5rem; }
+.vd-quote { font-size: var(--sub); font-weight: 500; line-height: 1.3; color: var(--wa-ink); text-wrap: pretty; }
+.vd-who { font-size: 1rem; line-height: 1.35; color: var(--wa-ink-2); }
+@container stage (min-width: 32.5625rem) {
+  .vd-row { grid-auto-columns: minmax(16rem, 46%); }
+}
+@container stage (min-width: 64.0625rem) {
+  .vd-row { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }
+}
+
+/* =====================================================================
+   ФОРМА РЕГИСТРАЦИИ: подпись «необязательно» у телефона и экран после отправки.
+   ===================================================================== */
+.lead-form_optional { margin-left: 0.25rem; color: var(--wa-ink-3); font-weight: 400; }
+.lead-form_success .button_component { width: 100%; }
+.lead-form_note a { color: var(--wa-accent) !important; text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* ---------- движение: кому не нужно, тому не показываем ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ps-page * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
