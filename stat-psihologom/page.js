@@ -1,5 +1,5 @@
 /* Лендинг автовебинара «А что, если стать психологом?»: вопросы, видеоотзывы и форма регистрации.
-   Три независимых раздела, каждый сам проверяет, есть ли на странице его блок. */
+   Разделы независимы, каждый сам проверяет, есть ли на странице его блок. */
 
 /* ---------- 1 · Вопросы: открыт один вопрос за раз (как на /webinar-ptsd) ---------- */
 (() => {
@@ -226,5 +226,47 @@
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
+  update();
+})();
+
+/* ---------- 7 · «Давно думаете…»: сообщения в телефоне появляются по прокрутке ----------
+   Блок с телефоном лежит в высокой обёртке [data-notes], телефон внутри прилипает к экрану. По тому, насколько
+   обёртка пролистана, считаем шаг: 0–5 — шесть сообщений-сомнений, 6 — ответ Академии. Показываем сообщения
+   до текущего и сдвигаем ленту вверх, чтобы последнее стояло внизу экрана телефона. Двигается только transform.
+   Если в системе отключено движение, ничего не включаем: все сообщения видны сразу, ленту можно прокрутить. */
+(() => {
+  "use strict";
+  const root = document.querySelector("[data-notes]");
+  if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const stage = root.querySelector(".pn-stage");
+  const view = root.querySelector(".pp-view");
+  const feed = root.querySelector(".pp-feed");
+  const items = [...root.querySelectorAll(".pp-item")];
+  if (!stage || !view || !feed || !items.length) return;
+  root.classList.add("is-anim");
+  const last = items.length - 1;
+  let step = -1;
+  let ticking = false;
+
+  const show = (s) => {
+    items.forEach((m, i) => m.classList.toggle("is-on", i <= s));
+    // если рядом с телефоном есть лента дат [data-notes-when], подсвечиваем дату текущего сообщения
+    root.querySelectorAll("[data-notes-when] li").forEach((li, i) => li.classList.toggle("is-on", i <= s));
+    const it = items[s];
+    // --pp-safe (в пикселях, без единиц): сколько снизу ленты закрыто, если что-то лежит поверх экрана (сейчас не используется)
+    const safe = parseFloat(getComputedStyle(view).getPropertyValue("--pp-safe")) || 0;
+    const shift = it.offsetTop + it.offsetHeight + 14 + safe - view.clientHeight;
+    feed.style.transform = "translateY(" + -Math.max(0, shift) + "px)";
+  };
+  const update = () => {
+    ticking = false;
+    const range = root.offsetHeight - stage.offsetHeight;
+    const p = range > 0 ? Math.min(1, Math.max(0, -root.getBoundingClientRect().top / range)) : 0;
+    const s = Math.min(last, Math.floor(p * (last + 1)));
+    if (s !== step) { step = s; show(s); }
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => { step = -1; onScroll(); });
   update();
 })();
