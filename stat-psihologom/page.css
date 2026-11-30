@@ -312,6 +312,9 @@ body { margin: 0; background: #f5f5f5; }
    во внутренний отступ обёртки «прилипающая» плашка не заходит */
 .pn-scrolly.is-anim::after { content: ""; display: block; height: calc(6 * 45dvh); }
 .pn-scrolly.is-anim .pn-plate { position: sticky; top: 0; }
+/* анимация проиграна (page.js ставит is-done): запаса прокрутки нет, плашка — обычный блок в конечном состоянии */
+.pn-scrolly.is-anim.is-done::after { display: none; }
+.pn-scrolly.is-anim.is-done .pn-plate { position: relative; top: auto; }
 /* Рука с телефоном (на всех ширинах). Картинка руки 573×874 (вдвое больше на ретине) лежит поверх телефона,
    на месте телефона в ней пусто. Телефон встаёт в это место: слева 8.502 %, сверху 0, ширина 55.912 %, высота 74.991 %.
    Картинка собрана из сгенерированной руки: пальцы, большой палец и ладонь разнесены, чтобы телефон был крупнее руки.
@@ -423,7 +426,9 @@ body { margin: 0; background: #f5f5f5; }
      Список не шире 42rem (672px), чтобы строки не растягивались; левая колонка забирает остальное место,
      но не уже 18rem, чтобы заголовок не ломался по словам. */
   .ag { grid-template-columns: minmax(18rem, 1fr) minmax(0, 42rem); column-gap: 4rem; row-gap: 0; align-items: start; }
-  .ag-aside { grid-column: 1; grid-row: 1; }
+  /* левая колонка (заголовок, факты, кнопка) «прилипает», пока листается список тем справа.
+     32 px от верха экрана; если на Тильде над страницей будет закреплённая шапка сайта, поставить 6.5rem */
+  .ag-aside { grid-column: 1; grid-row: 1; position: sticky; top: 2rem; align-self: start; }
   .ag-list { grid-column: 2; grid-row: 1; }
   /* на десктопе кнопка растянута на всю ширину левой колонки */
   .wa .ag-cta .button_component { width: 100%; }

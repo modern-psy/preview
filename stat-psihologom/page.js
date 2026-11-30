@@ -233,6 +233,10 @@
    Блок с телефоном лежит в высокой обёртке [data-notes], телефон внутри прилипает к экрану. По тому, насколько
    обёртка пролистана, считаем шаг: 0–5 — шесть сообщений-сомнений, 6 — ответ Академии. Показываем сообщения
    до текущего и сдвигаем ленту вверх, чтобы последнее стояло внизу экрана телефона. Двигается только transform.
+   Анимация проигрывается один раз: когда человек долистал блок до конца (пришёл ответ Академии и плашка поехала
+   дальше), запас прокрутки убираем, плашка становится обычным статичным блоком в конечном состоянии. Листать страницу
+   обратно наверх уже не придётся «через» анимацию. После перезагрузки страницы — снова один раз.
+   Чтобы при этом ничего не прыгнуло на экране, после удаления запаса возвращаем прокрутку на ту же точку.
    Если в системе отключено движение, ничего не включаем: все сообщения видны сразу, ленту можно прокрутить. */
 (() => {
   "use strict";
@@ -261,16 +265,32 @@
     const shift = it.offsetTop + it.offsetHeight + 14 + safe - view.clientHeight;
     feed.style.transform = "translateY(" + -Math.max(0, shift) + "px)";
   };
+  let done = false;
+  const finish = () => {
+    done = true;
+    window.removeEventListener("scroll", onScroll);
+    // опорная точка — блок сразу после этого: его положение на экране не должно измениться
+    const section = root.closest("section");
+    const anchor = (section && section.nextElementSibling) || root;
+    const before = anchor.getBoundingClientRect().top;
+    root.classList.add("is-done");
+    const after = anchor.getBoundingClientRect().top;
+    if (Math.abs(after - before) > 1) window.scrollBy(0, after - before);
+    show(last);
+  };
   const update = () => {
     ticking = false;
+    if (done) return;
     const range = root.offsetHeight - stage.offsetHeight;
     const p = range > 0 ? Math.min(1, Math.max(0, -root.getBoundingClientRect().top / range)) : 0;
     const s = Math.min(last, Math.floor(p * (last + 1)));
     if (s !== step) { step = s; show(s); }
+    // долистали до конца — дальше блок статичный
+    if (p >= 1) finish();
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { step = -1; onScroll(); });
+  window.addEventListener("resize", () => { if (done) { show(last); return; } step = -1; onScroll(); });
   update();
 })();
 
