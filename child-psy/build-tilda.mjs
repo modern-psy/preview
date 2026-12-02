@@ -97,7 +97,19 @@ for (const markup of sections) {
   if (!title) throw new Error(`Нет названия для секции ${id}`);
   if (id === 'signup') {
     // Блок цены из генератора: свои стили и скрипт внутри, цены из CMS. Обёртка .child-psy-page переключает его на шрифт v1.
-    await write('price', `<!-- БЛОК ЦЕНЫ ИЗ CMS (генератор apps/preview/pricing, курс child-psy). Отдельный T123 перед формой.\n     Собирает price-sync.mjs, руками не править. Скрипт сам берёт свежие цены и обновляет микроразметку курса. -->\n${wrap('price', `\n${priceBlock}\n`)}`, 'Стоимость обучения (блок цены из CMS)', 'BODY');
+    // Блок цены больше 60 000 символов идёт двумя T123 подряд: разметка со стилями и скрипт
+    // (так же делит генератор apps/preview/pricing и сборка /act, 01.12.2026). Предупреждение «⛔ СТОП» — в начале обоих.
+    const warn = (priceBlock.match(/^<!-- ⛔[\s\S]*?-->/) || [''])[0];
+    const priceCode = priceBlock.replace(/^<!-- ⛔[\s\S]*?-->\s*/, '');
+    const cut = priceCode.lastIndexOf('<script>\n'); // начало основного скрипта блока
+    const note = '<!-- БЛОК ЦЕНЫ ИЗ CMS (генератор apps/preview/pricing, курс child-psy). Собирает price-sync.mjs, руками не править.\n'
+      + '     Скрипт сам берёт свежие цены и обновляет микроразметку курса.';
+    const whole = `${warn}\n${note}\n     Отдельный T123 перед формой. -->\n${wrap('price', `\n${priceCode}\n`)}`;
+    if (whole.length < 60000 || cut === -1) await write('price', whole, 'Стоимость обучения (блок цены из CMS)', 'BODY');
+    else {
+      await write('price', `${warn}\n${note}\n     БЛОК 1 ИЗ 2: разметка, стили и снимок цен. Сразу под ним — блок 2 из 2 со скриптом. -->\n${wrap('price', `\n${priceCode.slice(0, cut).trim()}\n`)}`, 'Стоимость обучения, блок 1 из 2 (блок цены из CMS)', 'BODY');
+      await write('price-script', `${warn}\n<!-- БЛОК ЦЕНЫ ИЗ CMS, БЛОК 2 ИЗ 2: скрипт. Стоит сразу под блоком 1 из 2, перед формой. -->\n${priceCode.slice(cut).trim()}\n`, 'Стоимость обучения, блок 2 из 2 (скрипт блока цены)', 'BODY');
+    }
   }
   const style = id === 'academy' ? `<style>\n${academyCss.trim()}\n</style>\n` : id === 'diploma' ? `<style>\n${diplomaCss.trim()}\n</style>\n` : id === 'signup' ? `<style>\n${requestFormCss.trim()}\n</style>\n` : '';
   await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${style}${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
@@ -124,7 +136,8 @@ if (/(?:src|href)="\.\/|url\((['"]?)\.\/|localhost|127\.0\.0\.1/.test(all)) thro
 if (/fonts\.googleapis/.test(all)) throw new Error('В блоках осталась ссылка на Google Fonts');
 const ids = text => [...text.matchAll(/(?<![\w-])id="([^"]+)"/g)].map(m => m[1]);
 const sourceIds = [...ids(body), ...ids(priceBlock)].sort().join();
-const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ') || b.startsWith('<!-- БЛОК ЦЕНЫ')).join(''));
+// Блок цены начинается с предупреждения «⛔ СТОП», поэтому ищем его по пометке внутри (как в сборке /act).
+const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ') || b.includes('<!-- БЛОК ЦЕНЫ ИЗ CMS')).join(''));
 if (sourceIds !== [...exportIds].sort().join()) throw new Error('Набор id в блоках не совпадает с index.html');
 if (new Set(exportIds).size !== exportIds.length) throw new Error('Повторяющиеся id в блоках');
 for (const link of all.matchAll(/href="#([a-z][a-z0-9-]*)"/g)) if (!exportIds.includes(link[1]) && !POPUPS.includes(link[1]) && !PRICE_CARDS.includes(link[1])) throw new Error(`Якорь без цели: #${link[1]}`);
