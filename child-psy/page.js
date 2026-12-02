@@ -1,54 +1,81 @@
-/* Лендинг «Детская психология»: дата старта, время занятий и часы из CMS.
-   Остальные части (форма, FAQ, номер посетителя Метрики) добавятся вместе со своими блоками. */
+/* Лендинг «Детская психология»: два старта и время занятий из CMS, переключатель групп, вопросы и ответы,
+   номер посетителя Метрики в заявке. */
 (() => {
-  /* ---------- Дата старта, время занятий и часы из CMS ----------
-     Дату и время занятий берём из ближайшего потока курса (/api/public/course/child-psy), часы — из каталога
-     (/api/public/catalog): в ответе курса их нет. Куда ставить, задают метки data-cms в разметке:
-     start — «Старт 25 марта», start-date — только дата («25 марта», в строке «Ближайший старт потока: …»),
-     schedule — «По четвергам, 12:00–15:00», hours — «500 академических часов».
-     Если API не ответил или поле в CMS пустое, остаётся текст из разметки. */
+  /* ---------- Два старта из CMS (правки «старт с нуля», 02.12.2026) ----------
+     У курса в CMS (/api/public/course/child-psy) два потока:
+     • «с нуля» — поток, в названии которого есть слова «с нуля» (сейчас 9 декабря);
+     • «для психологов» — любой другой открытый поток (сейчас 25 марта).
+     Открытый поток — со статусом «Идет набор», «Последний шанс» или «Старт в любое время». Так же решает
+     блок цены, поэтому первый экран и цена всегда показывают одни и те же старты.
+
+     Куда ставить, задают метки data-cms в разметке:
+       start-zero — дата старта с нуля («9 декабря», плитка в первом экране);
+       start-date — дата старта для психологов («25 марта», плитка в первом экране);
+       enrollment-start — заголовок формы: «Ближайшие старты: 9 декабря с нуля, 25 марта для психологов»,
+                          а если старта с нуля нет — «Занятия начнутся 25 марта»;
+       schedule — время занятий потока для психологов («По четвергам, 12:00–15:00»).
+
+     Всё, что относится только к старту с нуля, помечено в разметке data-stream="zero": плитка в первом экране,
+     часы в фактах, карточка в блоке «Даже без опыта», базовый блок в программе, два вопроса в FAQ.
+     Если CMS ответила, а открытого потока «с нуля» в ней нет (ещё не завели или набор закрыли), эти куски
+     прячутся. Если CMS не ответила, остаётся текст из разметки целиком.
+     Подзаголовок первого экрана («Новая профессия с нуля или…») не прячется: после набора его правят руками. */
   const API = 'https://modern-psy-asp-prod-8ceb.twc1.net';
   const SLUG = 'child-psy';
+  const OPEN = ['Идет набор', 'Идёт набор', 'Последний шанс', 'Старт в любое время'];
+  const isZero = stream => /с\s+нуля/i.test(stream.label || '');
   const getJson = path => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
-    return fetch(API + path, { headers: { Accept: 'application/json' }, signal: controller.signal })
+    return fetch(API + path, { headers: { Accept: 'application/json' }, signal: controller.signal, cache: 'no-store' })
       .then(response => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
       .finally(() => clearTimeout(timer));
   };
   const put = (key, text) => document.querySelectorAll(`[data-cms="${key}"]`).forEach(node => { node.textContent = text; node.dataset.cmsState = 'ready'; });
-  if (document.querySelector('[data-cms="start"], [data-cms="start-date"], [data-cms="enrollment-start"], [data-cms="schedule"]')) {
+  // «2026-12-09» → «9 декабря» (с неразрывным пробелом)
+  const dayMonth = iso => {
+    const date = new Date((iso || '') + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime())) return null;
+    return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date).replace(' ', ' ');
+  };
+
+  if (document.querySelector('[data-cms], [data-stream]')) {
     getJson('/api/public/course/' + SLUG)
       .then(course => {
-        const stream = course.nearestStream || {};
-        const date = new Date((stream.startDate || '') + 'T00:00:00Z');
-        if (Number.isFinite(date.getTime())) {
-          const start = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date).replace(' ', ' ');
-          put('start', 'Старт ' + start);
-          put('start-date', start);
-          put('enrollment-start', 'Занятия начнутся ' + start);
-        } else {
-          console.warn('[child-psy] в CMS нет даты ближайшего потока, остался текст страницы');
-        }
+        const streams = (course.streams || []).filter(s => s.startDate)
+          .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
+        const open = streams.filter(s => OPEN.includes(s.status));
+        const zero = open.find(isZero) || null;
+        const near = course.nearestStream && !isZero(course.nearestStream) ? course.nearestStream : null;
+        const psy = open.find(s => !isZero(s)) || near;
+
+        const zeroStart = zero && dayMonth(zero.startDate);
+        const psyStart = psy && dayMonth(psy.startDate);
+        if (zeroStart) put('start-zero', zeroStart);
+        if (psyStart) put('start-date', psyStart);
+        if (zeroStart && psyStart) put('enrollment-start', `Ближайшие старты: ${zeroStart} с нуля, ${psyStart} для психологов`);
+        else if (psyStart) put('enrollment-start', 'Занятия начнутся ' + psyStart);
+
+        // нет открытого потока «с нуля» — прячем всё, что про него
+        document.querySelectorAll('[data-stream="zero"]').forEach(node => { node.hidden = !zero; });
+
         /* «По четвергам 12:00–15:00» из CMS → «По четвергам, 12:00–15:00»: запятая перед временем, как в макете */
-        const schedule = (stream.schedule || '').trim().replace(/\s+(\d{1,2}:\d{2})/, ', $1');
+        const schedule = ((psy && psy.schedule) || '').trim().replace(/\s+(\d{1,2}:\d{2})/, ', $1');
         if (schedule) put('schedule', schedule);
-        else console.warn('[child-psy] в CMS нет расписания потока, осталось время со страницы');
       })
-      .catch(error => console.warn('[child-psy] поток из CMS не загружен, остался текст страницы', error));
+      .catch(error => console.warn('[child-psy] потоки из CMS не загружены, остался текст страницы', error));
   }
-  if (document.querySelector('[data-cms="hours"]')) {
-    getJson('/api/public/catalog')
-      .then(catalog => {
-        const hours = catalog.cards?.find(card => card.slug === SLUG)?.hours;
-        if (!Number.isInteger(hours) || hours <= 0) throw new Error('в каталоге нет часов курса');
-        const last = hours % 10, lastTwo = hours % 100;
-        const word = last === 1 && lastTwo !== 11 ? 'академический час'
-          : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'академических часа' : 'академических часов';
-        put('hours', hours + ' ' + word);
-      })
-      .catch(error => console.warn('[child-psy] часы из CMS не загружены, остался текст страницы', error));
-  }
+
+  /* Плитки стартов ведут на свою карточку в блоке цены (#price-zero, #price-psy). Пока в CMS один поток,
+     карточка в блоке цены одна и якорей у неё нет — тогда ведём к началу блока цены. */
+  document.querySelectorAll('[data-start-link]').forEach(link => link.addEventListener('click', event => {
+    const id = (link.getAttribute('href') || '').slice(1);
+    if (!id || document.getElementById(id)) return;
+    const price = document.getElementById('price');
+    if (!price) return;
+    event.preventDefault();
+    price.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }));
 })();
 
 /* ---------- Блок «Много практики»: переключатель «Малая группа / Большая группа» ----------

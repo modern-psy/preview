@@ -988,6 +988,19 @@
       hideHelp();
       setBusy(true);
 
+      const transport = window.AcademyLeadTransport;
+      if (transport && typeof transport.send === "function") {
+        try {
+          const result = await transport.send(form, payload, { device, ymClientId: readCookie("_ym_uid") });
+          if (disposed) return;
+          if (result && result.ok) showSuccess();
+          else showDeliveryError((result && result.message) || TEXT.unavailable);
+        } catch (error) {
+          showDeliveryError(TEXT.sendFailed);
+        }
+        return;
+      }
+
       const nativeForm = hideTildaFormRecord(formName);
       if (!(nativeForm instanceof HTMLFormElement)) {
         showDeliveryError(TEXT.unavailable);

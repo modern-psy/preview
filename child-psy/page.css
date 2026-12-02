@@ -102,7 +102,43 @@
    из кита (#f5f5f5, --color-page-background): «на светлом второстепенные кнопки серые» (эталоны первого экрана, 12.10.2026).
    Наведение остаётся из v1 (#e6e5eb). */
 .child-psy-page .child-psy-hero_cta { grid-area: cta; display: grid; gap: 0.875rem; padding: 0 0.25rem; }
-.child-psy-page .child-psy-hero_start { --body-text-color: var(--color-text-primary); }
+
+/* «Новая профессия с нуля» в подзаголовке: тёмным и Medium, остальной подзаголовок серый (правки 02.12.2026) */
+.child-psy-page .child-psy-hero_accent { font-weight: 500; color: var(--color-text-primary); }
+
+/* Два старта плитками над кнопками (вариант Б, 02.12.2026): подпись «С нуля» / «Для психологов» серым,
+   дата тёмным (content-heading is-compact). Плитки в тонкой рамке, по ширине кнопок; на любом экране рядом.
+   Если плитка «С нуля» спрятана (в CMS нет потока), оставшаяся занимает всю ширину: auto-fit схлопывает
+   пустую колонку. Наведение — только мышью: рамка темнеет. */
+.child-psy-page .child-psy-hero_starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.5rem 1rem;
+  width: 100%;
+  max-width: 38.3125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.child-psy-page .child-psy-hero_start-tile {
+  display: grid;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.875rem 1rem 1rem;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1px var(--child-psy-line);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--transition-site, 150ms ease-in-out);
+}
+.child-psy-page .child-psy-hero_start-tile .content-heading_component { color: var(--color-text-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .child-psy-page .child-psy-hero_start-tile:hover { box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+}
+
+/* Куски про старт с нуля (data-stream="zero") page.js прячет атрибутом hidden, если в CMS нет такого потока.
+   У многих из них свой display в классе, поэтому прячем правилом сильнее классов блоков. */
+.child-psy-page [data-stream][hidden] { display: none; }
 /* две кнопки рядом, когда каждой хватает 17rem (надписи в одну строку), иначе друг под другом:
    на телефоне и на 1025–1350 px в столбик, на планшете и широком компьютере в ряд, без новой ступени ширины */
 .child-psy-page .child-psy-hero_buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.5rem 1rem; width: 100%; max-width: 38.3125rem; }
@@ -347,7 +383,7 @@
    Поля плашки — как у карточек проекта: 16 px (токен v1 --card-padding) со всех сторон, от 1025 px 24 px.
    Заголовок слева, три колонки: иконка (тёмно-фиолетовая, --color-accent-text, на сером фоне страницы),
    пункт (content-heading_component is-card) и описание (body-text_component).
-   Телефон: столбиком, иконка над текстом. Планшет: строки, иконка слева. Компьютер (от 1025 px): три колонки. */
+   Телефон: столбиком, иконка над текстом. Планшет: строки, иконка слева. Компьютер (от 1025 px): 2 × 2. */
 .child-psy-page .child-psy-fit_plate {
   padding: var(--card-padding);
   border-radius: var(--radius-card, 1rem);
@@ -373,7 +409,8 @@
 }
 @media (min-width: 64.0625rem) {
   .child-psy-page .child-psy-fit_plate { padding: 1.5rem; }
-  .child-psy-page .child-psy-fit_list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(2rem, 3.5vw, 3.5rem); }
+  /* две колонки: с 02.12.2026 карточек четыре (в три колонки четвёртая стояла бы одна во втором ряду) */
+  .child-psy-page .child-psy-fit_list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 3.5vw, 3.5rem); row-gap: 2.5rem; }
   .child-psy-page .child-psy-fit_item { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
 }
 
@@ -690,6 +727,24 @@
 .child-psy-page .child-psy-program_text .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
 .child-psy-page .child-psy-program_module.is-final { background: var(--color-surface-dark); }
 .child-psy-page .child-psy-program_module.is-final .content-heading_component { color: var(--color-text-on-dark); }
+
+/* Базовый блок для старта с нуля (02.12.2026): без заливки, в пунктирной рамке на сером фоне страницы, чтобы
+   отличался от модулей программы. Плашка «Только для старта с нуля» белая (серая v1 на сером фоне не видна).
+   Модули базового блока — строками через тонкие линии: название слева, часы справа. */
+.child-psy-page .child-psy-program_module.is-base { background: transparent; box-shadow: none; border: 1px dashed var(--child-psy-scheme); }
+.child-psy-page .child-psy-program_pill { justify-self: start; margin: 0 0 0.375rem; background: var(--color-surface-primary); white-space: normal; }
+.child-psy-page .child-psy-program_base-list { display: grid; margin: 0.375rem 0; padding: 0; list-style: none; }
+.child-psy-page .child-psy-program_base-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.625rem;
+  border-top: 1px solid var(--child-psy-line);
+  --body-text-color: var(--color-text-primary);
+}
+.child-psy-page .child-psy-program_base-item:last-child { border-bottom: 1px solid var(--child-psy-line); }
+.child-psy-page .child-psy-program_hours { white-space: nowrap; --body-text-color: var(--child-psy-muted); }
 @media (min-width: 48rem) {
   .child-psy-page .child-psy-program_module { grid-template-columns: 7rem minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; }
   .child-psy-page .child-psy-program_module.is-final .child-psy-program_text { grid-column: 2; }

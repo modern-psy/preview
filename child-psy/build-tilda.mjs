@@ -15,6 +15,9 @@ const LIMIT = 65000; // у блока T123 потолок около 65 000 си
 const read = name => fs.readFile(new URL(name, root), 'utf8');
 // Якоря, которые ведут не в секцию, а в попап Тильды на странице (форма бесплатных лекций)
 const POPUPS = ['free-child'];
+// Якоря карточек блока цены: карточки рисует скрипт блока из CMS, когда открыто два потока (плитки стартов в первом
+// экране). Пока поток один, их нет, и page.js ведёт плитку к началу блока цены #price.
+const PRICE_CARDS = ['price-zero', 'price-psy'];
 
 const source = await read('index.html');
 const css = await read('page.css');
@@ -124,7 +127,7 @@ const sourceIds = [...ids(body), ...ids(priceBlock)].sort().join();
 const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ') || b.startsWith('<!-- БЛОК ЦЕНЫ')).join(''));
 if (sourceIds !== [...exportIds].sort().join()) throw new Error('Набор id в блоках не совпадает с index.html');
 if (new Set(exportIds).size !== exportIds.length) throw new Error('Повторяющиеся id в блоках');
-for (const link of all.matchAll(/href="#([a-z][a-z0-9-]*)"/g)) if (!exportIds.includes(link[1]) && !POPUPS.includes(link[1])) throw new Error(`Якорь без цели: #${link[1]}`);
+for (const link of all.matchAll(/href="#([a-z][a-z0-9-]*)"/g)) if (!exportIds.includes(link[1]) && !POPUPS.includes(link[1]) && !PRICE_CARDS.includes(link[1])) throw new Error(`Якорь без цели: #${link[1]}`);
 
 // preview.html: блоки в обёртках, как их рисует Тильда, плюс правило ссылок из custom.css сайта.
 const preview = `<!doctype html>\n<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Детская психология: проверка блоков T123</title>\n<link rel="stylesheet" href="../../academy-base/v1.css"><!-- на сайте v1 лежит в custom.css Тильды -->
