@@ -1,0 +1,947 @@
+/* ==========================================================================
+   Лендинг «Современная теория привязанности» · повышение квалификации · черновик 03.12.2026
+   Собран по «Стандарту структуры лендинга АСП» на основе /sportivnaya-psihologiya: файл стилей оттуда,
+   префикс блоков .attach-*. Новые разделы: 3 (боль), 5 (итоговая работа под таблицей), 7 (карточки программы
+   без аккордеона, итоговая работа), заглушки фото преподавателя и цены.
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключения — первый экран (раздел 1, утверждённый блок со своими кеглями), строка доверия (раздел 2),
+   строка фактов первого экрана и короткие подписи: у них свой кегль, не мельче 16 px.
+
+   Правила секций начинаются с .attach-page, у первого экрана — свой префикс .attach-hero.
+   Ступени ширины секций как в v1: до 520 · от 521 · от 768 · от 1025 px.
+   Порядок разделов — как секции на странице.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.attach-page {
+  --attach-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --attach-line: #d9d8df;               /* тонкие линии между пунктами, маркеры списков */
+  --attach-on-dark-muted: #b9b4c4;      /* текст карточек на тёмной плашке: на #2b2334 7,4:1, на карточке около 6:1 */
+  --attach-dark-card: rgb(255 255 255 / 8%); /* карточка на тёмной плашке, как на /couple-requests */
+  --attach-line-soft: #e8e7ee;            /* линии между строками на белом. Как --color-line в v1, но своя:
+                                          в custom.css Тильды --color-line нет */
+  --attach-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
+  --attach-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
+  --attach-after-soft: #e8f5ef;           /* фон метки «Стало» */
+  --attach-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
+}
+
+/* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+   (около 78 px) с зазором, как на /couple-requests (6.5rem = 104 px). */
+.attach-page { --attach-sticky-top: 6.5rem; }
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couple-requests. */
+.attach-page { --body-text-color: var(--attach-muted); --section-subtitle-color: var(--attach-muted); }
+
+.attach-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы — как у эталонного блока «Почему выбирают нас» (academy.css, решение Дарьи 25.11.2026):
+   до 767 px 16 px, 768–1024 px 24 px, от 1025 px формула v1 (не меньше 24 px). Так края всех блоков совпадают. */
+.main-wrapper.attach-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.attach-page { --page-padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .main-wrapper.attach-page { --page-padding: clamp(1.5rem, 4.7619vw, 5rem); }
+}
+
+/* Кегли карточек — по эталону «Почему выбирают нас» (25.11.2026):
+   заголовок карточки (content-heading is-prominent) 24 · 28 · 32 · 36 px,
+   текст карточки (body-text is-showcase и --attach-showcase-size) 16 · 18 · 20 · 24 px.
+   Поля внутри карточек и плашек — --card-padding (16 px), как у карточек эталона. */
+.main-wrapper.attach-page { --content-prominent-size: 1.5rem; --attach-showcase-size: 1rem; }
+@media (min-width: 32.5625rem) { .main-wrapper.attach-page { --content-prominent-size: 1.75rem; --attach-showcase-size: 1.125rem; } }
+@media (min-width: 48rem) { .main-wrapper.attach-page { --content-prominent-size: 2rem; --attach-showcase-size: 1.25rem; } }
+@media (min-width: 64.0625rem) { .main-wrapper.attach-page { --content-prominent-size: 2.25rem; --attach-showcase-size: 1.5rem; } }
+/* У эталона тексты короткие и межстрочный 1,1; у нас абзацы длиннее, поэтому 1,3 */
+.attach-page .body-text_component.is-showcase { line-height: 1.3; }
+.attach-page .attach-practice_card .content-heading_component { --content-heading-size: var(--attach-showcase-size); }
+
+/* Списки в карточках без браузерных точек и отступов */
+.attach-page :is(.attach-trust_list, .attach-audience_scores, .attach-program_list, .attach-program_topics, .attach-program_facts) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.attach-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: вопросы и ответы (блок цены задаёт ту же ширину сам, layout wa-narrow) */
+.attach-page .attach-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+
+/* ---------- 1. Первый экран ----------
+   С 26.11.2026 по образцу первого экрана /psychiatry-for-psy: тёмное поле, текст слева, анимация из точек справа,
+   факты строкой под карточкой. Старт, часы и месяцы — тремя крупными цифрами над кнопками (выбор Дарьи «крупно»).
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px. */
+.attach-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-head: #ffffff;      /* заголовок и цифры */
+  --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
+  --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  --dot: 230, 229, 235;     /* точки анимации (r, g, b) */
+  --dot-accent: #a993f0;    /* надёжная база и волна в анимации, как акцент анимации на /psychiatry-for-psy */
+  --promo: #644ab2;         /* фиолетовая плашка мини-курса */
+  --promo-hover: #5a42a2;
+  --promo-text: #e6e5eb;
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.attach-hero *, .attach-hero *::before, .attach-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как у первых экранов /child-psy, /rodbt-lvl2, /couple-requests.
+   Правка Дарьи 18.11.2026: на опубликованной странице карточка прилипала к шапке. */
+.attach-page .attach-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .attach-page .attach-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 64.0625rem) { .attach-page .attach-hero_component { padding-top: 1.5rem; } }
+
+.attach-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.attach-hero :where(ul) { list-style: none; }
+.attach-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне и планшете анимация полосой сверху, текст под ней;
+   на компьютере текст слева, анимация на всё поле за ним (справа от текста) */
+/* Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.attach-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.attach-hero_art { position: relative; order: -1; height: 10rem; }
+.attach-hero_art canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.attach-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.attach-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
+   перерисовывается анимация, и Safari пересчитывал бы размытие каждый кадр (правила Safari, раздел 3).
+   Поле под чипом сплошное тёмное, поэтому на вид то же самое.
+   Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
+.attach-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок по промо-шкале (text-size-hero): от 40 px на 375 до 70 px на 1440, Medium, трекинг −0.04em.
+   Ширина 6.5em — «Спортивная психология» всегда в две строки, как «Психиатрия для психологов» */
+/* Ширина заголовка 10em: «Современная теория» в первой строке, «привязанности» во второй (у «Спортивной психологии» было 6.5em) */
+.attach-hero_title { max-width: 10em; font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.04em; color: var(--fld-head); overflow-wrap: break-word; }
+.attach-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, академические часы, месяцы. Между ними тонкие линии */
+.attach-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+/* На 375 px три цифры с подписями едва помещаются в карточку, поэтому поля между ними на телефоне уже, от 521 px шире */
+.attach-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.5rem; border-left: 1px solid var(--fld-line); }
+.attach-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.attach-hero_keys li:last-child { padding-right: 0; }
+.attach-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.attach-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
+   Если в ряд не помещаются, встают друг под другом и растягиваются на всю ширину */
+.attach-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.attach-hero_button { flex: 1 1 13.75rem; }
+/* У полупрозрачной кнопки v1 есть размытие фона (blur 4px). Под ней на компьютере анимация — размытие убираем
+   по той же причине, что у чипа; фон кнопки остаётся полупрозрачным белым, на тёмном поле вид не меняется */
+.attach-hero .attach-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.attach-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Плашка мини-курса — единственное фиолетовое пятно экрана.
+   Цвет ссылки задан с !important: custom.css сайта красит ссылки по-своему */
+.attach-hero .attach-hero_promo { align-self: flex-start; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.625rem 1.125rem 0.625rem 0.625rem; border-radius: 1rem; background: var(--promo); color: #fff !important; text-decoration: none !important; transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) { .attach-hero .attach-hero_promo:hover { background: var(--promo-hover); } }
+.attach-hero_promo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.attach-hero_play { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: var(--promo); display: grid; place-items: center; }
+.attach-hero_play .attach-hero_icon { width: 1.125rem; height: 1.125rem; margin-left: 0.125rem; }
+.attach-hero_promo-text { display: grid; gap: 0.125rem; font-size: 1rem; line-height: 1.25; color: var(--promo-text); }
+.attach-hero_promo-text b { font-size: 1.125rem; font-weight: 500; color: #fff; }
+
+/* Телефон: заголовок, сразу кнопки, под ними цифры, описание после них
+   (бюджет первого экрана: низ главной кнопки не ниже 560 px). Разметка одна, порядок задаёт order */
+.attach-hero_head { order: 1; }
+.attach-hero_buttons { order: 2; }
+.attach-hero_keys { order: 3; }
+.attach-hero_lead { order: 4; }
+.attach-hero_promo { order: 5; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.attach-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.attach-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.attach-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Узкий телефон (до 368 px): цифры в две строки, чтобы не вылезали за карточку */
+@media (max-width: 23rem) {
+  .attach-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .attach-hero_keys li:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+/* Чип на телефоне: поля 8 px и трекинг −0.01em, чтобы встал в одну строку на 375 px */
+@media (max-width: 32.5rem) {
+  .attach-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+
+/* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
+@media (min-width: 32.5625rem) {
+  .attach-hero_art { height: 18rem; }
+  .attach-hero_keys li { padding: 0 0.875rem; }
+  .attach-hero_keys li:first-child { padding-left: 0; }
+  .attach-hero_keys li:last-child { padding-right: 0; }
+  .attach-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .attach-hero_lead { order: 2; }
+  .attach-hero_keys { order: 3; }
+  .attach-hero_buttons { order: 4; }
+  .attach-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .attach-hero_card { border-radius: 1.75rem; }
+  .attach-hero_art { height: 22rem; }
+  .attach-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .attach-hero_lead { font-size: 1.125rem; }
+  .attach-hero_keys b { font-size: 2.25rem; }
+  .attach-hero_keys li { padding: 0 1.75rem; }
+  .attach-hero_keys li:first-child { padding-left: 0; }
+  .attach-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер: текст слева, анимация на всё поле карточки за ним; плашка мини-курса в правом нижнем углу */
+@media (min-width: 64.0625rem) {
+  .attach-hero_text, .attach-hero_art { grid-area: 1 / 1; }
+  .attach-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
+  .attach-hero_text { position: static; min-height: 40rem; max-width: 42rem; padding: 3rem 0 2.75rem 3rem; }
+  .attach-hero_text > * { position: relative; z-index: 1; order: 0; }
+  .attach-hero_lead { margin-top: auto; font-size: 1.25rem; }
+  .attach-hero_keys b { font-size: 2.5rem; }
+  .attach-hero_buttons { max-width: 34rem; }
+  .attach-hero .attach-hero_text > .attach-hero_promo { position: absolute; right: 2rem; bottom: 2rem; z-index: 2; }
+  .attach-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .attach-hero .attach-hero_promo { transition: none; } }
+
+/* ---------- 2. Строка доверия (бегущая) ----------
+   Подход как у бегущих рядов на главной (glavnaya/page.css, .door-ticker_*): лента из одинаковых наборов
+   сдвигается на половину своей ширины и зацикливается без шва; к краям контейнера мягко растворяется.
+   Белые плашки на сером фоне страницы, текст от 16 px обычного начертания, разделение — промежутком.
+   Анимируется только transform. Пауза: наведение мышью (только компьютер), фокус, лента за экраном
+   (класс is-offscreen ставит page.js, правила Safari). «Уменьшить движение» — лента стоит, листается пальцем.
+   Строка стоит близко к первому экрану: у первого экрана снизу короткий отступ. */
+/* +30 px от фактов первого экрана до бегущей строки (правка Дарьи 26.11.2026): 48 / 56 px */
+.attach-page .attach-hero_component { padding-bottom: 3rem; }
+@media (min-width: 48rem) { .attach-page .attach-hero_component { padding-bottom: 3.5rem; } }
+.attach-page .attach-trust_marquee {
+  /* растворение по краям: 12 % ширины, но не меньше 2,5rem и не больше 7rem */
+  --attach-trust-fade: clamp(2.5rem, 12%, 7rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--attach-trust-fade), #000 calc(100% - var(--attach-trust-fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--attach-trust-fade), #000 calc(100% - var(--attach-trust-fade)), transparent);
+}
+.attach-page .attach-trust_track {
+  display: flex;
+  width: max-content;
+  animation: attach-trust-move 70s linear infinite;
+}
+.attach-page .attach-trust_list { display: flex; margin: 0; padding: 0; list-style: none; }
+/* Промежуток — отступ справа у каждой плашки (а не gap), чтобы половина ленты была ровно двумя наборами */
+.attach-page .attach-trust_item { flex: 0 0 auto; padding-right: 0.5rem; }
+.attach-page .attach-trust_pill {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-trust_item { padding-right: 0.75rem; }
+  .attach-page .attach-trust_pill { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.125rem; }
+}
+.attach-page .attach-trust_marquee:focus-within .attach-trust_track,
+.attach-page .attach-trust_marquee.is-offscreen .attach-trust_track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .attach-page .attach-trust_marquee:hover .attach-trust_track { animation-play-state: paused; }
+}
+@keyframes attach-trust-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attach-page .attach-trust_track { animation: none; }
+  .attach-page .attach-trust_marquee { overflow-x: auto; scrollbar-width: none; }
+  .attach-page .attach-trust_marquee::-webkit-scrollbar { display: none; }
+}
+
+
+/* ---------- 3. Боль: четыре запроса и общий вывод ----------
+   Белые карточки: номер, запрос, как это выглядит в терапии; внизу под тонкой линией «За этим» и механизм
+   (тёмным текстом — это главное в карточке). Фиолетового в блоке нет.
+   Пятая карточка во всю ширину, тёмная #2B2334: общий вывод крупно, пояснение под ним (от 1025 px справа).
+   На телефоне столбиком, от 768 px по две, от 1025 px четыре в ряд. Высоту карточек в ряду задаёт самая длинная,
+   текст внутри идёт подряд, без растянутых промежутков. */
+.attach-page .attach-pain_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.attach-page .attach-pain_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.attach-page .attach-pain_number {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--attach-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.attach-page .attach-pain_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.attach-page .attach-pain_root {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--attach-line-soft);
+}
+.attach-page .attach-pain_label { font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--attach-muted); }
+.attach-page .attach-pain_root .body-text_component { --body-text-color: var(--color-text-primary); }
+.attach-page .attach-pain_card.is-summary {
+  gap: 1rem;
+  background: var(--color-surface-dark);
+  --body-text-color: var(--attach-on-dark-muted);
+}
+.attach-page .attach-pain_card.is-summary .content-heading_component { color: var(--color-text-on-dark); text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .attach-page .attach-pain_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attach-page .attach-pain_card.is-summary { grid-column: 1 / -1; padding: 2rem; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-pain_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .attach-page .attach-pain_card { padding: 1.5rem; }
+  .attach-page .attach-pain_card.is-summary {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: end;
+    padding: 2.5rem;
+  }
+}
+
+/* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
+   Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
+   На телефоне и планшете ничего не меняется: блоки и так уже 72rem. */
+.attach-page :is(.attach-result_layout, .attach-staff_plate) { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+
+/* ---------- 4. Кому подходит курс ----------
+   Четыре белые карточки с иконкой (с 25.11.2026 вместо сгенерированных фото): иконка в сером круге,
+   заголовок и абзац. На телефоне столбиком, от 768 px по две, от 1025 px все четыре в ряд.
+   Кегли как у тезисов «Рынок растёт»: заголовок 20 · 20 · 20 · 24 px, абзац 16 · 16 · 18 · 18 px.
+   Под карточками строка оценок: подпись слева, две плашки с оценками справа (на телефоне под подписью). */
+/* Заголовок и строка оценок по центру (правка Дарьи 25.11.2026) */
+.attach-page #audience .section-header_component { justify-items: center; align-items: center; text-align: center; }
+.attach-page #audience .section-title_component { text-align: center; }
+.attach-page #audience .attach-audience_ratings { justify-content: center; text-align: center; }
+.attach-page #audience .attach-audience_scores { justify-content: center; }
+.attach-page .attach-audience_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.attach-page .attach-audience_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.attach-page .attach-audience_icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.attach-page .attach-audience_icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.attach-page .attach-audience_card .content-heading_component { font-size: max(1.25rem, var(--attach-showcase-size)); line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.attach-page .attach-audience_card .body-text_component { font-size: 1rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .attach-page .attach-audience_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attach-page .attach-audience_card .body-text_component { font-size: 1.125rem; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-audience_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.attach-page .attach-audience_ratings { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.attach-page .attach-audience_scores { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.attach-page .attach-audience_score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.attach-page .attach-audience_score b { font-weight: 600; }
+.attach-page .attach-icon_star { display: block; flex: none; width: 1.125rem; height: 1.125rem; color: var(--attach-star); }
+/* От 1025 px: подпись строкой над оценками и на ступень меньше (18 px), плашки оценок в 1,6 раза крупнее (правка Дарьи 25.11.2026) */
+@media (min-width: 64.0625rem) {
+  .attach-page #audience .attach-audience_ratings { flex-direction: column; gap: 1rem; }
+  .attach-page #audience .attach-audience_ratings > .body-text_component { font-size: 1.125rem; }
+  .attach-page #audience .attach-audience_scores { gap: 0.75rem; }
+  .attach-page #audience .attach-audience_score { gap: 0.75rem; padding: 0.875rem 1.5rem; border-radius: 1rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .attach-page #audience .attach-icon_star { width: 1.75rem; height: 1.75rem; }
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-audience_score { font-size: 1.125rem; }
+}
+
+
+/* ---------- 5. Что даст обучение: было → стало ----------
+   Одна разметка, два вида.
+   От 768 px — таблица на белом листе: шапка «Было / Стало», строки через линии, слева «было» серым,
+   в середине стрелка, справа «стало» основным цветом.
+   До 767 px — каждая строка отдельная белая карточка: подпись «Было», текст, линия, подпись «Стало», текст (без стрелки).
+   Шапка таблицы на телефоне скрыта, вместо неё метки в каждой карточке (для скринридера они скрыты,
+   у него остаётся шапка таблицы). «Стало» отмечено зелёным успеха — единственный цвет блока. */
+.attach-page .attach-result_table { display: grid; gap: var(--card-grid-gap); }
+.attach-page .attach-result_head { display: none; }
+.attach-page .attach-result_row {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.attach-page .attach-result_cell { display: grid; gap: 0.5rem; justify-items: start; }
+.attach-page .attach-result_cell.is-after .body-text_component { --body-text-color: var(--color-text-primary); }
+.attach-page :is(.attach-result_tag, .attach-result_label) {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--color-page-background);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--attach-muted);
+}
+.attach-page .attach-result_cell.is-after .attach-result_tag,
+.attach-page .attach-result_label.is-after { background: var(--attach-after-soft); color: var(--attach-after); }
+.attach-page .attach-result_arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+}
+.attach-page .attach-result_arrow svg { display: block; width: 1rem; height: 1rem; transform: rotate(90deg); }
+/* Телефон (до 767 px): без стрелки и плашек — акцент на тексте (правка Дарьи 25.11.2026).
+   «Было» и «Стало» — маленькие подписи без заливки («Стало» зелёным текстом), половины разделены тонкой линией;
+   текст «было» серый, текст «стало» тёмный и чуть плотнее. */
+@media (max-width: 47.9375rem) {
+  .attach-page .attach-result_row { gap: 0; }
+  .attach-page .attach-result_arrow { display: none; }
+  .attach-page .attach-result_tag { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-weight: 500; color: var(--attach-muted); }
+  .attach-page .attach-result_cell.is-after .attach-result_tag { background: none; color: var(--attach-after); }
+  .attach-page .attach-result_cell { gap: 0.375rem; }
+  .attach-page .attach-result_cell:not(.is-after) { padding-bottom: 0.875rem; }
+  .attach-page .attach-result_cell:not(.is-after) .body-text_component { --body-text-color: var(--color-text-secondary); }
+  .attach-page .attach-result_cell.is-after { padding-top: 0.875rem; border-top: 1px solid var(--attach-line-soft); }
+  .attach-page .attach-result_cell.is-after .body-text_component { font-weight: 500; }
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-result_table {
+    gap: 0;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-card, 1rem);
+    background: var(--color-surface-primary);
+  }
+  .attach-page .attach-result_head,
+  .attach-page .attach-result_row { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+  .attach-page .attach-result_head { padding-block: 1.25rem 1rem; }
+  .attach-page .attach-result_label.is-after { grid-column: 3; justify-self: start; }
+  .attach-page .attach-result_label:not(.is-after) { justify-self: start; }
+  .attach-page .attach-result_row { padding: 1.25rem 0; border-radius: 0; background: none; border-top: 1px solid var(--attach-line-soft); }
+  .attach-page .attach-result_tag { display: none; }
+  .attach-page .attach-result_arrow { width: 2.5rem; height: 2.5rem; }
+  .attach-page .attach-result_arrow svg { transform: none; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-result_table { padding: 0.5rem 2rem; }
+  .attach-page .attach-result_head,
+  .attach-page .attach-result_row { gap: 2.5rem; }
+  .attach-page .attach-result_row { padding-block: 1.5rem; }
+}
+
+
+/* Результат простыми словами над пояснением в колонке «На курсе» */
+.attach-page .attach-result_gain { color: var(--color-text-primary); text-wrap: balance; }
+.attach-page .attach-result_cell.is-after .attach-result_gain + .body-text_component { --body-text-color: var(--attach-muted); font-weight: 400; }
+
+/* Итоговая работа: светло-фиолетовая карточка под таблицей (не тёмная: сразу за ней тёмная плашка
+   «Как устроено обучение», два тёмных блока подряд сливаются). Сверху заголовок и текст, ниже пять шагов
+   алгоритма белыми плашками: номер в кружке и название. На телефоне шаги столбиком, от 768 px в строку
+   со стрелками между ними (стрелка — псевдоэлемент, в разметке её нет). Фиолетовый номер только у последнего шага: план. */
+.attach-page .attach-final_card {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-accent-soft);
+  color: var(--color-text-primary);
+  --body-text-color: var(--color-text-secondary-on-accent);
+}
+.attach-page .attach-final_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.attach-page .attach-final_text { display: grid; gap: 0.75rem; max-width: 52rem; }
+.attach-page .attach-final_steps { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.attach-page .attach-final_step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.attach-page .attach-final_num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.attach-page .attach-final_step:last-child .attach-final_num { background: var(--color-accent-primary); color: var(--color-text-on-dark); }
+@media (min-width: 48rem) {
+  .attach-page .attach-final_card { gap: 2rem; padding: 2rem; }
+  .attach-page .attach-final_steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
+  .attach-page .attach-final_step { flex-direction: column; align-items: flex-start; padding: 1rem; }
+  .attach-page .attach-final_step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1.125rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-top: 1.5px solid var(--color-text-primary);
+    border-right: 1.5px solid var(--color-text-primary);
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-final_card { padding: 2.5rem; }
+}
+
+/* ---------- 6. Как устроено обучение ----------
+   Тёмная плашка #2B2334, внутри бенто из шести карточек с SVG-анимациями (референс Дарьи 25.11.2026).
+   Раскладка: телефон — столбиком; планшет — по две, карточка практикума на всю ширину;
+   от 1025 px два ряда по три, в верхнем средняя карточка шире (сетка из 30 колонок: 9 / 12 / 9 и 10 / 10 / 10).
+   Анимации облегчены под Safari: только transform, opacity и stroke-dashoffset на маленьких SVG,
+   без фильтров и размытия. Класс is-offscreen (page.js) ставит всё на паузу, когда блок не на экране;
+   при «уменьшить движение» анимаций нет, кольцо сразу показывает 80 %.
+   Фиолетовый — только сигнал в анимациях и одна плашка-акцент, как и раньше по минимуму. */
+.attach-page .attach-practice_plate {
+  display: grid;
+  gap: 2rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--attach-on-dark-muted);
+  --section-subtitle-color: var(--attach-on-dark-muted);
+}
+.attach-page .attach-practice_plate .section-title_component { color: var(--color-text-on-dark); }
+/* Поля плашки как у блока мини-курса (24 · 32 · 40 px), заголовок и подзаголовок по центру (правка Дарьи 25.11.2026) */
+.attach-page .attach-practice_plate { padding: 1.5rem; }
+.attach-page .attach-practice_plate > .section-header_component { justify-items: center; align-items: center; text-align: center; margin-inline: auto; }
+.attach-page .attach-practice_plate > .section-header_component :is(.section-title_component, .section-subtitle_component) { text-align: center; margin-inline: auto; }
+.attach-page .attach-practice_plate .section-subtitle_component { max-width: 40rem; }
+@media (min-width: 48rem) { .attach-page .attach-practice_plate { padding: 2rem; } }
+@media (min-width: 64.0625rem) { .attach-page .attach-practice_plate { padding: 2.5rem; } }
+.attach-page .attach-practice_bento { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.attach-page .attach-practice_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 16rem;
+  padding: var(--card-padding);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--attach-dark-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+.attach-page .attach-practice_card .content-heading_component { color: var(--color-text-on-dark); text-align: center; text-wrap: balance; max-width: 30rem; margin-inline: auto; }
+/* Картинка карточки занимает всё оставшееся место и центрируется */
+.attach-page .attach-practice_visual { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; color: #fff; }
+.attach-page .attach-practice_svg { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+.attach-page .is-workshop .attach-practice_svg { max-width: 28rem; }
+.attach-page .is-lecture .attach-practice_svg { max-width: 24rem; }
+.attach-page .attach-practice_svg.is-ring { max-width: 10rem; }
+.attach-page .attach-practice_svg text { font-family: var(--font-family-body); }
+/* Окно документа уходит за нижний край карточки, как в референсе */
+.attach-page .attach-practice_visual.is-bottom { place-items: end center; margin-bottom: calc(-1 * var(--card-padding)); }
+/* Лента форматов: на всю ширину карточки, без полей, высота фиксирована, лишнее обрезается */
+.attach-page .attach-practice_visual.is-belt { margin-inline: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); min-height: 11rem; }
+.attach-page .attach-practice_visual.is-belt .attach-practice_svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* Список форматов для скринридера: на экране его заменяет лента */
+.attach-page .attach-practice_sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Анимации. transform-box: fill-box — чтобы масштаб шёл от центра самой фигуры, а не от угла SVG */
+.attach-page .attach-practice_pulse { transform-box: fill-box; transform-origin: center; animation: attach-practice-pulse 2.4s ease-out infinite; }
+@keyframes attach-practice-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.attach-page .attach-practice_signal path { stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: attach-practice-signal 2.8s linear infinite; }
+.attach-page .attach-practice_signal path:nth-child(2) { animation-delay: 0.35s; }
+.attach-page .attach-practice_signal path:nth-child(3) { animation-delay: 0.7s; }
+@keyframes attach-practice-signal { 0% { stroke-dashoffset: 18; opacity: 1; } 70% { stroke-dashoffset: -100; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+.attach-page .attach-practice_spark { transform-box: fill-box; transform-origin: center; animation: attach-practice-spark 3s ease-in-out infinite; }
+.attach-page .attach-practice_spark.is-late { animation-delay: 1.5s; }
+@keyframes attach-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+.attach-page .attach-practice_lines rect { transform-box: fill-box; transform-origin: left center; animation: attach-practice-line 6s ease-in-out infinite; }
+.attach-page .attach-practice_lines rect:nth-child(2) { animation-delay: 0.4s; }
+.attach-page .attach-practice_lines rect:nth-child(3) { animation-delay: 0.8s; }
+.attach-page .attach-practice_lines rect:nth-child(4) { animation-delay: 1.2s; }
+@keyframes attach-practice-line { 0% { transform: scaleX(0); } 20%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.attach-page .attach-practice_stamp { transform-box: fill-box; transform-origin: center; animation: attach-practice-stamp 6s ease-in-out infinite; }
+@keyframes attach-practice-stamp { 0%, 30% { opacity: 0; transform: scale(0.6); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+/* Кольцо 80 %: заполняется один раз, когда карточка попадает на экран (page.js ставит is-visible) */
+.attach-page .attach-practice_progress { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.attach-page [data-practice].is-visible .attach-practice_progress { stroke-dashoffset: 20; }
+/* Пауза, пока блок за экраном */
+.attach-page [data-practice].is-offscreen :is(.attach-practice_pulse, .attach-practice_signal path, .attach-practice_spark, .attach-practice_lines rect, .attach-practice_stamp) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .attach-page :is(.attach-practice_pulse, .attach-practice_signal path, .attach-practice_spark, .attach-practice_lines rect, .attach-practice_stamp) { animation: none; }
+  .attach-page .attach-practice_signal { display: none; }
+  .attach-page .attach-practice_progress { transition: none; stroke-dashoffset: 20; }
+}
+
+@media (min-width: 32.5625rem) {
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-practice_plate { gap: 2.5rem; }
+  .attach-page .attach-practice_bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Планшет: «Лекции» и «Обратная связь» парой сверху, широкие «Практикумы» под ними во всю ширину,
+     дальше «Супервизии» и «Форматы» парой.
+     Раньше практикумы шли вторыми по порядку в HTML и выталкивали обратную связь вниз:
+     рядом с лекциями оставалась пустая клетка (правка 26.11.2026). */
+  .attach-page .attach-practice_card.is-workshop { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-practice_bento { grid-template-columns: repeat(30, minmax(0, 1fr)); }
+  .attach-page .attach-practice_card { grid-column: span 10; min-height: 20rem; }
+  .attach-page .attach-practice_card:is(.is-lecture, .is-feedback) { grid-column: span 9; }
+  .attach-page .attach-practice_card.is-workshop { grid-column: span 12; grid-row: auto; }
+  /* Карточек пять (без «80 %»): во втором ряду «Супервизии» и «Форматы» поровну */
+  .attach-page .attach-practice_card:is(.is-project, .is-formats) { grid-column: span 15; }
+}
+
+
+/* Телефон (до 767 px): иллюстрации мельче, чтобы не отвлекали от текста (правка Дарьи 25.11.2026) */
+@media (max-width: 47.9375rem) {
+  .attach-page .attach-practice_card { min-height: 0; gap: 0.75rem; }
+  .attach-page .attach-practice_visual { min-height: 0; }
+  .attach-page .attach-practice_svg { max-width: 12rem; }
+  .attach-page .is-workshop .attach-practice_svg { max-width: 15rem; }
+  .attach-page .is-lecture .attach-practice_svg { max-width: 12rem; }
+  .attach-page .attach-practice_svg.is-ring { max-width: 6.5rem; }
+  .attach-page .attach-practice_visual.is-belt { min-height: 7.5rem; }
+  .attach-page .attach-practice_visual.is-bottom .attach-practice_svg { max-width: 14rem; }
+}
+
+/* ---------- 7. Программа ----------
+   Как «Программа обучения» на /couples-therapy: слева заголовок, описание и строка фактов (от 1025 px закреплены
+   при прокрутке), справа девять модулей белыми карточками. Модуль — аккордеон <details>: номер, название,
+   результат модуля одной строкой; по нажатию открываются темы списком с точками. Плюс справа превращается
+   в крестик. Без JavaScript всё работает (родной details). */
+.attach-page .attach-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+/* Строка фактов под описанием: серые плашки в ряд, переносятся */
+.attach-page .attach-program_facts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.attach-page .attach-program_facts li {
+  --body-text-color: var(--color-text-primary);
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+}
+.attach-page .attach-program_list { display: grid; gap: 0.5rem; }
+.attach-page .attach-program_module { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.attach-page .attach-program_summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2rem;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.attach-page .attach-program_summary::-webkit-details-marker { display: none; }
+/* Номер модуля: серым, той же ступенью, что название */
+.attach-page .attach-program_number {
+  min-width: 2.25rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--attach-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.attach-page .attach-program_head { display: grid; gap: 0.5rem; }
+.attach-page .attach-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.attach-page .attach-program_icon {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.attach-page .attach-program_icon::before,
+.attach-page .attach-program_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.attach-page .attach-program_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.attach-page .attach-program_module[open] .attach-program_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .attach-page .attach-program_summary:hover .attach-program_icon { background: var(--attach-line); }
+}
+.attach-page .attach-program_topics { display: grid; gap: 0.5rem; padding: 0 var(--card-padding) 1.25rem; }
+.attach-page .attach-program_topics li { position: relative; padding-left: 1rem; }
+/* Маркер темы — маленькая серая точка на высоте первой строки */
+.attach-page .attach-program_topics li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.6em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--attach-line);
+}
+/* На телефоне номер стоит над названием, а не слева, чтобы название не сжималось */
+@media (max-width: 32.5rem) {
+  .attach-page .attach-program_summary { grid-template-columns: minmax(0, 1fr) 2rem; }
+  .attach-page .attach-program_number { grid-column: 1 / -1; font-size: 1.125rem; }
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-program_number { font-size: 1.5rem; }
+  .attach-page .attach-program_topics { padding-left: calc(var(--card-padding) + 3.25rem); }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-program_summary { padding: 1.25rem 1.5rem; }
+  .attach-page .attach-program_topics { padding: 0 1.5rem 1.5rem calc(1.5rem + 3.25rem); }
+  .attach-page .attach-program_layout .attach-program_intro { position: sticky; top: var(--attach-sticky-top); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attach-page :is(.attach-program_icon, .attach-program_icon::before, .attach-program_icon::after) { transition: none; }
+}
+
+
+/* Карточка модуля без аккордеона (тем в ТЗ нет): номер и название, без плюса справа */
+.attach-page .attach-program_summary.is-static { grid-template-columns: auto minmax(0, 1fr); cursor: default; }
+.attach-page .attach-program_kicker { font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--attach-muted); }
+/* Итоговая работа — тёмная карточка в конце списка */
+.attach-page .attach-program_module.is-final { background: var(--color-surface-dark); --body-text-color: var(--attach-on-dark-muted); }
+.attach-page .attach-program_module.is-final .attach-program_summary { grid-template-columns: minmax(0, 1fr); }
+.attach-page .attach-program_module.is-final .content-heading_component { color: var(--color-text-on-dark); }
+.attach-page .attach-program_module.is-final .attach-program_kicker { color: var(--attach-on-dark-muted); }
+@media (max-width: 32.5rem) {
+  .attach-page .attach-program_summary.is-static { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 9. Преподаватели: вкладки на светлой плашке ----------
+   По образцу блока «Практика», но светлый (решение Дарьи 25.11.2026): белая плашка, вкладки и панель серые #f5f5f5.
+   Выбранная вкладка тёмная, как в общих «Табах» v1; фиолетовый только в должности и точке на орбите. Сверху четыре вкладки (на телефоне две колонки), под ними панель выбранного:
+   фото в «орбите» и текст. Без скрипта панели идут подряд, скрипт прячет невыбранные (hidden).
+   Анимация орбиты — SVG (animateMotion), на паузе за экраном и при «уменьшить движение» (page.js). */
+.attach-page .attach-staff_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  --body-text-color: var(--color-text-secondary);
+}
+.attach-page .attach-staff_plate .section-title_component { color: var(--color-text-primary); }
+.attach-page .attach-staff_layout { display: grid; gap: var(--card-grid-gap); }
+.attach-page .attach-staff_tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-grid-gap); }
+.attach-page .attach-staff_tab {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.625rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-page-background);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* Выбранная вкладка — как выбранный таб в общих «Табах» v1 (tabs-bar): тёмная, текст белый.
+   По правилам кита выбранный таб не красим в фиолетовый. */
+.attach-page .attach-staff_tab[aria-selected="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.attach-page .attach-staff_tab[aria-selected="true"] .attach-staff_tab-band { color: var(--color-text-on-dark-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .attach-page .attach-staff_tab:not([aria-selected="true"]):hover { background: var(--color-line); }
+}
+.attach-page .attach-staff_tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.attach-page .attach-staff_thumb { display: block; width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; }
+.attach-page .attach-staff_tab-text { display: grid; gap: 0.125rem; min-width: 0; }
+.attach-page .attach-staff_tab-name { font-size: 1rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+.attach-page .attach-staff_tab-band { display: none; font-size: 1rem; line-height: 1.3; color: var(--color-text-secondary); }
+/* До 520 px в вкладке фото над именем: в две колонки имя рядом с фото не помещается */
+@media (max-width: 32.5rem) {
+  .attach-page .attach-staff_tab { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.75rem 0.5rem; }
+}
+/* Панель выбранного преподавателя */
+.attach-page .attach-staff_panel {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--color-page-background);
+}
+.attach-page .attach-staff_panel[hidden] { display: none; }
+.attach-page .attach-staff_visual { position: relative; display: grid; place-items: center; min-height: 13rem; color: var(--color-text-primary); }
+.attach-page .attach-staff_orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.attach-page .attach-staff_photo { position: relative; width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; }
+.attach-page .attach-staff_info { display: grid; gap: 0.5rem; align-content: center; }
+.attach-page .attach-staff_band { margin: 0; font-size: 1rem; font-weight: 500; color: var(--color-accent-text); }
+.attach-page .attach-staff_name { margin: 0; font-size: var(--content-prominent-size); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.attach-page .attach-staff_role { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.35; color: var(--color-text-primary); }
+.attach-page .attach-staff_bio { display: grid; gap: 0.625rem; max-width: 40rem; }
+/* Поля плашки как у тёмных секций: 24 · 32 · 40 px; биография на ступень меньше текста карточек
+   (обычный body-text 16 · 18 · 20 px вместо is-showcase) — правки Дарьи 25.11.2026 */
+.attach-page [data-staff].is-offscreen .attach-practice_spark { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .attach-page .attach-staff_tab { transition: none; } }
+@media (min-width: 32.5625rem) {
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-staff_plate { gap: 2.5rem; padding: 2rem; }
+  .attach-page .attach-staff_panel { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 2rem; }
+  .attach-page .attach-staff_visual { min-height: 16rem; }
+  .attach-page .attach-staff_photo { width: 11rem; height: 11rem; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-staff_tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .attach-page .attach-staff_tab { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .attach-page .attach-staff_plate { padding: 2.5rem; }
+  .attach-page .attach-staff_thumb { width: 3.5rem; height: 3.5rem; }
+  .attach-page .attach-staff_tab-band { display: block; }
+  .attach-page .attach-staff_panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; min-height: 22rem; }
+  .attach-page .attach-staff_photo { width: 13rem; height: 13rem; }
+}
+
+
+/* Заглушка фото преподавателя, пока фото нет: круг с инициалами на светло-фиолетовом */
+.attach-page .attach-staff_photo.is-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-soft);
+  font-size: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--color-accent-text);
+}
+/* Один преподаватель: панель без вкладок */
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-staff_panel { min-height: 0; }
+}
+
+/* Заглушка блока цены на превью (настоящий блок придёт из генератора /pricing) */
+.attach-page .attach-price_stub {
+  padding: 1.5rem;
+  border: 1px dashed var(--attach-line);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+
+/* ---------- 10–14. Общие блоки: «Почему выбирают нас», диплом, цена, форма, вопросы ----------
+   Диплом — diploma.css (копия общего блока, не править), «Почему выбирают нас» — academy.css (копия),
+   форма — request-form.css (копия общего компонента, кладёт request-form-sync.mjs), цена — стили внутри блока генератора.
+   Здесь только шрифт и отступы блока цены и вопросы-ответы на ролях v1 — как на /couples-therapy. */
+
+/* Блок цены приходит со своим шрифтом: Google Fonts price-sync.mjs убирает, а здесь блок переключается на шрифт v1 */
+.attach-page .price-auto_component { font-family: var(--font-family-body); }
+/* Отступы блока цены — как у секций v1: сверху 0, снизу --section-space.
+   [data-layout] в селекторе — чтобы перебить стили блока, которые идут ниже по странице. */
+.attach-page .price-auto_component[data-layout] { --pa-space-top: 0; --pa-space-bottom: var(--section-space); }
+
+/* Вопросы и ответы: белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа. */
+.attach-page .attach-faq_list { display: grid; gap: 0.5rem; }
+.attach-page .attach-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.attach-page .attach-faq_question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.attach-page .attach-faq_question::-webkit-details-marker { display: none; }
+.attach-page .attach-faq_question .content-heading_component { color: var(--color-text-primary); text-wrap: pretty; }
+.attach-page .attach-faq_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.attach-page .attach-faq_icon::before,
+.attach-page .attach-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.attach-page .attach-faq_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.attach-page .attach-faq_item[open] .attach-faq_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .attach-page .attach-faq_question:hover .attach-faq_icon { background: var(--attach-line); }
+}
+.attach-page .attach-faq_answer { padding: 0 var(--card-padding) 1.25rem; }
+.attach-page .attach-faq_answer .body-text_component { max-width: 62ch; }
+.attach-page .attach-faq_answer a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-faq_question { padding: 1.25rem 1.5rem; }
+  .attach-page .attach-faq_answer { padding: 0 1.5rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attach-page :is(.attach-faq_icon, .attach-faq_icon::before, .attach-faq_icon::after) { transition: none; }
+}
+
+
+
+/* ---------- 15. Отступы от края карточек и плашек: 16 px ----------
+   Как на /couples-therapy (правки Дарьи 18.11.2026): у карточек страницы и у общего компонента
+   «Почему выбирают нас» поля 16 px. Файл academy.css — копия утверждённого блока и не правится,
+   поэтому отступ переопределён здесь через его собственную переменную. */
+.attach-page .attach-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
