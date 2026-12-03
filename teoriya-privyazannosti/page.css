@@ -90,8 +90,8 @@
   --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
-  --scene-ground: #e6e5eb;  /* линия земли под сценой; цвета самих фигур зашиты в img/scene-*.svg:
-                               светлые линии #e6e5eb, девочка #a993f0 (акцент анимации /psychiatry-for-psy) */
+  /* Цвета сцены зашиты в img/scene-*.svg: светлые линии #e6e5eb, девочка #a993f0 (акцент анимации /psychiatry-for-psy),
+     заливка под фигурами #2b2334 — как фон карточки. Поменяли фон карточки — заменить #2b2334 и в img/scene-*.svg. */
   --promo: #644ab2;         /* фиолетовая плашка мини-курса */
   --promo-hover: #5a42a2;
   --promo-text: #e6e5eb;
@@ -119,15 +119,21 @@
 .attach-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
 .attach-hero_art { position: relative; order: -1; height: 12rem; }
 
-/* Сцена «Прошлое за спиной». Пропорция 870 × 709 — как у рисунков в img/. Слои лежат друг на друге:
-   взрослая пунктиром (полупрозрачная), девочка и пять поз мужчины, из которых видна одна (класс is-on ставит page.js).
-   Новая поза появляется сразу, старая тает за 0,3 с: так переход читается как поворот, а не как мигание.
-   Линия земли — псевдоэлемент под сценой, чуть шире фигур. Анимируется только прозрачность (правила Safari).
-   Картинки подключены отсюда, адреса относительно этого файла; для Тильды их нужно будет выложить на S3. */
-.attach-hero_scene { position: absolute; left: 50%; bottom: 0.75rem; height: calc(100% - 1.5rem); aspect-ratio: 870 / 709; translate: -50% 0; }
-.attach-hero_scene::after { content: ""; position: absolute; left: -6%; right: -6%; top: 100%; height: 0.125rem; border-radius: 0.0625rem; background: var(--scene-ground); }
-.attach-hero_layer { position: absolute; inset: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
-.attach-hero_layer.is-adult { opacity: 0.6; background-image: url("img/scene-adult.svg"); }
+/* Сцена «Прошлое за спиной». Рамка сцены охватывает всё: дом слева, фигуры, дерево справа.
+   Снизу вверх: дом и дерево (приглушены), взрослая пунктиром, девочка и пять поз мужчины, из которых
+   видна одна (класс is-on ставит page.js). Под каждой фигурой заливка цветом карточки, поэтому дом и крона
+   за фигурами не просвечивают. Линии земли нет: дом, дерево и фигуры стоят на нижнем крае сцены.
+   Новая поза появляется сразу и встаёт поверх, старая тает за 0,3 с: переход читается как поворот, а не мигание.
+   Анимируется только прозрачность (правила Safari).
+   Пропорции и проценты ниже посчитаны при сборке сцены (README лендинга, «Сцена первого экрана»): не подбирать
+   на глаз, иначе фигуры съедут с дома и дерева. Двигать и масштабировать можно только .attach-hero_scene целиком.
+   Картинки подключены отсюда, адреса относительно этого файла; для Тильды их нужно будет выложить на S3.
+   Телефон и планшет: сцена по центру полосы над текстом, высота — по высоте полосы. */
+.attach-hero_scene { position: absolute; left: 50%; bottom: 0.75rem; height: calc(100% - 1.75rem); aspect-ratio: 1.4049; translate: -50% 0; }
+.attach-hero_layer { position: absolute; left: 4.275%; top: 13.939%; width: 75.063%; height: 85.939%; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.attach-hero_layer.is-house { left: 0; top: 7.273%; width: 36.16%; height: 92.727%; opacity: 0.45; background-image: url("img/scene-house.svg"); }
+.attach-hero_layer.is-tree { left: 47.544%; top: 0; width: 52.456%; height: 100%; opacity: 0.45; background-image: url("img/scene-tree.svg"); }
+.attach-hero_layer.is-adult { background-image: url("img/scene-adult.svg"); }
 .attach-hero_layer.is-child { background-image: url("img/scene-child.svg"); }
 .attach-hero_layer.is-away { background-image: url("img/scene-other-away.svg"); }
 .attach-hero_layer.is-turn { background-image: url("img/scene-other-turn.svg"); }
@@ -135,7 +141,7 @@
 .attach-hero_layer.is-reach { background-image: url("img/scene-other-reach.svg"); }
 .attach-hero_layer.is-hold { background-image: url("img/scene-other-hold.svg"); }
 .attach-hero_layer.is-other { opacity: 0; transition: opacity 0.3s ease; }
-.attach-hero_layer.is-other.is-on { opacity: 1; transition-duration: 0s; }
+.attach-hero_layer.is-other.is-on { z-index: 1; opacity: 1; transition-duration: 0s; }
 @media (prefers-reduced-motion: reduce) { .attach-hero_layer.is-other { transition: none; } }
 .attach-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
 .attach-hero_head { display: grid; gap: 0.875rem; }
@@ -226,13 +232,15 @@
   .attach-hero_keys li:first-child { padding-left: 0; }
   .attach-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
 }
-/* Компьютер: текст слева, сцена справа внизу, земля на уровне нижнего поля текста; плашка мини-курса в правом нижнем углу.
+/* Компьютер: текст слева, сцена справа внизу, низ фигур на уровне нижнего поля текста; плашка мини-курса в правом нижнем углу.
    Колонка текста 42rem, а на 1025–1280 px уже: 58 % карточки, но не меньше 36rem, иначе кнопка «Посмотреть
-   программу» переносится в две строки. Сцена — всё, что справа, за вычетом 4rem воздуха, но не шире 36rem */
+   программу» переносится в две строки. Фигуры занимают всё, что справа, за вычетом 2,5rem воздуха слева и 3rem справа,
+   но не шире 36rem; дом выходит за них влево (воздух до текста остаётся), крона дерева уходит за правый край карточки.
+   Ширина сцены = ширина фигур × 1,3322, сдвиг вправо 20,66 % — та же сборка, что и проценты слоёв выше */
 @media (min-width: 64.0625rem) {
   .attach-hero_text, .attach-hero_art { grid-area: 1 / 1; }
   .attach-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
-  .attach-hero_scene { left: auto; right: 3rem; bottom: 2.875rem; height: auto; width: min(36rem, calc(100% - min(42rem, max(36rem, 58%)) - 4rem)); translate: none; }
+  .attach-hero_scene { left: auto; right: 3rem; bottom: 2.875rem; height: auto; width: min(47.96rem, calc((100% - min(42rem, max(36rem, 58%)) - 5.5rem) * 1.3322)); translate: 20.66% 0; }
   .attach-hero_text { position: static; min-height: 40rem; max-width: min(42rem, max(36rem, 58%)); padding: 3rem 0 2.75rem 3rem; }
   .attach-hero_text > * { position: relative; z-index: 1; order: 0; }
   .attach-hero_lead { margin-top: auto; font-size: 1.25rem; }
