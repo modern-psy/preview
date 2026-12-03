@@ -90,8 +90,8 @@
   --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
-  --dot: 230, 229, 235;     /* точки анимации (r, g, b) */
-  --dot-accent: #a993f0;    /* надёжная база и волна в анимации, как акцент анимации на /psychiatry-for-psy */
+  --scene-ground: #e6e5eb;  /* линия земли под сценой; цвета самих фигур зашиты в img/scene-*.svg:
+                               светлые линии #e6e5eb, девочка #a993f0 (акцент анимации /psychiatry-for-psy) */
   --promo: #644ab2;         /* фиолетовая плашка мини-курса */
   --promo-hover: #5a42a2;
   --promo-text: #e6e5eb;
@@ -113,12 +113,30 @@
 .attach-hero :where(ul) { list-style: none; }
 .attach-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
 
-/* Карточка. На телефоне и планшете анимация полосой сверху, текст под ней;
-   на компьютере текст слева, анимация на всё поле за ним (справа от текста) */
+/* Карточка. На телефоне и планшете сцена полосой сверху, текст под ней;
+   на компьютере текст слева, сцена справа внизу */
 /* Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
 .attach-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
-.attach-hero_art { position: relative; order: -1; height: 10rem; }
-.attach-hero_art canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.attach-hero_art { position: relative; order: -1; height: 12rem; }
+
+/* Сцена «Прошлое за спиной». Пропорция 870 × 709 — как у рисунков в img/. Слои лежат друг на друге:
+   взрослая пунктиром (полупрозрачная), девочка и пять поз мужчины, из которых видна одна (класс is-on ставит page.js).
+   Новая поза появляется сразу, старая тает за 0,3 с: так переход читается как поворот, а не как мигание.
+   Линия земли — псевдоэлемент под сценой, чуть шире фигур. Анимируется только прозрачность (правила Safari).
+   Картинки подключены отсюда, адреса относительно этого файла; для Тильды их нужно будет выложить на S3. */
+.attach-hero_scene { position: absolute; left: 50%; bottom: 0.75rem; height: calc(100% - 1.5rem); aspect-ratio: 870 / 709; translate: -50% 0; }
+.attach-hero_scene::after { content: ""; position: absolute; left: -6%; right: -6%; top: 100%; height: 0.125rem; border-radius: 0.0625rem; background: var(--scene-ground); }
+.attach-hero_layer { position: absolute; inset: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.attach-hero_layer.is-adult { opacity: 0.6; background-image: url("img/scene-adult.svg"); }
+.attach-hero_layer.is-child { background-image: url("img/scene-child.svg"); }
+.attach-hero_layer.is-away { background-image: url("img/scene-other-away.svg"); }
+.attach-hero_layer.is-turn { background-image: url("img/scene-other-turn.svg"); }
+.attach-hero_layer.is-face { background-image: url("img/scene-other-face.svg"); }
+.attach-hero_layer.is-reach { background-image: url("img/scene-other-reach.svg"); }
+.attach-hero_layer.is-hold { background-image: url("img/scene-other-hold.svg"); }
+.attach-hero_layer.is-other { opacity: 0; transition: opacity 0.3s ease; }
+.attach-hero_layer.is-other.is-on { opacity: 1; transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { .attach-hero_layer.is-other { transition: none; } }
 .attach-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
 .attach-hero_head { display: grid; gap: 0.875rem; }
 /* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
@@ -173,8 +191,9 @@
 .attach-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
 .attach-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
 
-/* Узкий телефон (до 368 px): цифры в две строки, чтобы не вылезали за карточку */
-@media (max-width: 23rem) {
+/* Телефон (до 520 px): цифры в две строки. Три колонки не помещаются уже на 375 px: слово «академических»
+   не переносится, и «модулей» упиралось в край карточки (поправлено 03.12.2026) */
+@media (max-width: 32.5rem) {
   .attach-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
   .attach-hero_keys li:nth-child(3) { padding-left: 0; border-left: 0; }
 }
@@ -186,6 +205,7 @@
 /* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
 @media (min-width: 32.5625rem) {
   .attach-hero_art { height: 18rem; }
+  .attach-hero_scene { bottom: 1rem; height: calc(100% - 2.5rem); }
   .attach-hero_keys li { padding: 0 0.875rem; }
   .attach-hero_keys li:first-child { padding-left: 0; }
   .attach-hero_keys li:last-child { padding-right: 0; }
@@ -206,11 +226,14 @@
   .attach-hero_keys li:first-child { padding-left: 0; }
   .attach-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
 }
-/* Компьютер: текст слева, анимация на всё поле карточки за ним; плашка мини-курса в правом нижнем углу */
+/* Компьютер: текст слева, сцена справа внизу, земля на уровне нижнего поля текста; плашка мини-курса в правом нижнем углу.
+   Колонка текста 42rem, а на 1025–1280 px уже: 58 % карточки, но не меньше 36rem, иначе кнопка «Посмотреть
+   программу» переносится в две строки. Сцена — всё, что справа, за вычетом 4rem воздуха, но не шире 36rem */
 @media (min-width: 64.0625rem) {
   .attach-hero_text, .attach-hero_art { grid-area: 1 / 1; }
   .attach-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
-  .attach-hero_text { position: static; min-height: 40rem; max-width: 42rem; padding: 3rem 0 2.75rem 3rem; }
+  .attach-hero_scene { left: auto; right: 3rem; bottom: 2.875rem; height: auto; width: min(36rem, calc(100% - min(42rem, max(36rem, 58%)) - 4rem)); translate: none; }
+  .attach-hero_text { position: static; min-height: 40rem; max-width: min(42rem, max(36rem, 58%)); padding: 3rem 0 2.75rem 3rem; }
   .attach-hero_text > * { position: relative; z-index: 1; order: 0; }
   .attach-hero_lead { margin-top: auto; font-size: 1.25rem; }
   .attach-hero_keys b { font-size: 2.5rem; }

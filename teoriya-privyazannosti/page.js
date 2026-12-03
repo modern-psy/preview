@@ -196,132 +196,49 @@
   marquees.forEach(node => io.observe(node));
 })();
 
-/* ---------- Первый экран: анимация «Надёжная база» ----------
-   Метафора «круга безопасности» из теории привязанности. В центре — светло-фиолетовая точка, надёжная база.
-   Вокруг неё шесть колец из точек в лёгкой перспективе. Белый огонёк со следом уходит от базы исследовать,
-   задерживается у края и возвращается; путь туда и обратно разный, получается петля. Когда огонёк вернулся,
-   от базы по кольцам расходится мягкая волна. Каждый раз огонёк уходит в другую сторону.
-   На компьютере рисунок стоит справа от текста, под текстом точки почти прозрачные; на планшете и телефоне — полосой
-   над заголовком. Цвета — переменные --dot и --dot-accent блока .attach-hero.
-   Рисует только пока карточка на экране и вкладка открыта; при «уменьшить движение» — один неподвижный кадр.
-   Анимируется только холст (без фильтров и размытия), правила Safari соблюдены. */
+/* ---------- Первый экран: сцена «Прошлое за спиной» ----------
+   Девочка тянется к взрослому, за ней пунктиром стоит она же взрослая. Мужчина проигрывает сценарии по кругу:
+   отвернулся → обернулся, постоял и снова отвернулся → обернулся, подошёл и взял её за руку → отпустил и отвернулся.
+   Как дети и взрослые встречают недоступность, непостоянство и надёжность: основной сюжет курса.
+   Скрипт только переставляет класс is-on между пятью картинками-позами, переход — прозрачностью в page.css (раздел 1).
+   Сценарии и длительности поз — в списке STEPS ниже, в миллисекундах; поменять порядок или время можно прямо там.
+   Пока первый экран не на экране или вкладка свёрнута, смена поз стоит (правила Safari).
+   При «уменьшить движение» — одна неподвижная поза «держит за руку». */
 (() => {
-  const art = document.querySelector('[data-hero-art]');
-  if (!art) return;
-  const hero = art.closest('.attach-hero'), card = art.closest('.attach-hero_card'), cv = art.querySelector('canvas');
-  const c = cv && cv.getContext ? cv.getContext('2d') : null;
-  if (!c) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-  const rgba = (tri, a) => 'rgba(' + tri + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
-  const dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); };
+  const scene = document.querySelector('[data-scene]');
+  if (!scene) return;
+  const card = scene.closest('.attach-hero_card') || scene;
+  const poses = {};
+  scene.querySelectorAll('[data-pose]').forEach(el => { poses[el.dataset.pose] = el; });
+  const show = name => { Object.keys(poses).forEach(key => poses[key].classList.toggle('is-on', key === name)); };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { show('hold'); return; }
 
-  let W = 0, H = 0, wide = false, textR = 0, time = 0, colDot = '230, 229, 235', colEnd = '#a993f0';
-  let rings = [], cx = 0, cy = 0, sy = 0.6, R = 0;
-  const CYCLE = 7.5;      /* секунд на один уход и возвращение */
-  const WAVE = 2.4;       /* секунд идёт волна после возвращения */
-  const proj = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a) * sy, Math.sin(a)];
-  /* на компьютере под текстом точки почти прозрачные */
-  const mask = x => wide ? 0.05 + 0.95 * ss(textR - 30, textR + 90, x) : 1;
-
-  /* Где огонёк в момент t: доля пути d (0 — у базы, 1 — у дальнего края) и угол.
-     0–0,42 цикла уходит, 0,42–0,56 бродит у края, 0,56–0,88 возвращается, дальше отдыхает у базы. */
-  const explorer = t => {
-    const n = Math.floor(t / CYCLE), u = t / CYCLE - n;
-    const dir = n * 2.39996 + 0.6;            /* золотой угол: каждый раз новая сторона */
-    let d, bend;
-    if (u < 0.42) { d = ss(0, 0.42, u); bend = 1; }
-    else if (u < 0.56) { d = 1 - 0.06 * Math.sin((u - 0.42) / 0.14 * Math.PI); bend = 1 - 2 * ss(0.42, 0.56, u); }
-    else if (u < 0.88) { d = 1 - ss(0.56, 0.88, u); bend = -1; }
-    else { d = 0; bend = -1; }
-    return [d, dir + bend * 0.42 * Math.sin(Math.PI * d)];
+  const STEPS = [
+    ['away', 3200],                                   /* отвернулся */
+    ['turn', 450], ['face', 1700], ['turn', 450],     /* обернулся, постоял и… */
+    ['away', 3000],                                   /* …снова отвернулся */
+    ['turn', 450], ['face', 650], ['reach', 450],     /* обернулся и протянул руку */
+    ['hold', 3400],                                   /* держит за руку */
+    ['reach', 450], ['face', 900], ['turn', 450]      /* отпустил и отворачивается: круг сначала */
+  ];
+  let step = 0, timer = 0, running = false, visible = false, started = false;
+  const next = () => {
+    const [name, ms] = STEPS[step];
+    show(name);
+    step = (step + 1) % STEPS.length;
+    timer = setTimeout(next, ms);
   };
-
-  const setup = () => {
-    const free = W - textR - 48;
-    const size = wide ? Math.min(free * 0.92, H * 1.35, W * 0.5) : Math.min(W * 1.02, H * 2.4);
-    cx = wide ? textR + 24 + free / 2 : W * 0.5; cy = H * 0.5;
-    R = size * 0.46; sy = wide ? 0.66 : 0.58;
-    const gap = wide ? 12 : 10.5;
-    rings = [];
-    for (let k = 0; k < 6; k++) {
-      const r = R * (0.2 + 0.8 * k / 5), n = Math.max(12, Math.round(2 * Math.PI * r / gap)), pts = [];
-      for (let i = 0; i < n; i++) pts.push({ a: i * 6.283 / n + k * 0.2, ph: Math.random() * 6.283 });
-      rings.push({ r, pts });
-    }
+  const start = () => {
+    if (running || !visible || document.hidden) return;
+    running = true;
+    if (started) { timer = setTimeout(next, 600); return; }      /* после паузы продолжаем с того же места */
+    started = true; step = 1;                                    /* первая поза уже видна из разметки */
+    timer = setTimeout(next, STEPS[0][1]);
   };
+  const stop = () => { running = false; clearTimeout(timer); };
 
-  const draw = () => {
-    c.clearRect(0, 0, W, H);
-    const t = reduce ? CYCLE * 0.47 : time;
-    /* волна от последнего возвращения */
-    const n = Math.floor(t / CYCLE), ret = (t / CYCLE - n) >= 0.88 ? (n + 0.88) * CYCLE : (n - 1 + 0.88) * CYCLE;
-    const since = reduce ? 99 : t - ret;
-    const wr = since < WAVE ? R * 1.1 * since / WAVE : -1, wk = since < WAVE ? 1 - since / WAVE : 0;
-    const [ed, ea] = explorer(t), er = ed * R * 0.98;
-    for (const ring of rings) {
-      const near = wr > 0 ? Math.exp(-Math.pow((ring.r - wr) / (R * 0.11), 2)) * wk : 0;
-      for (const p of ring.pts) {
-        const [x, y, depth] = proj(ring.r, p.a);
-        const far = 0.62 + 0.38 * ss(-1, 1, depth);
-        const tw = reduce ? 1 : 0.85 + 0.15 * Math.sin(time * 1.1 + p.ph);
-        const m = mask(x);
-        if (near > 0.25) { c.globalAlpha = near * m; c.fillStyle = colEnd; dot(x, y, (1.8 + 1.6 * near) * far); c.globalAlpha = 1; }
-        else { c.fillStyle = rgba(colDot, (0.34 * tw + 0.5 * near) * far * m); dot(x, y, (1.7 + 0.8 * near) * far); }
-      }
-    }
-    /* след огонька: та же траектория чуть раньше по времени */
-    {
-      for (let k = 18; k >= 1; k--) {
-        const [d, a] = explorer(Math.max(0, t - k * 0.045));
-        if (d < 0.02) continue;
-        const [x, y] = proj(d * R * 0.98, a), v = 1 - k / 19;
-        c.fillStyle = rgba('255, 255, 255', 0.5 * v * mask(x)); dot(x, y, 1.6 + 2 * v);
-      }
-    }
-    /* база: дышит, когда огонёк рядом — ярче */
-    const [bx, by] = proj(0, 0), breathe = reduce ? 0 : 0.5 + 0.5 * Math.sin(time * 1.6);
-    c.fillStyle = colEnd;
-    c.globalAlpha = (0.2 + 0.1 * breathe + 0.15 * (1 - ed)) * mask(bx); dot(bx, by, 16 + 3 * breathe);
-    c.globalAlpha = mask(bx); dot(bx, by, 7.5);
-    /* огонёк */
-    if (ed > 0.02) {
-      const [x, y] = proj(er, ea), m = mask(x);
-      c.fillStyle = '#ffffff';
-      c.globalAlpha = 0.18 * m; dot(x, y, 11);
-      c.globalAlpha = m; dot(x, y, 5);
-    }
-    c.globalAlpha = 1;
-  };
-
-  const resize = () => {
-    const r = cv.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    wide = getComputedStyle(art).position === 'absolute';
-    const parts = [...card.querySelectorAll('.attach-hero_kicker, .attach-hero_title, .attach-hero_lead, .attach-hero_keys, .attach-hero_buttons')];
-    textR = Math.max(0, ...parts.map(el => el.getBoundingClientRect().right)) - r.left;
-    const cs = getComputedStyle(hero);
-    colDot = cs.getPropertyValue('--dot').trim() || colDot;
-    colEnd = cs.getPropertyValue('--dot-accent').trim() || colEnd;
-    setup(); draw();
-  };
-
-  let raf = 0, running = false, visible = false, last = 0;
-  const frame = now => {
-    if (!running) return;
-    time += Math.min(0.05, (now - last) / 1000 || 0); last = now;
-    draw(); raf = requestAnimationFrame(frame);
-  };
-  const start = () => { if (reduce || running || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
-  const stop = () => { running = false; cancelAnimationFrame(raf); };
-
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; visible ? start() : stop(); }, { threshold: 0.05 }).observe(card);
-  else { visible = true; start(); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; visible ? start() : stop(); }, { threshold: 0.05 }).observe(card);
+  } else { visible = true; start(); }
   document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
-  resize();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 })();
