@@ -21,6 +21,13 @@
   --ifsv-dark-card: rgb(255 255 255 / 8%); /* карточка на тёмной плашке */
   --ifsv-yellow: #ffe110;            /* жёлтая плашка выгоды, как в баннере «Курсы месяца» */
   --ifsv-sticky-top: 6.5rem;          /* закреплённый заголовок программы — ниже шапки сайта */
+  --ifsv-star: #f5b400;               /* звёзды оценок (иконка, не текст), как на /sportivnaya-psihologiya */
+  --ifsv-after: #0a6b4e;              /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
+  --ifsv-after-soft: #e8f5ef;         /* фон метки «Стало» */
+  --ifsv-call: #362d41;               /* окно видеовстречи в блоке 7, как на /psychiatry-for-psy */
+  --ifsv-call-tile: #42384e;
+  --ifsv-call-avatar: #5f5470;
+  --ifsv-call-speaking: #3ccf7e;      /* рамка говорящего, как в Зуме */
   /* Серый текст v1 (#7b7b7c) на белом даёт 4,2:1 — для мелкого текста мало, берём темнее */
   --body-text-color: var(--ifsv-muted);
   --section-subtitle-color: var(--ifsv-muted);
@@ -33,8 +40,7 @@
 .ifsv-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
 
 /* Списки без браузерных точек и отступов */
-.ifsv-page :is(.ifsv-works_grid, .ifsv-practice_grid, .ifsv-learning_grid, .ifsv-skills_list, .ifsv-why_grid,
-  .ifsv-program_list, .ifsv-program_topics) {
+.ifsv-page :is(.ifsv-trust_list, .ifsv-audience_list, .ifsv-audience_scores, .ifsv-program_list, .ifsv-program_topics) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -53,24 +59,10 @@
 }
 .ifsv-page .ifsv-card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
 
-/* Кружок с иконкой (иконки Lucide, 20 px) и кружок с номером — как на /couples-therapy */
-.ifsv-page :is(.ifsv-icon, .ifsv-number) {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: var(--color-page-background);
-  color: var(--color-text-primary);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.ifsv-page .ifsv-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
 
-
-/* ---------- 2. Первый экран ----------
+/* ---------- 1. Первый экран ----------
    Согласованный блок с живой страницы (rec6023349901): разметка и стили лежат в самом компоненте
-   src/components/ifs/02-hero.astro, обёртка .ifs-page, и там НЕ правятся.
+   src/components/ifs/01-hero.astro, обёртка .ifs-page, и там НЕ правятся.
    Правка Дарьи 27.11.2026 — привести к v1 только фон и шрифт:
    · фон страницы #f5f5f5 вместо #f5f5ff (как у остальных блоков v1);
    · шрифт v1 (Academy Wix Madefor, файл подключает v1.css) вместо Wix Madefor Text из Google Fonts.
@@ -82,112 +74,391 @@
 }
 
 
-/* ---------- 3. Как IFS работает на практике ----------
-   Три карточки с фото. Столбиком; три в ряд только от 1025 px (правка Дарьи 27.11.2026: на планшете
-   в три колонки текст слишком сжимался). На планшете фото слева, текст справа. Фото маленькие (358 × 250) — рамка 16 : 10. */
-.ifsv-page .ifsv-works_grid { display: grid; gap: var(--card-grid-gap); }
-.ifsv-page .ifsv-works_photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  margin-bottom: 0.5rem;
-  object-fit: cover;
-  border-radius: 0.75rem;
-  background: var(--color-page-background);
+/* ---------- 2. Строка доверия (бегущая) ----------
+   Копия бегущей строки /sportivnaya-psihologiya: лента из четырёх одинаковых списков сдвигается на половину своей
+   ширины и зацикливается без шва; к краям контейнера растворяется. Белые плашки на сером фоне.
+   Анимируется только transform. Пауза: наведение мышью (только компьютер), фокус, лента за экраном
+   (класс is-offscreen ставит page.js). «Уменьшить движение» — лента стоит, листается пальцем.
+   Строка стоит вплотную к первому экрану, снизу отступ как у секции. */
+.ifsv-page .ifsv-trust_component { padding-bottom: var(--section-space); }
+.ifsv-page .ifsv-trust_marquee {
+  --ifsv-trust-fade: clamp(2.5rem, 12%, 7rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ifsv-trust-fade), #000 calc(100% - var(--ifsv-trust-fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--ifsv-trust-fade), #000 calc(100% - var(--ifsv-trust-fade)), transparent);
 }
-@media (min-width: 48rem) and (max-width: 64rem) {
-  .ifsv-page .ifsv-works_card { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; row-gap: 0.75rem; align-content: start; }
-  .ifsv-page .ifsv-works_photo { grid-row: 1 / span 2; margin-bottom: 0; }
-}
-@media (min-width: 64.0625rem) {
-  .ifsv-page .ifsv-works_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* ---------- 4. Много практики ----------
-   Три карточки с иконкой. Столбиком; три в ряд только от 1025 px (правка Дарьи 27.11.2026: на планшете
-   длинное слово «Демонстрационные» вылезало из узкой карточки). На планшете иконка слева, текст справа. */
-.ifsv-page .ifsv-practice_grid { display: grid; gap: var(--card-grid-gap); }
-.ifsv-page .ifsv-practice_card .ifsv-icon { margin-bottom: 0.5rem; }
-@media (min-width: 48rem) and (max-width: 64rem) {
-  .ifsv-page .ifsv-practice_card { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: 0.5rem; align-content: start; }
-  .ifsv-page .ifsv-practice_card .ifsv-icon { grid-row: 1 / span 2; margin-bottom: 0; }
-}
-@media (min-width: 64.0625rem) {
-  .ifsv-page .ifsv-practice_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* ---------- 5. Как вы будете учиться ----------
-   Пять шагов с номером. Столбиком, от 768 px по два, от 1025 px по три. Под ними серая плашка с иконкой. */
-.ifsv-page .ifsv-learning_grid { display: grid; gap: var(--card-grid-gap); }
-.ifsv-page .ifsv-learning_card .ifsv-number { margin-bottom: 0.5rem; }
-.ifsv-page .ifsv-learning_note {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.875rem;
+.ifsv-page .ifsv-trust_track { display: flex; width: max-content; animation: ifsv-trust-move 70s linear infinite; }
+.ifsv-page .ifsv-trust_list { display: flex; }
+/* Промежуток — отступ справа у каждой плашки (а не gap), чтобы половина ленты была ровно двумя наборами */
+.ifsv-page .ifsv-trust_item { flex: 0 0 auto; padding-right: 0.5rem; }
+.ifsv-page .ifsv-trust_pill {
+  display: flex;
   align-items: center;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
   background: var(--color-surface-primary);
-  --body-text-color: var(--color-text-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 @media (min-width: 48rem) {
-  .ifsv-page .ifsv-learning_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ifsv-page .ifsv-trust_item { padding-right: 0.75rem; }
+  .ifsv-page .ifsv-trust_pill { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.125rem; }
+}
+.ifsv-page .ifsv-trust_marquee:focus-within .ifsv-trust_track,
+.ifsv-page .ifsv-trust_marquee.is-offscreen .ifsv-trust_track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .ifsv-page .ifsv-trust_marquee:hover .ifsv-trust_track { animation-play-state: paused; }
+}
+@keyframes ifsv-trust-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ifsv-page .ifsv-trust_track { animation: none; }
+  .ifsv-page .ifsv-trust_marquee { overflow-x: auto; scrollbar-width: none; }
+  .ifsv-page .ifsv-trust_marquee::-webkit-scrollbar { display: none; }
+}
+
+
+/* ---------- 3. Это про вас, если… (колода ситуаций) ----------
+   Как «Когда привычного понимания запроса уже недостаточно» на /psychiatry-for-psy.
+   Слева текст: заголовок, чипсы запросов, линия «а на сессиях…» (дорисовывается при появлении блока, класс is-drawing).
+   Справа колода: карточки лежат в одной клетке сетки друг на друге, data-pos 0 — верхняя, 1 и 2 выглядывают снизу,
+   остальные спрятаны. Уходящая карточка улетает влево или вправо (is-out-left / is-out-right).
+   Положение карточек и полоски ставит page.js (раздел «Колода ситуаций»).
+   Колода выше всех карточек: высоту задаёт самая длинная ситуация, промежутков внутри карточки нет. */
+.ifsv-page .ifsv-pain_layout { display: grid; gap: 2rem; }
+.ifsv-page .ifsv-pain_text { display: grid; gap: 1.25rem; align-content: start; }
+.ifsv-page .ifsv-pain_came { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; }
+.ifsv-page .ifsv-pain_came-label { margin-right: 0.25rem; }
+.ifsv-page .ifsv-pain_chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.ifsv-page .ifsv-pain_link { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+.ifsv-page .ifsv-pain_line { position: relative; justify-self: center; width: 1px; min-height: 4.5rem; background: var(--color-text-primary); transform-origin: top; }
+.ifsv-page .ifsv-pain_line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: var(--color-surface-dark);
+  transform: translate(-50%, 50%);
+}
+.ifsv-page .ifsv-pain_link .section-subtitle_component { align-self: center; max-width: 40ch; color: var(--color-text-primary); text-wrap: pretty; }
+.ifsv-page .is-drawing .ifsv-pain_line { animation: ifsv-draw 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ifsv-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.ifsv-page .ifsv-deck { display: grid; gap: 1.5rem; }
+.ifsv-page .ifsv-deck_stack { display: grid; padding-bottom: 1.75rem; touch-action: pan-y; }
+.ifsv-page .ifsv-deck_card {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface-primary);
+  box-shadow: 0 1px 2px rgb(43 35 52 / 6%), 0 1.25rem 2.5rem -1.25rem rgb(43 35 52 / 22%);
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+}
+.ifsv-page .ifsv-deck_card[data-pos="0"] { z-index: 5; }
+.ifsv-page .ifsv-deck_card[data-pos="1"] { z-index: 4; transform: translateY(0.875rem) scale(0.955); }
+.ifsv-page .ifsv-deck_card[data-pos="2"] { z-index: 3; transform: translateY(1.75rem) scale(0.91); }
+.ifsv-page .ifsv-deck_card:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 2; transform: translateY(1.75rem) scale(0.91); opacity: 0; }
+.ifsv-page .ifsv-deck_card:is([data-pos="1"], [data-pos="2"]) > * { opacity: 0; }
+.ifsv-page .ifsv-deck_card.is-out-left { z-index: 9; transform: translate(-112%, -0.5rem) rotate(-7deg); opacity: 0; }
+.ifsv-page .ifsv-deck_card.is-out-right { z-index: 9; transform: translate(112%, -0.5rem) rotate(7deg); opacity: 0; }
+.ifsv-page .ifsv-deck_count { margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+.ifsv-page .ifsv-deck_q { color: var(--color-text-primary); text-wrap: balance; }
+.ifsv-page .ifsv-deck_controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.ifsv-page .ifsv-deck_dots { display: flex; gap: 0.375rem; }
+.ifsv-page .ifsv-deck_dot { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.ifsv-page .ifsv-deck_dot::before { content: ""; width: 100%; height: 0.25rem; border-radius: 999px; background: var(--ifsv-line); transition: background-color 0.2s; }
+.ifsv-page .ifsv-deck_dot[aria-current="true"]::before { background: var(--color-surface-dark); }
+.ifsv-page .ifsv-deck_dot:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 0.25rem; }
+@media (max-width: 32.5rem) {
+  .ifsv-page .ifsv-deck_next { width: 100%; }
+}
+@media (min-width: 48rem) {
+  .ifsv-page .ifsv-deck_card { padding: 2rem; }
 }
 @media (min-width: 64.0625rem) {
-  .ifsv-page .ifsv-learning_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ifsv-page .ifsv-pain_layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 4rem; align-items: center; }
+  .ifsv-page .ifsv-deck_card { padding: 2.5rem; }
 }
 
 
-/* ---------- 6. Чему вы научитесь ----------
-   Тёмная плашка #2B2334 (--color-surface-dark), четыре пункта на полупрозрачных карточках, номер над заголовком.
-   Столбиком, от 768 px по два. */
-.ifsv-page .ifsv-skills_plate {
+/* ---------- 4. Кому подойдёт курс ----------
+   Как на /psychiatry-for-psy: три белые карточки и фото. На телефоне фото под карточками (16 : 11),
+   от 768 px справа на всю высоту списка. Ширина блока 64rem по центру.
+   Под ними строка оценок: подпись и три плашки со звездой (как на /sportivnaya-psihologiya). */
+.ifsv-page .ifsv-audience_grid,
+.ifsv-page .ifsv-audience_ratings { width: 100%; max-width: 64rem; margin-inline: auto; }
+.ifsv-page .ifsv-audience_grid { display: grid; gap: var(--card-grid-gap); }
+.ifsv-page .ifsv-audience_list { display: grid; gap: var(--card-grid-gap); }
+.ifsv-page .ifsv-audience_photo { margin: 0; overflow: hidden; aspect-ratio: 16 / 11; border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.ifsv-page .ifsv-audience_photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 40%; }
+.ifsv-page .ifsv-audience_ratings { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
+.ifsv-page .ifsv-audience_scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ifsv-page .ifsv-audience_score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.ifsv-page .ifsv-audience_score b { font-weight: 600; }
+.ifsv-page .ifsv-audience_star { display: block; flex: none; width: 1.125rem; height: 1.125rem; color: var(--ifsv-star); }
+@media (min-width: 48rem) {
+  .ifsv-page .ifsv-audience_grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .ifsv-page .ifsv-audience_photo { aspect-ratio: auto; min-height: 100%; }
+  .ifsv-page .ifsv-audience_score { font-size: 1.125rem; }
+}
+
+
+/* ---------- 5. Такие клиенты уже приходят к вам (лист причин) ----------
+   Как «Зачем психологу знания психиатрии» на /psychiatry-for-psy.
+   Тёмная плашка: слева текст и кнопка, справа белый лист. Пока страницу листают вниз, плашка целиком стоит
+   на экране, а лист раскрывает причины по одной; после четвёртой — печать. Запас прокрутки .ifsv-sheet_run лежит
+   под плашкой, поэтому тёмный фон своей высоты и не растягивается. Высоту листа, положение плашки (--sheet-top)
+   и состояния строк ставит page.js (раздел «Лист причин»). Без скрипта плашка обычная, все пояснения видны.
+   Сколько прокрутки уходит на лист — --sheet-run, по умолчанию 100 % экрана. */
+.ifsv-page .ifsv-why_component { overflow-x: clip; } /* печать влетает с увеличением: обрезаем только по горизонтали */
+.ifsv-page .ifsv-sheet_panel {
   display: grid;
-  gap: 1.5rem;
-  padding: 2rem var(--card-padding) var(--card-padding);
+  gap: 2rem;
+  padding: 1.5rem var(--card-padding) var(--card-padding);
   border-radius: var(--radius-card, 1rem);
   background: var(--color-surface-dark);
   color: var(--color-text-on-dark);
-  --body-text-color: var(--ifsv-on-dark-muted);
 }
-.ifsv-page .ifsv-skills_plate .section-title_component { color: var(--color-text-on-dark); }
-.ifsv-page .ifsv-skills_list { display: grid; gap: var(--card-grid-gap); }
-.ifsv-page .ifsv-skills_item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--ifsv-dark-card);
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_panel { position: sticky; top: var(--sheet-top, 0px); }
+.ifsv-page .ifsv-sheet_run { display: none; }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_run { display: block; height: var(--sheet-run, 100svh); }
+/* пока скрипт меряет высоту листа, анимации выключены */
+.ifsv-page .ifsv-sheet.is-measuring * { transition: none !important; animation: none !important; }
+.ifsv-page .ifsv-sheet .section-title_component { color: var(--color-text-on-dark); }
+.ifsv-page .ifsv-sheet_lead { --body-text-color: var(--color-text-on-dark-muted); max-width: 30ch; }
+.ifsv-page .ifsv-sheet_text { display: grid; gap: 1.25rem; align-content: start; }
+/* на телефоне обёртка .ifsv-sheet_side прозрачна: текст над листом, кнопка после него */
+.ifsv-page .ifsv-sheet_side { display: contents; }
+.ifsv-page .ifsv-sheet_text { order: 1; }
+.ifsv-page .ifsv-sheet_paper { order: 2; }
+.ifsv-page .ifsv-sheet_foot { order: 3; display: flex; }
+.ifsv-page .ifsv-sheet_paper {
+  position: relative;
+  margin: 0 0 2rem;
+  padding: 1.25rem 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 55%);
 }
-/* Номер в кружке над заголовком (правка Дарьи 27.11.2026: сбоку он отнимал ширину у текста и стоял неровно) */
-.ifsv-page .ifsv-skills_number {
+.ifsv-page .ifsv-sheet_head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0 0.625rem 0.875rem; border-bottom: 1px solid var(--color-line); }
+.ifsv-page .ifsv-sheet_count { --body-text-color: var(--ifsv-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ifsv-page .ifsv-sheet_lines { display: grid; gap: 0.125rem; margin: 0; padding: 0.5rem 0 0; list-style: none; }
+.ifsv-page .ifsv-sheet_line {
   display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: 0.5rem;
-  border-radius: 50%;
-  background: var(--ifsv-dark-card);
-  color: var(--color-text-on-dark);
-  font-variant-numeric: lining-nums tabular-nums;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 1.5rem;
+  column-gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem;
+  border-radius: 0.625rem;
+  transition: background-color 0.3s ease;
 }
-.ifsv-page .ifsv-skills_item .content-heading_component { color: var(--color-text-on-dark); text-wrap: balance; }
+.ifsv-page .ifsv-sheet_n {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ifsv-muted);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s ease;
+}
+/* Заголовок причины: роль v1 «подводка» (body-text is-summary), здесь только насыщенность и цвет */
+.ifsv-page .ifsv-sheet_step {
+  --body-text-color: var(--color-text-primary);
+  margin: 0;
+  font-weight: 500;
+  text-wrap: balance;
+  transition: color 0.3s ease;
+}
+/* кружок справа: пустой у причин впереди, тёмная галочка у пройденных и текущей */
+.ifsv-page .ifsv-sheet_mark { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ifsv-line); color: transparent; }
+.ifsv-page .ifsv-sheet_mark svg { width: 0.875rem; height: 0.875rem; }
+.ifsv-page .ifsv-sheet_p { grid-column: 2 / 4; display: grid; grid-template-rows: 1fr; }
+.ifsv-page .ifsv-sheet_p > div { overflow: hidden; }
+.ifsv-page .ifsv-sheet_ink { padding-top: 0.5rem; text-wrap: pretty; }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_p { grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_line.is-now { background: var(--color-page-background); }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_line.is-now .ifsv-sheet_n { background: var(--color-surface-primary); }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_line.is-now .ifsv-sheet_p { grid-template-rows: 1fr; }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_line.is-next .ifsv-sheet_step { --body-text-color: var(--ifsv-muted); }
+.ifsv-page .ifsv-sheet.is-js :is(.ifsv-sheet_line.is-past, .ifsv-sheet_line.is-now) .ifsv-sheet_mark { background: var(--color-surface-dark); box-shadow: none; color: var(--color-text-on-dark); }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_line.is-now .ifsv-sheet_mark { animation: ifsv-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* печать под своим углом; со скриптом появляется после четвёртой причины */
+.ifsv-page .ifsv-sheet_stamp { position: absolute; right: -0.5rem; bottom: -2.5rem; width: 5.5rem; height: 5.5rem; color: var(--color-accent-primary); transform: rotate(-14deg); }
+.ifsv-page .ifsv-sheet_stamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ifsv-page .ifsv-sheet_stamp text { font-family: var(--font-family-body); }
+.ifsv-page .ifsv-sheet.is-js .ifsv-sheet_stamp { opacity: 0; }
+.ifsv-page .ifsv-sheet.is-js.is-done .ifsv-sheet_stamp { opacity: 1; animation: ifsv-stamp 0.5s cubic-bezier(0.25, 1.4, 0.5, 1) both; }
+@keyframes ifsv-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ifsv-stamp { 0% { transform: rotate(-14deg) scale(1.7); opacity: 0; } 70% { opacity: 1; } 100% { transform: rotate(-14deg) scale(1); opacity: 1; } }
+@media (max-width: 32.5rem) {
+  .ifsv-page .ifsv-sheet_foot .button_component { width: 100%; }
+}
 @media (min-width: 48rem) {
-  .ifsv-page .ifsv-skills_plate { gap: 2rem; padding: 3rem 2.5rem 2.5rem; }
-  .ifsv-page .ifsv-skills_list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ifsv-page .ifsv-sheet_panel { padding: 2.5rem; }
+  .ifsv-page .ifsv-sheet_paper { width: min(100%, 44rem); margin-inline: auto; padding: 1.75rem 1.25rem 1.25rem; }
+  .ifsv-page .ifsv-sheet_head { padding-inline: 0.75rem; }
+  .ifsv-page .ifsv-sheet_line { grid-template-columns: 2rem minmax(0, 1fr) 1.75rem; column-gap: 1rem; padding: 0.875rem 0.75rem; }
+  .ifsv-page .ifsv-sheet_n { width: 2rem; height: 2rem; }
+  .ifsv-page .ifsv-sheet_mark { width: 1.75rem; height: 1.75rem; }
+  .ifsv-page .ifsv-sheet_stamp { width: 7rem; height: 7rem; right: -1.5rem; bottom: -3rem; }
+}
+/* десктоп: текст и кнопка слева, лист справа */
+@media (min-width: 64.0625rem) {
+  .ifsv-page .ifsv-sheet_panel { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 4.5rem; align-items: center; padding: 3.5rem 4rem; }
+  .ifsv-page .ifsv-sheet_side { display: grid; gap: 2rem; align-content: start; }
+  .ifsv-page .ifsv-sheet_paper { width: 100%; margin-bottom: 1.5rem; }
+}
+
+
+/* ---------- 6. Что изменится в вашей работе (было → стало) ----------
+   Копия таблицы /sportivnaya-psihologiya. Ширина 72rem по центру.
+   От 768 px — таблица на белом листе: шапка «Было / Стало», строки через линии, слева «было» серым,
+   в середине стрелка, справа «стало» основным цветом.
+   До 767 px — каждая строка отдельная белая карточка: подпись «Было», текст, линия, подпись «Стало», текст.
+   Шапка таблицы на телефоне скрыта, вместо неё метки в каждой карточке (для скринридера они скрыты,
+   у него остаётся шапка таблицы). «Стало» отмечено зелёным успеха — единственный цвет блока. */
+.ifsv-page .ifsv-result_layout { width: 100%; max-width: 72rem; margin-inline: auto; }
+.ifsv-page .ifsv-result_table { display: grid; gap: var(--card-grid-gap); }
+.ifsv-page .ifsv-result_head { display: none; }
+.ifsv-page .ifsv-result_row { display: grid; gap: 0.75rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.ifsv-page .ifsv-result_cell { display: grid; gap: 0.5rem; justify-items: start; }
+.ifsv-page .ifsv-result_cell.is-after .body-text_component { --body-text-color: var(--color-text-primary); }
+.ifsv-page :is(.ifsv-result_tag, .ifsv-result_label) {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--color-page-background);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ifsv-muted);
+}
+.ifsv-page .ifsv-result_cell.is-after .ifsv-result_tag,
+.ifsv-page .ifsv-result_label.is-after { background: var(--ifsv-after-soft); color: var(--ifsv-after); }
+.ifsv-page .ifsv-result_arrow { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.ifsv-page .ifsv-result_arrow svg { display: block; width: 1rem; height: 1rem; transform: rotate(90deg); }
+/* Телефон: без стрелки и плашек, половины разделены тонкой линией; «было» серым, «стало» тёмным и плотнее */
+@media (max-width: 47.9375rem) {
+  .ifsv-page .ifsv-result_row { gap: 0; }
+  .ifsv-page .ifsv-result_arrow { display: none; }
+  .ifsv-page .ifsv-result_tag { padding: 0; border-radius: 0; background: none; }
+  .ifsv-page .ifsv-result_cell.is-after .ifsv-result_tag { background: none; }
+  .ifsv-page .ifsv-result_cell { gap: 0.375rem; }
+  .ifsv-page .ifsv-result_cell:not(.is-after) { padding-bottom: 0.875rem; }
+  .ifsv-page .ifsv-result_cell.is-after { padding-top: 0.875rem; border-top: 1px solid var(--color-line); }
+  .ifsv-page .ifsv-result_cell.is-after .body-text_component { font-weight: 500; }
+}
+@media (min-width: 48rem) {
+  .ifsv-page .ifsv-result_table { gap: 0; padding: 0 1.5rem; border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+  .ifsv-page .ifsv-result_head,
+  .ifsv-page .ifsv-result_row { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+  .ifsv-page .ifsv-result_head { padding-block: 1.25rem 1rem; }
+  .ifsv-page .ifsv-result_label.is-after { grid-column: 3; justify-self: start; }
+  .ifsv-page .ifsv-result_label:not(.is-after) { justify-self: start; }
+  .ifsv-page .ifsv-result_row { padding: 1.25rem 0; border-radius: 0; background: none; border-top: 1px solid var(--color-line); }
+  .ifsv-page .ifsv-result_tag { display: none; }
+  .ifsv-page .ifsv-result_arrow { width: 2.5rem; height: 2.5rem; }
+  .ifsv-page .ifsv-result_arrow svg { transform: none; }
 }
 @media (min-width: 64.0625rem) {
-  .ifsv-page .ifsv-skills_plate { padding: clamp(2rem, 23.75vw - 17rem, 4.375rem); }
-  .ifsv-page .ifsv-skills_item { padding: 1.5rem; }
+  .ifsv-page .ifsv-result_table { padding: 0.5rem 2rem; }
+  .ifsv-page .ifsv-result_head,
+  .ifsv-page .ifsv-result_row { gap: 2.5rem; }
+  .ifsv-page .ifsv-result_row { padding-block: 1.5rem; }
 }
 
 
-/* ---------- 7. Автор и преподаватель курса ----------
+/* ---------- 7. Практика занимает 70 % обучения (шаги процесса) ----------
+   Как «Шесть шагов от наблюдения к плану действий» на /psychiatry-for-psy.
+   Шесть карточек одним списком. Первый шаг с крупным кадром (окно видеовстречи на тёмной карточке),
+   шаги 2–6 с рисунком над заголовком: на телефоне рисунок маленький (иначе длинным словам не хватает ширины),
+   от 768 px во всю ширину карточки; карточки по две, от 1025 px по три.
+   Супервизия выделена фиолетовой рамкой. */
+.ifsv-page .ifsv-steps_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.ifsv-page .ifsv-steps_card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.5rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.ifsv-page .ifsv-steps_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.ifsv-page .ifsv-steps_card.is-media { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+.ifsv-page .ifsv-steps_card.is-media > * { grid-column: 1; }
+.ifsv-page .ifsv-steps_card.is-dark { background: var(--color-surface-dark); }
+.ifsv-page .ifsv-steps_card.is-dark .content-heading_component { color: var(--color-text-on-dark); }
+.ifsv-page .ifsv-steps_card.is-dark .body-text_component { --body-text-color: var(--color-text-on-dark-muted); }
+.ifsv-page .ifsv-steps_card.is-final { box-shadow: inset 0 0 0 2px var(--color-accent-primary); }
+.ifsv-page .ifsv-steps_link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.ifsv-page .ifsv-steps_art { position: relative; width: 5.5rem; margin-bottom: 0.25rem; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0.5rem; background: var(--color-page-background); }
+.ifsv-page .ifsv-steps_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ifsv-page .ifsv-steps_art svg * { vector-effect: non-scaling-stroke; }
+/* Окно видеовстречи: шесть плиток с инициалами, у говорящего зелёная рамка, как в Зуме */
+.ifsv-page .ifsv-steps_call { display: grid; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.5rem; padding: 0.625rem; border-radius: 0.625rem; background: var(--ifsv-call); }
+.ifsv-page .ifsv-steps_tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.375rem; height: 100%; }
+.ifsv-page .ifsv-steps_tiles i { display: grid; place-items: center; border-radius: 0.4375rem; background: var(--ifsv-call-tile); font-style: normal; }
+.ifsv-page .ifsv-steps_tiles b { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--ifsv-call-avatar); color: var(--color-text-on-dark); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; }
+.ifsv-page .ifsv-steps_tiles i.is-speaking { box-shadow: inset 0 0 0 2px var(--ifsv-call-speaking); }
+@media (min-width: 48rem) {
+  .ifsv-page .ifsv-steps_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ifsv-page .ifsv-steps_card,
+  .ifsv-page .ifsv-steps_card.is-media { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+  .ifsv-page .ifsv-steps_art { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.5rem; }
+  .ifsv-page .ifsv-steps_tiles b { width: 2.375rem; height: 2.375rem; font-size: 0.8125rem; }
+}
+@media (min-width: 64.0625rem) {
+  .ifsv-page .ifsv-steps_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ifsv-page .ifsv-steps_card { padding: 1.25rem 1.25rem 2rem; }
+  .ifsv-page .ifsv-steps_card > :not(.ifsv-steps_art, .ifsv-steps_call) { padding-inline: 0.75rem; }
+  .ifsv-page .ifsv-steps_card > .content-heading_component { margin-top: 0.5rem; }
+  .ifsv-page .ifsv-steps_tiles b { width: 3rem; height: 3rem; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ifsv-page .ifsv-deck_card { transition: none !important; }
+  .ifsv-page :is(.ifsv-sheet_line, .ifsv-sheet_n, .ifsv-sheet_step, .ifsv-sheet_p) { transition: none !important; }
+  .ifsv-page :is(.ifsv-sheet_mark, .ifsv-sheet_stamp, .ifsv-pain_line) { animation: none !important; }
+}
+
+
+/* ---------- 11. Автор и преподаватель курса ----------
    Одна широкая белая карточка в колонке 64rem. На телефоне фото сверху (4 : 3), от 768 px фото слева квадратом,
    справа имя, должность, регалии плашками v1 (meta-pill) и факты с галочками. */
 .ifsv-page .ifsv-teacher_card { gap: 1.25rem; }
@@ -226,6 +497,12 @@
 .ifsv-page .ifsv-program_module-head { display: grid; gap: 0.25rem; }
 .ifsv-page .ifsv-program_module-head .content-heading_component { color: var(--color-text-primary); }
 .ifsv-page .ifsv-program_note { margin-top: 0.5rem; --body-text-color: var(--color-text-primary); }
+/* Строка фактов под заголовком: белые плашки, как факты программы на /psychiatry-for-psy, без иконок */
+.ifsv-page .ifsv-program_facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.ifsv-page .ifsv-program_fact { --body-text-color: var(--color-text-primary); padding: 0.45rem 0.9rem; border-radius: 999px; background: var(--color-surface-primary); }
+/* Результат модуля: белая плашка под шапкой модуля, подпись серым, текст основным цветом */
+.ifsv-page .ifsv-program_result { display: grid; gap: 0.25rem; margin-top: 0.75rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); box-shadow: inset 0 0 0 1px var(--ifsv-line); }
+.ifsv-page .ifsv-program_result .body-text_component:last-child { --body-text-color: var(--color-text-primary); }
 .ifsv-page .ifsv-program_list { display: grid; gap: 0.5rem; }
 .ifsv-page .ifsv-program_lesson {
   display: grid;
@@ -368,18 +645,7 @@
 .ifsv-free_topic-list .ifsv-free_icon { margin-top: calc((1.35em - 1.25rem) / 2); color: var(--accent); }
 
 
-/* ---------- 12. Почему выбирают нас ----------
-   Пять карточек. Столбиком, от 768 px по два, от 1025 px по три. */
-.ifsv-page .ifsv-why_grid { display: grid; gap: var(--card-grid-gap); }
-@media (min-width: 48rem) {
-  .ifsv-page .ifsv-why_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 64.0625rem) {
-  .ifsv-page .ifsv-why_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* ---------- 13. Блок цены ----------
+/* ---------- 14. Блок цены ----------
    Как на /couples-therapy: блок приходит со своим шрифтом — переключаем на шрифт v1;
    отступы как у секций v1: сверху 0, снизу --section-space.
    [data-layout] в селекторе — чтобы перебить стили блока, которые идут ниже по странице. */
@@ -387,7 +653,7 @@
 .ifsv-page .price-auto_component[data-layout] { --pa-space-top: 0; --pa-space-bottom: var(--section-space); }
 
 
-/* ---------- 15. Вопросы и ответы ----------
+/* ---------- 16. Вопросы и ответы ----------
    Как на /couples-therapy: белые карточки, вопрос — content-heading is-compact, плюс-крестик справа. */
 .ifsv-page .ifsv-faq_list { display: grid; gap: 0.5rem; }
 .ifsv-page .ifsv-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }

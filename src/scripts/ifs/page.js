@@ -115,3 +115,142 @@
     setTimeout(() => mo.disconnect(), 10000);
   }
 })();
+
+/* ---------- Блоки 2, 3 и 5 по «Стандарту структуры лендинга АСП» (03.12.2026) ----------
+   Анимации перенесены с /psychiatry-for-psy (psihiatriya-dlya-psihologov/page.js), классы ifsv-*.
+   При «уменьшить движение» карточки и лист переключаются без полёта, лента строки стоит. */
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const watch = (el, on, off, threshold = 0.35) => {
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting ? on() : off && off()), { threshold }).observe(el);
+  };
+
+  /* Бегущая строка доверия: за экраном лента стоит (правила Safari: не крутить анимацию, которую не видно) */
+  document.querySelectorAll('[data-ifs-marquee]').forEach(node => watch(node, () => node.classList.remove('is-offscreen'), () => node.classList.add('is-offscreen'), 0));
+
+  /* «Это про вас, если…»: колода ситуаций. Верхняя карточка data-pos="0", следующие лежат под ней.
+     Листают кнопка «Следующая ситуация», полоски, свайп по колоде и стрелки клавиатуры. */
+  document.querySelectorAll('[data-ifs-deck]').forEach(deck => {
+    const cards = [...deck.querySelectorAll('.ifsv-deck_card')];
+    const dots = [...deck.querySelectorAll('.ifsv-deck_dot')];
+    const next = deck.querySelector('[data-next]');
+    const stack = deck.querySelector('.ifsv-deck_stack');
+    const n = cards.length;
+    let cur = 0;
+    const render = () => {
+      cards.forEach((card, i) => {
+        const pos = (i - cur + n) % n;
+        card.dataset.pos = String(pos);
+        if (pos === 0) { card.removeAttribute('aria-hidden'); card.inert = false; }
+        else { card.setAttribute('aria-hidden', 'true'); card.inert = true; }
+      });
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === cur)));
+      next.textContent = cur === n - 1 ? 'К первой ситуации' : 'Следующая ситуация';
+    };
+    const go = (to, dir = 1) => {
+      to = (to + n) % n;
+      if (to === cur) return;
+      const leaving = cards[cur];
+      if (!reduce) {
+        const cls = dir > 0 ? 'is-out-left' : 'is-out-right';
+        leaving.classList.add(cls);
+        setTimeout(() => leaving.classList.remove(cls), 460);
+      }
+      cur = to;
+      render();
+    };
+    next.addEventListener('click', () => go(cur + 1, 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i, i > cur ? 1 : -1)));
+    let x0 = null;
+    stack.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    stack.addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (dx < -40) go(cur + 1, 1); else if (dx > 40) go(cur - 1, -1);
+    });
+    stack.addEventListener('pointercancel', () => { x0 = null; });
+    deck.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { go(cur + 1, 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { go(cur - 1, -1); e.preventDefault(); }
+    });
+    render();
+  });
+
+  /* линия «а на сессиях…» дорисовывается при появлении блока */
+  document.querySelectorAll('[data-ifs-draw]').forEach(el => {
+    if (reduce) return;
+    watch(el, () => { el.classList.remove('is-drawing'); void el.offsetWidth; el.classList.add('is-drawing'); }, null, 0.4);
+  });
+
+  /* «Такие клиенты уже приходят к вам»: тёмная плашка стоит на экране, пока страницу листают вниз,
+     а лист раскрывает причины по одной. Шаг считается по тому, какая доля запаса прокрутки (.ifsv-sheet_run) пройдена:
+     причин + 1 равных отрезков, на последнем все причины отмечены и ставится печать.
+     Высота листа закрепляется по самому длинному пояснению, чтобы плашка не меняла высоту между шагами.
+     Если лист не помещается в экран (маленький телефон, телефон боком), закрепления нет: все пояснения видны. */
+  document.querySelectorAll('[data-ifs-sheet]').forEach(box => {
+    const panel = box.querySelector('.ifsv-sheet_panel'), sheet = box.querySelector('.ifsv-sheet_paper');
+    const lines = [...box.querySelectorAll('.ifsv-sheet_line')], count = box.querySelector('.ifsv-sheet_count');
+    let last = -1, raf = 0, width = innerWidth;
+    const show = now => {
+      lines.forEach((line, i) => {
+        line.classList.toggle('is-past', i < now);
+        line.classList.toggle('is-now', i === now);
+        line.classList.toggle('is-next', i > now);
+      });
+      count.textContent = (now + 1) + ' из ' + lines.length;
+    };
+    const update = () => {
+      raf = 0;
+      if (!box.classList.contains('is-js')) return;
+      const r = box.getBoundingClientRect(), top = parseFloat(getComputedStyle(panel).top) || 0;
+      const p = Math.min(1, Math.max(0, (top - r.top) / Math.max(1, r.height - panel.offsetHeight)));
+      const step = Math.min(lines.length, Math.floor(p * (lines.length + 1)));
+      if (step === last) return;
+      last = step;
+      show(Math.min(step, lines.length - 1));
+      box.classList.toggle('is-done', step === lines.length);
+    };
+    /* шапка сайта, которая стоит сверху при прокрутке: её нижний край считаем верхом экрана,
+       чтобы плашка не уходила под шапку (на превью шапка своя, на modern-psy.ru — шапка Тильды) */
+    const headerBottom = () => {
+      let bottom = 0;
+      for (let el of document.elementsFromPoint(innerWidth / 2, 1)) {
+        for (; el && el !== document.body; el = el.parentElement) {
+          if (box.contains(el)) break;
+          const position = getComputedStyle(el).position;
+          if (position === 'fixed' || (position === 'sticky' && el.getBoundingClientRect().top <= 1)) { bottom = Math.max(bottom, el.getBoundingClientRect().bottom); break; }
+        }
+      }
+      return Math.min(bottom, innerHeight / 3);
+    };
+    /* мерим лист без анимаций с каждой раскрытой причиной, берём самый высокий;
+       плашку ставим по центру экрана под шапкой, а если она выше, то так, чтобы посередине был лист */
+    const place = () => {
+      box.classList.add('is-js', 'is-measuring');
+      sheet.style.minHeight = '';
+      let tallest = 0;
+      lines.forEach((line, i) => { show(i); tallest = Math.max(tallest, sheet.offsetHeight); });
+      sheet.style.minHeight = tallest + 'px';
+      const vh = innerHeight, safe = headerBottom(), room = vh - safe, ph = panel.offsetHeight;
+      const sheetTop = sheet.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      const fits = tallest + 32 <= room;
+      const top = ph <= room ? safe + (room - ph) / 2 : Math.min(safe, Math.max(vh - ph, safe + (room - tallest) / 2 - sheetTop));
+      box.style.setProperty('--sheet-top', Math.round(top) + 'px');
+      box.classList.remove('is-measuring');
+      if (!fits) {
+        box.classList.remove('is-js', 'is-done');
+        sheet.style.minHeight = '';
+        lines.forEach(line => line.classList.remove('is-past', 'is-now', 'is-next'));
+        count.textContent = '';
+      }
+      last = -1;
+      update();
+    };
+    place();
+    if (document.fonts) document.fonts.ready.then(place);
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    /* на телефоне высота окна меняется, когда прячется панель браузера: пересчитываем только при смене ширины */
+    addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; place(); });
+  });
+})();
