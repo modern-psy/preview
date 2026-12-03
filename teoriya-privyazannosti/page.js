@@ -129,6 +129,28 @@
   }, {threshold: 0.15}).observe(root);
 })();
 
+/* ---------- Боль: рисунки-метафоры в карточках ----------
+   Пока блок за экраном, CSS-анимации стоят (класс is-offscreen), точки на петле (animateMotion) тоже.
+   При «уменьшить движение» точки сразу на паузе, остальное отключает page.css. */
+(() => {
+  const root = document.querySelector('[data-pain]');
+  if (!root) return;
+  const svgs = [...root.querySelectorAll('.attach-pain_smil')];
+  const setSmil = run => svgs.forEach(svg => {
+    if (typeof svg.pauseAnimations !== 'function') return;
+    if (run) svg.unpauseAnimations(); else svg.pauseAnimations();
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setSmil(false); return; }
+  if (!('IntersectionObserver' in window)) return;
+  setSmil(false);
+  root.classList.add('is-offscreen');
+  new IntersectionObserver(entries => {
+    const on = entries[0].isIntersecting;
+    root.classList.toggle('is-offscreen', !on);
+    setSmil(on);
+  }, {threshold: 0.1}).observe(root);
+})();
+
 /* ---------- Вопросы и ответы: открыт один вопрос за раз (как на /couples-therapy) ---------- */
 (() => {
   document.querySelectorAll('[data-faq]').forEach(list => {

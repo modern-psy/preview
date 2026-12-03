@@ -31,6 +31,7 @@
   --attach-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
   --attach-after-soft: #e8f5ef;           /* фон метки «Стало» */
   --attach-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
+  --attach-illu-fill: #e4dcff;            /* заливка иллюстраций: сиреневый, как рука на /stat-psihologom */
 }
 
 /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
@@ -279,8 +280,9 @@
 
 
 /* ---------- 3. Боль: четыре запроса и общий вывод ----------
-   Белые карточки: номер, запрос, как это выглядит в терапии; внизу под тонкой линией «За этим» и механизм
-   (тёмным текстом — это главное в карточке). Фиолетового в блоке нет.
+   Белые карточки: сверху рисунок-метафора с номером (стили ниже), запрос, как это выглядит в терапии;
+   внизу под тонкой линией «За этим» и механизм (тёмным текстом, это главное в карточке).
+   Фиолетовый в блоке только светлой заливкой рисунков.
    Пятая карточка во всю ширину, тёмная #2B2334: общий вывод крупно, пояснение под ним (от 1025 px справа).
    На телефоне столбиком, от 768 px по две, от 1025 px четыре в ряд. Высоту карточек в ряду задаёт самая длинная,
    текст внутри идёт подряд, без растянутых промежутков. */
@@ -329,6 +331,75 @@
     align-items: end;
     padding: 2.5rem;
   }
+}
+
+/* Рисунки-метафоры в карточках боли (просьба Дарьи 03.12.2026: графика вместо одних белых карточек).
+   Серая плитка во всю ширину карточки, в левом верхнем углу номер. Рисунок: тёмная обводка
+   и сиреневая заливка, плоско, как иллюстрации на /stat-psihologom.
+   Анимации спокойные и короткие, только transform и opacity (правила Safari). Точки на петле в 04 бегут
+   анимацией внутри SVG (animateMotion). Пока блок за экраном, всё стоит на паузе (класс is-offscreen из page.js);
+   при «уменьшить движение» анимаций нет. Длительность и размах движений можно менять в @keyframes ниже. */
+.attach-page .attach-pain_visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.5rem;
+  aspect-ratio: 3 / 2;
+  padding: 1.5rem 1rem 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+  color: var(--color-surface-dark);
+}
+.attach-page .attach-pain_visual .attach-pain_number { position: absolute; top: 0.75rem; left: 0.875rem; }
+/* Плитки одной пропорции 3:2, рисунок вписан в плитку целиком */
+.attach-page .attach-pain_svg { display: block; width: 100%; height: 100%; max-width: 20rem; overflow: hidden; }
+.attach-page .attach-pain_fill { fill: var(--attach-illu-fill); }
+.attach-page .attach-pain_paper { fill: var(--color-surface-primary); }
+@media (min-width: 64.0625rem) { .attach-page .attach-pain_visual { padding-inline: 0.5rem; } }
+/* Планшет (две карточки в ряд): плитки шире, поэтому чуть ниже, чтобы не было пустоты */
+@media (min-width: 48rem) and (max-width: 64rem) { .attach-page .attach-pain_visual { aspect-ratio: 16 / 9; } }
+/* У лодки вода до краёв плитки: без полей, лишнее срезает скругление */
+.attach-page .attach-pain_visual.is-bleed { padding: 0; overflow: hidden; }
+.attach-page .attach-pain_visual.is-bleed .attach-pain_svg { max-width: none; }
+
+/* 01. Лейка наклоняется, капли падают, росток поднимается и через пару секунд снова никнет */
+.attach-page :is(.attach-pain_can, .attach-pain_plant) { transform-origin: 0 0; }
+.attach-page .attach-pain_can { animation: attach-pain-can 6.5s ease-in-out infinite; }
+@keyframes attach-pain-can { 0%, 8% { transform: rotate(0); } 16%, 34% { transform: rotate(16deg); } 44%, 100% { transform: rotate(0); } }
+.attach-page .attach-pain_drops circle { opacity: 0; animation: attach-pain-drop 6.5s ease-in infinite; }
+.attach-page .attach-pain_drops circle:nth-child(2) { animation-delay: 0.25s; }
+.attach-page .attach-pain_drops circle:nth-child(3) { animation-delay: 0.5s; }
+@keyframes attach-pain-drop { 0%, 16% { opacity: 0; transform: translateY(0); } 19% { opacity: 1; } 30% { opacity: 0; transform: translateY(24px); } 100% { opacity: 0; transform: translateY(24px); } }
+.attach-page .attach-pain_plant { transform: rotate(12deg) scale(0.86); animation: attach-pain-plant 6.5s ease-in-out infinite; }
+@keyframes attach-pain-plant { 0%, 30% { transform: rotate(12deg) scale(0.86); } 44%, 68% { transform: rotate(0) scale(1); } 92%, 100% { transform: rotate(12deg) scale(0.86); } }
+
+/* 02. Волны бегут без остановки; лодка покачивается, на середине цикла поднимается волна и лодку кренит */
+.attach-page .attach-pain_water { animation: attach-pain-water 3s linear infinite; }
+@keyframes attach-pain-water { from { transform: translateX(0); } to { transform: translateX(60px); } }
+.attach-page .attach-pain_swell { transform-origin: 0 0; opacity: 0; transform: scaleY(0.1); animation: attach-pain-swell 8s ease-in-out infinite; }
+@keyframes attach-pain-swell { 0%, 48% { opacity: 0; transform: scaleY(0.1); } 52% { opacity: 1; } 60%, 70% { opacity: 1; transform: scaleY(1); } 84% { opacity: 1; transform: scaleY(0.1); } 88%, 100% { opacity: 0; transform: scaleY(0.1); } }
+.attach-page .attach-pain_boat { transform-origin: 0 0; animation: attach-pain-boat 8s ease-in-out infinite; }
+@keyframes attach-pain-boat {
+  0%, 50%, 100% { transform: translateY(0) rotate(-3deg); }
+  12.5%, 37.5% { transform: translateY(-2px) rotate(3deg); }
+  25% { transform: translateY(0) rotate(-3deg); }
+  59% { transform: translateY(-14px) rotate(-14deg); }
+  67% { transform: translateY(-12px) rotate(12deg); }
+  75% { transform: translateY(-6px) rotate(-8deg); }
+  84% { transform: translateY(-1px) rotate(4deg); }
+}
+
+/* 03. Голова уходит в панцирь, над ней облачко «…», потом голова снова выглядывает */
+.attach-page .attach-pain_head { animation: attach-pain-head 7s ease-in-out infinite; }
+@keyframes attach-pain-head { 0%, 28% { transform: translateX(0); } 36%, 72% { transform: translateX(-30px); } 82%, 100% { transform: translateX(0); } }
+.attach-page .attach-pain_bubble { opacity: 0; animation: attach-pain-bubble 7s ease-in-out infinite; }
+@keyframes attach-pain-bubble { 0%, 38% { opacity: 0; transform: translateY(4px); } 44%, 66% { opacity: 1; transform: translateY(0); } 72%, 100% { opacity: 0; transform: translateY(0); } }
+
+/* Пауза за экраном и «уменьшить движение»: рисунки стоят в спокойном положении */
+.attach-page [data-pain].is-offscreen :is(.attach-pain_can, .attach-pain_drops circle, .attach-pain_plant, .attach-pain_water, .attach-pain_swell, .attach-pain_boat, .attach-pain_head, .attach-pain_bubble) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .attach-page :is(.attach-pain_can, .attach-pain_drops circle, .attach-pain_plant, .attach-pain_water, .attach-pain_swell, .attach-pain_boat, .attach-pain_head, .attach-pain_bubble) { animation: none; }
+  .attach-page .attach-pain_plant { transform: none; }
 }
 
 /* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
