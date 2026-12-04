@@ -12,7 +12,8 @@
      Куда ставить, задают метки data-cms в разметке:
        start-date — крупная цифра старта в первом экране: «6 апреля»;
        enrollment-start — заголовок формы: «Занятия начнутся 6 апреля»;
-       hours-num и hours-word — крупная цифра часов в первом экране и подпись под ней: «110», «академических часов»;
+       hours-num и hours-word — крупная цифра часов в первом экране и подпись под ней: «110», «академ. часов»
+         (сокращение, чтобы три цифры на телефоне встали в одну строку; правка Дарьи 04.12.2026);
        hours — «110 академических часов» (строка программы);
        schedule-sentence — «Занятия по вторникам с 16:00 до 19:00 по Москве» (строка программы).
      Если API не ответил или поле в CMS пустое, остаётся текст из разметки. */
@@ -45,7 +46,7 @@
       if (Number.isInteger(card.hours) && card.hours > 0) {
         put('hours', card.hours + ' ' + hoursWord(card.hours));
         put('hours-num', String(card.hours));
-        put('hours-word', hoursWord(card.hours));
+        put('hours-word', hoursWord(card.hours).replace('академических', 'академ.').replace('академический', 'академ.'));
       }
       /* Прошедшая дата (старый поток) не показывается: остаётся дата из разметки */
       const upcoming = card.startDate && new Date(card.startDate + 'T23:59:59Z') >= new Date();
