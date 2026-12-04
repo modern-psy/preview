@@ -152,10 +152,10 @@
    Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
 .attach-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
 /* Ширина заголовка 10em: «Современная теория» в первой строке, «привязанности» во второй (у «Спортивной психологии» было 6.5em).
-   Телефон и планшет (до 1024 px): размер как у первого экрана курса в дизайн-системе Web Academy
+   Телефон и планшет (до 1279 px): размер как у первого экрана курса в дизайн-системе Web Academy
    (shared/academy/hero.css, --hero-heading-size): 32 px до 420 px, плавно растёт к планшету; межстрочное 1.08,
    трекинг −0.02em, как там же. Было 40–42 px по промо-шкале, на телефоне крупно (правка Дарьи 04.12.2026).
-   На компьютере размер прежний, см. блок «Компьютер» */
+   На компьютере (от 1280 px) размер прежний, см. блок «Компьютер» */
 .attach-hero_title { max-width: 10em; font-size: calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem)); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); overflow-wrap: break-word; }
 .attach-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
 
@@ -231,12 +231,21 @@
   .attach-hero_keys li:first-child { padding-left: 0; }
   .attach-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
 }
-/* Компьютер: текст слева, сцена справа внизу, низ фигур на уровне нижнего поля текста; плашка мини-курса в правом нижнем углу.
-   Колонка текста 42rem, а на 1025–1280 px уже: 58 % карточки, но не меньше 36rem, иначе кнопка «Посмотреть
-   программу» переносится в две строки. Сцена занимает всё, что справа от текста, за вычетом 1,5rem воздуха слева
-   и 2,5rem справа. Текст кончается на 37rem (кнопки не шире 34rem), поэтому отсчёт от min(37rem, колонка).
-   Не шире 47,21rem: так фигуры не крупнее 36rem, как было до прихожей (фигуры занимают 76,25 % ширины сцены) */
+/* Факты под карточкой с 1025 px в один ряд */
 @media (min-width: 64.0625rem) {
+  .attach-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+/* Компьютер от 1280 px: текст слева, сцена справа внизу, низ фигур на уровне нижнего поля текста; плашка мини-курса
+   в правом нижнем углу.
+   Почему с 1280, а не с 1025, как остальные блоки: справа от текста сцене нужно место. На 1025–1279 px (планшет
+   в альбомной ориентации) ей оставалось 290–400 px, и прихожая съёживалась в угол. Поэтому до 1279 px первый экран
+   остаётся планшетным: сцена сверху, текст под ней. Отдельный брейкпоинт только для этого блока согласован
+   с Дарьей 04.12.2026 (в общих правилах их три: 520, 768, 1024).
+   Колонка текста 58 % карточки, но не меньше 36rem (иначе кнопка «Посмотреть программу» переносится) и не больше 42rem.
+   Сцена занимает всё, что справа от текста, за вычетом 1,5rem воздуха слева и 2,5rem справа. Текст кончается
+   на 37rem (кнопки не шире 34rem), поэтому отсчёт от min(37rem, колонка).
+   Не шире 47,21rem: так фигуры не крупнее 36rem, как было до прихожей (фигуры занимают 76,25 % ширины сцены) */
+@media (min-width: 80rem) {
   .attach-hero_text, .attach-hero_art { grid-area: 1 / 1; }
   .attach-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
   .attach-hero_scene { left: auto; right: 2.5rem; bottom: 2.875rem; height: auto; width: min(47.21rem, calc(100% - min(37rem, max(36rem, 58%)) - 4rem)); translate: none; }
@@ -248,7 +257,6 @@
   .attach-hero_keys b { font-size: 2.5rem; }
   .attach-hero_buttons { max-width: 34rem; }
   .attach-hero .attach-hero_text > .attach-hero_promo { position: absolute; right: 2rem; bottom: 2rem; z-index: 2; }
-  .attach-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .attach-hero .attach-hero_promo { transition: none; } }
 
