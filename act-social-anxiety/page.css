@@ -263,32 +263,64 @@
 .anxiety-page .anxiety-about_intro { display: grid; gap: 1.25rem; align-content: start; }
 .anxiety-page .anxiety-about_title { max-width: 18em; color: var(--color-text-primary); text-wrap: balance; }
 .anxiety-page .anxiety-about_intro .body-text_component.is-reading { max-width: 30rem; }
-/* Книга: рисунок, на обложке авторы и название, под рисунком подпись «Основа программы».
-   Книга не шире 20rem (от 768 px 23rem): уже нельзя, иначе название не поместится на обложку.
+/* Книга «Основа программы». Разметка одна, вида два.
+   Телефон (до 767 px): врезка как «После повышения» в блоке цены: рамка, иконка книги и три строки:
+   «Основа программы», название, авторы. Рисунок на телефоне не показывается и не загружается: крупный,
+   он перетягивал внимание (просьба Дарьи 04.12.2026). Обёртки рисунка становятся прозрачными
+   (display: contents), и строки встают в сетку врезки.
+   От 768 px: рисунок книги, на обложке авторы и название, под рисунком подпись «Основа программы».
+   Книга 23rem: уже нельзя, иначе название не поместится на обложку.
    Текст лежит поверх рисунка. Его рамка задана в процентах от img/book.svg (1106 × 1233):
    по ширине от начала до конца ряда точек на обложке (13,1–70,3 %), по высоте от 8 % до ряда точек
    (он на 73 %, рамка кончается на 70 %). Авторы прижаты к верху, название к ряду точек.
    Если рисунок меняется, проценты снимаются заново (README, «Рисунок книги»). */
-.anxiety-page .anxiety-about_book { display: grid; gap: 0.75rem; justify-items: start; margin: 0.5rem 0 0; }
-.anxiety-page .anxiety-about_book-cover { position: relative; width: 100%; max-width: 20rem; }
-.anxiety-page .anxiety-about_book-art { display: block; width: 100%; height: auto; }
-.anxiety-page .anxiety-about_book-text {
-  position: absolute;
-  top: 8%;
-  bottom: 30%;
-  left: 13.1%;
-  width: 57.2%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: var(--color-text-primary);
+.anxiety-page .anxiety-about_book {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: 0.625rem;
+  row-gap: 0.25rem;
+  align-items: start;
+  margin: 0.5rem 0 0;
+  padding: 0.875rem var(--card-padding);
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-primary);
 }
-.anxiety-page .anxiety-about_book-text .body-text_component { --body-text-color: var(--color-text-secondary); }
-.anxiety-page .anxiety-about_book-text .content-heading_component { text-wrap: balance; }
-/* Подпись на сером фоне страницы: серый текст даёт здесь 4,3:1, ниже нормы 4,5:1, поэтому основной цвет */
-.anxiety-page .anxiety-about_book figcaption { --body-text-color: var(--color-text-primary); }
-@media (min-width: 48rem) { .anxiety-page .anxiety-about_book-cover { max-width: 23rem; } }
+.anxiety-page .anxiety-about_book-icon { grid-column: 1; grid-row: 1 / span 3; color: var(--color-text-primary); padding-top: 0.125em; }
+.anxiety-page .anxiety-about_book-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+.anxiety-page :is(.anxiety-about_book-cover, .anxiety-about_book-text) { display: contents; }
+.anxiety-page .anxiety-about_book-art { display: none; }
+.anxiety-page .anxiety-about_book figcaption { grid-column: 2; grid-row: 1; --body-text-color: var(--color-text-secondary); }
+.anxiety-page .anxiety-about_book-text .content-heading_component { grid-column: 2; grid-row: 2; color: var(--color-text-primary); }
+.anxiety-page .anxiety-about_book-text .body-text_component { grid-column: 2; grid-row: 3; --body-text-color: var(--color-text-secondary); }
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-about_book {
+    grid-template-columns: none;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .anxiety-page .anxiety-about_book-icon { display: none; }
+  .anxiety-page .anxiety-about_book-cover { display: block; position: relative; width: 100%; max-width: 23rem; }
+  .anxiety-page .anxiety-about_book-art { display: block; width: 100%; height: auto; }
+  .anxiety-page .anxiety-about_book-text {
+    position: absolute;
+    top: 8%;
+    bottom: 30%;
+    left: 13.1%;
+    width: 57.2%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .anxiety-page .anxiety-about_book-text .content-heading_component { text-wrap: balance; }
+  /* Подпись на сером фоне страницы: серый текст даёт здесь 4,3:1, ниже нормы 4,5:1, поэтому основной цвет */
+  .anxiety-page .anxiety-about_book figcaption { grid-column: auto; grid-row: auto; --body-text-color: var(--color-text-primary); }
+}
 .anxiety-page .anxiety-about_card { display: grid; gap: 1rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
 .anxiety-page .anxiety-about_card .content-heading_component { color: var(--color-text-primary); }
 .anxiety-page .anxiety-about_subhead { margin-top: 0.75rem; }
