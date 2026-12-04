@@ -208,6 +208,8 @@
 (() => {
   const scene = document.querySelector('[data-scene]');
   if (!scene) return;
+  /* Проба сцены из точек (?scene=dots): позы рисует scene-dots.js, векторные слои спрятаны */
+  if (new URLSearchParams(location.search).get('scene') === 'dots') return;
   const card = scene.closest('.attach-hero_card') || scene;
   const poses = {};
   scene.querySelectorAll('[data-pose]').forEach(el => { poses[el.dataset.pose] = el; });
