@@ -148,8 +148,9 @@
 .ifsv-hero.is-offscreen .ifsv-hero_wave i { animation-play-state: paused; }
 @keyframes ifsv-wave { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
 
-/* Порядок одинаковый на всех ширинах, как в разметке (правка Дарьи 03.12.2026): чип, заголовок, описание,
-   плашка лекции, кнопки, цифры. На телефоне и планшете плашка во всю ширину, дорожка звука у правого края */
+/* Порядок на телефоне и планшете, как в разметке (правка Дарьи 03.12.2026): чип, заголовок, описание,
+   плашка лекции, кнопки, цифры. Плашка во всю ширину, дорожка звука у правого края.
+   На компьютере плашка уходит в правый нижний угол карточки (см. ниже, раздел «Компьютер») */
 .ifsv-hero .ifsv-hero_promo { align-self: stretch; }
 
 /* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
@@ -198,6 +199,13 @@
   .ifsv-hero_buttons { max-width: 34rem; }
   .ifsv-hero .ifsv-hero_promo { align-self: flex-start; min-width: 26rem; }
   .ifsv-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+/* От 1280 px плашка лекции в правом нижнем углу карточки, под рисунком, по одной линии с цифрами (правка Дарьи 04.12.2026).
+   Уже 1280 справа от текста ей не хватает места, и она остаётся в колонке текста.
+   В разметке плашка по-прежнему после описания, поэтому Tab и скринридер идут в том же порядке, что на телефоне.
+   Рисунок «Встреча» сам ужимается, чтобы не заходить на плашку (hero-art.js). */
+@media (min-width: 80rem) {
+  .ifsv-hero .ifsv-hero_text > .ifsv-hero_promo { position: absolute; right: 3rem; bottom: 2.75rem; z-index: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ifsv-hero .ifsv-hero_promo { transition: none; }

@@ -13,7 +13,7 @@
    Свечения нет: на тёмном фоне оно выглядит грязным (правка Дарьи 03.12). Точки мелкие, плотные и разного размера,
    чтобы линии рисунка читались. Рисует только пока карточка на экране и вкладка открыта;
    при «уменьшить движение» — одна поза «держит за руку». Анимируется только холст (без фильтров и размытия),
-   правила Safari соблюдены. Здесь же пауза дорожки звука в плашке лекции, пока первый экран за экраном (is-offscreen).
+   правила Safari соблюдены. От 1280 px рисунок стоит над плашкой лекции (она в правом нижнем углу). Здесь же пауза дорожки звука в плашке лекции, пока первый экран за экраном (is-offscreen).
 
    ✏️ Можно править: HOLDS (сколько секунд стоит каждая поза), MOVE (сколько длится переход), R (размер точек). */
 
@@ -90,15 +90,20 @@ document.querySelectorAll('[data-hero-parts]').forEach(art => {
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     wide = getComputedStyle(art).position === 'absolute';
-    const parts = [...card.querySelectorAll('.ifsv-hero_kicker, .ifsv-hero_title, .ifsv-hero_lead, .ifsv-hero_promo, .ifsv-hero_keys, .ifsv-hero_buttons')];
+    const parts = [...card.querySelectorAll('.ifsv-hero_kicker, .ifsv-hero_title, .ifsv-hero_lead, .ifsv-hero_keys, .ifsv-hero_buttons')];
     textR = Math.max(0, ...parts.map(el => el.getBoundingClientRect().right)) - r.left;
     const small = !wide && W < 600;
     d = small ? meetingSm : meetingLg; rBase = small ? R.sm : R.lg;
     const free = W - textR - 48;
-    const cx = wide ? textR + 24 + free / 2 : W / 2, cy = H / 2;
-    const boxW = wide ? free * 0.94 : W * 0.92, boxH = wide ? H * 0.78 : H * 0.9;
+    /* от 1280 px в правом нижнем углу стоит плашка лекции: рисунок занимает поле над ней */
+    const pr = card.querySelector('.ifsv-hero_promo');
+    const promo = wide && pr && getComputedStyle(pr).position === 'absolute' ? pr : null;
+    const top = wide ? H * 0.07 : H * 0.05;
+    const bottom = promo ? promo.getBoundingClientRect().top - r.top - 28 : wide ? H * 0.93 : H * 0.95;
+    const cx = wide ? textR + 24 + free / 2 : W / 2, cy = (top + bottom) / 2;
+    const boxW = wide ? free * 0.94 : W * 0.92, boxH = bottom - top;
     sc = Math.min(boxW / d.w, boxH / d.h);
-    ox = cx - d.w * sc / 2; oy = cy - d.h * sc / 2 + (wide ? H * 0.04 : 0);
+    ox = cx - d.w * sc / 2; oy = cy - d.h * sc / 2;
     const cs = getComputedStyle(hero);
     const dotRGB = cs.getPropertyValue('--dot').trim();
     if (dotRGB) white = 'rgb(' + dotRGB + ')';
