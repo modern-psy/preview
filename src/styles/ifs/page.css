@@ -586,13 +586,15 @@
 .ifsv-page .ifsv-steps_result-text { display: grid; gap: 0.75rem; align-content: center; justify-items: start; }
 .ifsv-page .ifsv-steps_result .content-heading_component { max-width: 24ch; color: var(--color-text-on-dark); text-wrap: balance; }
 .ifsv-page .ifsv-steps_result .body-text_component { --body-text-color: var(--color-text-on-dark-muted); max-width: 46ch; }
-.ifsv-page .ifsv-steps_result-button { margin-top: 0.5rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* без размытия: правила Safari */
+.ifsv-page .ifsv-steps_result-button.is-outline { margin-top: 0.5rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* без размытия: правила Safari */
 /* рисунок удостоверения точками: цвета те же, что у «Встречи» в первом экране (--dot, --dot-accent в .ifsv-hero).
    Декоративный, поэтому крупнее своего места: плашка обрезает его по краю, за краем остаётся примерно 30 % рисунка.
    Телефон: рамка рисунка доходит до правого и нижнего края плашки, а сам рисунок в ней на 15 % шире
    и уходит за правый край; снизу срезано 22 % его высоты. Высота рамки: 0.65 × 1.15 × 0.78 ≈ 0.583 ширины. */
 .ifsv-page .ifsv-steps_result { position: relative; overflow: hidden; overflow: clip; } /* обрезает рисунок по краю плашки; clip, чтобы плашку нельзя было прокрутить внутри (hidden — запас для старых браузеров) */
-.ifsv-page .ifsv-steps_result-art { position: relative; aspect-ratio: 1 / 0.583;
+/* рамка на три четверти ширины и не больше 20rem (правка Дарьи 04.12): на широком телефоне рисунок иначе вырастал и оставлял
+   большую пустоту после кнопки; рамка прижата к правому нижнему углу, доля за краем та же */
+.ifsv-page .ifsv-steps_result-art { position: relative; justify-self: end; width: min(calc(75% + var(--card-padding)), 20rem); aspect-ratio: 1 / 0.583;
   margin-right: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); }
 .ifsv-page .ifsv-steps_result-art svg { position: absolute; top: 0; left: 0; display: block; width: 115%; height: auto; }
 .ifsv-page .ifsv-steps_result-art :is(.is-line, .is-sign) { fill: rgb(230 229 235); }
