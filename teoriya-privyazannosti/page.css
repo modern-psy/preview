@@ -151,10 +151,12 @@
    Поле под чипом сплошное тёмное, поэтому на вид то же самое.
    Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
 .attach-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
-/* Заголовок по промо-шкале (text-size-hero): от 40 px на 375 до 70 px на 1440, Medium, трекинг −0.04em.
-   Ширина 6.5em — «Спортивная психология» всегда в две строки, как «Психиатрия для психологов» */
-/* Ширина заголовка 10em: «Современная теория» в первой строке, «привязанности» во второй (у «Спортивной психологии» было 6.5em) */
-.attach-hero_title { max-width: 10em; font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.04em; color: var(--fld-head); overflow-wrap: break-word; }
+/* Ширина заголовка 10em: «Современная теория» в первой строке, «привязанности» во второй (у «Спортивной психологии» было 6.5em).
+   Телефон и планшет (до 1024 px): размер как у первого экрана курса в дизайн-системе Web Academy
+   (shared/academy/hero.css, --hero-heading-size): 32 px до 420 px, плавно растёт к планшету; межстрочное 1.08,
+   трекинг −0.02em, как там же. Было 40–42 px по промо-шкале, на телефоне крупно (правка Дарьи 04.12.2026).
+   На компьютере размер прежний, см. блок «Компьютер» */
+.attach-hero_title { max-width: 10em; font-size: calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem)); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); overflow-wrap: break-word; }
 .attach-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
 
 /* Три крупные цифры: старт, академические часы, месяцы. Между ними тонкие линии */
@@ -185,12 +187,12 @@
 .attach-hero_promo-text { display: grid; gap: 0.125rem; font-size: 1rem; line-height: 1.25; color: var(--promo-text); }
 .attach-hero_promo-text b { font-size: 1.125rem; font-weight: 500; color: #fff; }
 
-/* Телефон: заголовок, сразу кнопки, под ними цифры, описание после них
-   (бюджет первого экрана: низ главной кнопки не ниже 560 px). Разметка одна, порядок задаёт order */
+/* Телефон и планшет: заголовок, описание, цифры, кнопки, как на компьютере (правка Дарьи 04.12.2026;
+   раньше на телефоне кнопки стояли сразу под заголовком). Разметка одна, порядок задаёт order */
 .attach-hero_head { order: 1; }
-.attach-hero_buttons { order: 2; }
+.attach-hero_lead { order: 2; }
 .attach-hero_keys { order: 3; }
-.attach-hero_lead { order: 4; }
+.attach-hero_buttons { order: 4; }
 .attach-hero_promo { order: 5; }
 
 /* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
@@ -208,7 +210,7 @@
   .attach-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
 }
 
-/* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
+/* Большой телефон и узкий планшет: шире поля и промежутки */
 @media (min-width: 32.5625rem) {
   .attach-hero_art { height: 18rem; }
   .attach-hero_scene { bottom: 1rem; height: calc(100% - 2.5rem); }
@@ -216,9 +218,6 @@
   .attach-hero_keys li:first-child { padding-left: 0; }
   .attach-hero_keys li:last-child { padding-right: 0; }
   .attach-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
-  .attach-hero_lead { order: 2; }
-  .attach-hero_keys { order: 3; }
-  .attach-hero_buttons { order: 4; }
   .attach-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
 }
 /* Планшет */
@@ -243,6 +242,8 @@
   .attach-hero_scene { left: auto; right: 2.5rem; bottom: 2.875rem; height: auto; width: min(47.21rem, calc(100% - min(37rem, max(36rem, 58%)) - 4rem)); translate: none; }
   .attach-hero_text { position: static; min-height: 40rem; max-width: min(42rem, max(36rem, 58%)); padding: 3rem 0 2.75rem 3rem; }
   .attach-hero_text > * { position: relative; z-index: 1; order: 0; }
+  /* Заголовок на компьютере по промо-шкале (text-size-hero): до 70 px на 1440, Medium, трекинг −0.04em */
+  .attach-hero_title { font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); line-height: 0.95; letter-spacing: -0.04em; }
   .attach-hero_lead { margin-top: auto; font-size: 1.25rem; }
   .attach-hero_keys b { font-size: 2.5rem; }
   .attach-hero_buttons { max-width: 34rem; }
