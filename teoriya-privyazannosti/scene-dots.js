@@ -1,6 +1,6 @@
-/* ---------- Первый экран: сцена «Прошлое за спиной» из точек (проба) ----------
-   Включается только по адресу с ?scene=dots: /teoriya-privyazannosti/?scene=dots (идея Дарьи 04.12.2026,
-   по образцу анимации на /ifs). Без этого на странице остаётся сцена из векторных слоёв, этот файл ничего не делает.
+/* ---------- Первый экран: сцена «Прошлое за спиной» из точек ----------
+   По образцу анимации на /ifs (идея Дарьи 04.12.2026; в тот же день выбрана вместо сцены из векторных слоёв).
+   Холст встаёт в .attach-hero_scene, размер и место сцены задаёт page.css (раздел 1).
 
    Что на холсте. Прихожая (вешалка, полка с ботинками, зеркало, дверь) нарисована мелкими плотными точками,
    приглушена и стоит. Взрослая (тоже приглушена) и девочка (фиолетовая) стоят. У мужчины две позы: держит её
@@ -9,7 +9,7 @@
    две позы; «мужик рассыпается на перемешанные точки и потом снова собирается»).
    Там, где мужчина закрывает прихожую или взрослую, их точки гаснут, иначе фон просвечивал бы сквозь него.
 
-   Откуда точки. img/scene-dots.json собран скриптом из тех же рисунков, что и векторные слои (README лендинга,
+   Откуда точки. scene-dots-data.js собран скриптом из рисунков, обведённых с кадров видео (README лендинга,
    «Сцена первого экрана»): точки стоят по линиям рисунка с ровным шагом и сопоставлены между позами мужчины
    (каждая точка знает, куда ей ехать, путь самый короткий). Часть точек здесь меняется целями местами (MIX),
    поэтому по дороге фигура перемешивается, а не просто сдвигается.
@@ -23,7 +23,6 @@
    ✏️ Можно править: STEPS (поза и сколько секунд она стоит), MOVE (сколько длится переход),
    SCATTER (как далеко точки разлетаются), MIX (сколько точек перемешивается), DOT (размер и яркость точек). */
 (() => {
-  if (new URLSearchParams(location.search).get('scene') !== 'dots') return;
   const scene = document.querySelector('[data-scene]');
   if (!scene) return;
   const card = scene.closest('.attach-hero_card') || scene;
@@ -51,7 +50,9 @@
   const rnd = i => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); };
   const cycle = STEPS.reduce((sum, st) => sum + st[1] + MOVE, 0);
 
-  fetch('img/scene-dots.json').then(r => r.json()).then(all => {
+  const all = window.attachSceneDots;                        /* точки из scene-dots-data.js (подключён раньше) */
+  if (!all || !all.lg || !all.sm) return;                    /* нет данных: сцена пустая, страница работает */
+  {
     const cv = document.createElement('canvas');
     cv.className = 'attach-hero_dots';
     scene.appendChild(cv);
@@ -169,7 +170,6 @@
     const start = () => { if (reduce || running || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
 
-    scene.classList.add('is-dots');                         /* векторные слои прячутся (page.css, раздел 1) */
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
     if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -178,5 +178,5 @@
     else { visible = true; start(); }
     document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
     resize();
-  }).catch(() => {});                                       /* нет данных: остаётся векторная сцена */
+  }
 })();

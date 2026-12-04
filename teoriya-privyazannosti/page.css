@@ -90,8 +90,7 @@
   --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
-  /* Цвета сцены зашиты в img/scene-*.svg: светлые линии #e6e5eb, девочка #a993f0 (акцент анимации /psychiatry-for-psy),
-     заливка под фигурами #2b2334 — как фон карточки. Поменяли фон карточки — заменить #2b2334 и в img/scene-*.svg. */
+  /* Цвета точек сцены — в scene-dots.js (DOT): светлые #e6e5eb, девочка #a993f0 (акцент анимации /psychiatry-for-psy) */
   --promo: #644ab2;         /* фиолетовая плашка мини-курса */
   --promo-hover: #5a42a2;
   --promo-text: #e6e5eb;
@@ -119,35 +118,13 @@
 .attach-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
 .attach-hero_art { position: relative; order: -1; height: 12rem; }
 
-/* Сцена «Прошлое за спиной». Рамка сцены охватывает всё: прихожую и фигуры.
-   Снизу вверх: прихожая (приглушена: вешалка, полка с детскими ботинками, зеркало, приоткрытая входная дверь
-   справа от мужчины, он уходит к ней; выбор Дарьи 04.12.2026, дверь сдвинута из-за его спины в тот же день),
-   взрослая пунктиром, девочка и пять поз мужчины, из которых видна одна (класс is-on ставит page.js).
-   Под каждой фигурой заливка цветом карточки, поэтому предметы за фигурами не просвечивают.
-   Линии пола нет; под ботинками остался её кусок шириной с ботинок, он и есть подошва.
-   Новая поза появляется сразу и встаёт поверх, старая тает за 0,3 с: переход читается как поворот, а не мигание.
-   Анимируется только прозрачность (правила Safari).
-   Пропорции и проценты ниже посчитаны при сборке сцены (README лендинга, «Сцена первого экрана»): не подбирать
-   на глаз, иначе фигуры съедут с двери и вешалки. Двигать и масштабировать можно только .attach-hero_scene целиком.
-   Картинки подключены отсюда, адреса относительно этого файла; для Тильды их нужно будет выложить на S3.
-   Телефон и планшет: сцена по центру полосы над текстом, высота — по высоте полосы. */
+/* Сцена «Прошлое за спиной» из точек (scene-dots.js, выбор Дарьи 04.12.2026). Холст на всю рамку сцены.
+   Рамка охватывает всё: прихожую (вешалка, полка с детскими ботинками, зеркало, приоткрытая входная дверь),
+   взрослую, девочку и мужчину. Пропорция рамки 1.5541 посчитана при сборке точек (README лендинга,
+   «Сцена первого экрана»): не менять, иначе точки растянутся. Двигать и масштабировать можно только
+   .attach-hero_scene целиком. Телефон и планшет: сцена по центру полосы над текстом, высота — по высоте полосы. */
 .attach-hero_scene { position: absolute; left: 50%; bottom: 0.75rem; height: calc(100% - 1.75rem); aspect-ratio: 1.5541; translate: -50% 0; }
-.attach-hero_layer { position: absolute; left: 10.284%; top: 2.34%; width: 76.25%; height: 97.66%; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
-.attach-hero_layer.is-hall { left: 0; top: 0; width: 100%; height: 98.353%; opacity: 0.45; background-image: url("img/scene-hall.svg"); }
-.attach-hero_layer.is-adult { background-image: url("img/scene-adult.svg"); }
-.attach-hero_layer.is-child { background-image: url("img/scene-child.svg"); }
-.attach-hero_layer.is-away { background-image: url("img/scene-other-away.svg"); }
-.attach-hero_layer.is-turn { background-image: url("img/scene-other-turn.svg"); }
-.attach-hero_layer.is-face { background-image: url("img/scene-other-face.svg"); }
-.attach-hero_layer.is-reach { background-image: url("img/scene-other-reach.svg"); }
-.attach-hero_layer.is-hold { background-image: url("img/scene-other-hold.svg"); }
-.attach-hero_layer.is-other { opacity: 0; transition: opacity 0.3s ease; }
-.attach-hero_layer.is-other.is-on { z-index: 1; opacity: 1; transition-duration: 0s; }
-@media (prefers-reduced-motion: reduce) { .attach-hero_layer.is-other { transition: none; } }
-/* Проба сцены из точек (?scene=dots, scene-dots.js): холст на месте сцены, векторные слои прячутся,
-   когда точки загрузились. Без ?scene=dots этих правил не видно */
 .attach-hero_dots { position: absolute; inset: 0; width: 100%; height: 100%; }
-.attach-hero_scene.is-dots .attach-hero_layer { display: none; }
 .attach-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
 .attach-hero_head { display: grid; gap: 0.875rem; }
 /* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
@@ -248,7 +225,7 @@
    Колонка текста 58 % карточки, но не меньше 36rem (иначе кнопка «Посмотреть программу» переносится) и не больше 42rem.
    Сцена занимает всё, что справа от текста, за вычетом 1,5rem воздуха слева и 2,5rem справа. Текст кончается
    на 37rem (кнопки не шире 34rem), поэтому отсчёт от min(37rem, колонка).
-   Не шире 47,21rem: так фигуры не крупнее 36rem, как было до прихожей (фигуры занимают 76,25 % ширины сцены) */
+   Не шире 47,21rem: так фигуры не крупнее 36rem, как было до прихожей (фигуры занимают около 76 % ширины сцены) */
 @media (min-width: 80rem) {
   .attach-hero_text, .attach-hero_art { grid-area: 1 / 1; }
   .attach-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
