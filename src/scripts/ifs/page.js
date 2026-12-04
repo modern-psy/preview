@@ -1,3 +1,6 @@
+/* Анимация первого экрана «Встреча» — в отдельном файле hero-art.js */
+import './hero-art.js';
+
 /* Лендинг «IFS: Терапия внутренних семейных систем»: дата старта, время занятий и часы из CMS, вопросы и ответы,
    номер посетителя Метрики в заявке. Цены берёт сам блок цены (генератор /pricing).
    Устроено как на /orkt и /couple-requests. */
@@ -12,8 +15,10 @@
        start — начало строки под кнопками первого экрана: «Старт 23 ноября» или «Запись в лист ожидания»
                (после неё в разметке остаётся «, онлайн»);
        enrollment-start — заголовок формы: «Занятия начнутся 23 ноября» или «Запишитесь в лист ожидания»;
-       hours — «130 академических часов» (факт под первым экраном);
-       schedule-sentence — «Занятия проходят раз в неделю по понедельникам с 18:00 до 21:00» (подзаголовок программы).
+       start-date — крупная цифра старта на первом экране: «11 января» (в листе ожидания цифра прячется);
+       hours-num и hours-word — крупная цифра часов на первом экране: «70» и «академ. часов»;
+       schedule-sentence — «Занятия проходят по понедельникам с 18:00 до 21:00» (для скринридера в схеме программы);
+       schedule-time — «18:00–21:00» (время в схеме расписания программы).
      Если API не ответил или поле в CMS пустое, остаётся текст из разметки. */
   const API = 'https://modern-psy-asp-prod-8ceb.twc1.net';
   const SLUG = 'ifs';
@@ -33,8 +38,9 @@
   };
   const hoursText = hours => {
     const last = hours % 10, lastTwo = hours % 100;
-    const word = last === 1 && lastTwo !== 11 ? 'академический час'
-      : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'академических часа' : 'академических часов';
+    /* «академ. часов» сокращённо по всей странице (правка Дарьи 03.12.2026) */
+    const word = last === 1 && lastTwo !== 11 ? 'академ.\u00a0час'
+      : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'академ.\u00a0часа' : 'академ.\u00a0часов';
     return hours + ' ' + word;
   };
 
@@ -49,14 +55,23 @@
   /* Режим набора и часы — из карточки каталога */
   catalog
     .then(card => {
-      if (Number.isInteger(card.hours) && card.hours > 0) put('hours', hoursText(card.hours));
+      if (Number.isInteger(card.hours) && card.hours > 0) {
+        put('hours', hoursText(card.hours));
+        /* первый экран: число отдельно, слово отдельно («70» и «академ. часов») */
+        const [num, ...word] = hoursText(card.hours).split(' ');
+        put('hours-num', num);
+        put('hours-word', word.join(' '));
+      }
       else console.warn('[ifs] в каталоге нет часов курса, остался текст страницы');
       const start = card.mode !== 'waitlist' && card.startDate ? dayMonth(card.startDate) : '';
       if (start) {
         put('start', 'Старт ' + start);
+        put('start-date', start);
         put('enrollment-start', 'Старт потока ' + start);
       } else if (card.mode === 'waitlist') {
         put('start', 'Запись в лист ожидания');
+        /* первый экран: даты нет — цифру старта прячем, остаются часы и модули */
+        document.querySelectorAll('[data-cms-start-key]').forEach(node => { node.hidden = true; });
         put('enrollment-start', 'Запишитесь в лист ожидания');
       }
     })
@@ -79,6 +94,16 @@
         .replace(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/, 'с\u00a0$1 до\u00a0$2')
         .replace(/^(\S+)\s/, '$1 ');
       put('schedule-sentence', 'Занятия проходят ' + weekly + sentence.charAt(0).toLowerCase() + sentence.slice(1));
+      /* время для схемы расписания в программе: «16:00–19:00» */
+      const time = first.match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+      if (time) put('schedule-time', time[1] + '–' + time[2]);
+      /* неделя в программе: подсвечиваем дни, названные в расписании («по понедельникам и четвергам») */
+      const stems = ['понедельн', 'вторн', 'сред', 'четверг', 'пятниц', 'суббот', 'воскресень'];
+      const lower = first.toLowerCase();
+      const on = stems.map(stem => lower.includes(stem));
+      if (on.some(Boolean)) document.querySelectorAll('[data-ifs-days]').forEach(row => {
+        [...row.children].forEach((day, i) => day.classList.toggle('is-active', on[i]));
+      });
     })
     .catch(error => console.warn('[ifs] поток из CMS не загружен, остался текст страницы', error));
 })();
@@ -254,3 +279,4 @@
     addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; place(); });
   });
 })();
+

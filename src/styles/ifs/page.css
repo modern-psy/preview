@@ -61,16 +61,147 @@
 
 
 /* ---------- 1. Первый экран ----------
-   Согласованный блок с живой страницы (rec6023349901): разметка и стили лежат в самом компоненте
-   src/components/ifs/01-hero.astro, обёртка .ifs-page, и там НЕ правятся.
-   Правка Дарьи 27.11.2026 — привести к v1 только фон и шрифт:
-   · фон страницы #f5f5f5 вместо #f5f5ff (как у остальных блоков v1);
-   · шрифт v1 (Academy Wix Madefor, файл подключает v1.css) вместо Wix Madefor Text из Google Fonts.
-   Меняем только переменные блока; селектор длиннее, чем в стилях компонента, чтобы победить их. */
-.main-wrapper .ifs-page {
-  --color-page-background: #f5f5f5;
-  --font-family-body: "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif;
-  background: var(--color-page-background); /* в стилях блока фон задан ещё и напрямую: #f0f2fa */
+   С 03.12.2026 по образцу первых экранов /psychiatry-for-psy и /sportivnaya-psihologiya: тёмное поле, текст слева,
+   анимация «Встреча» (семья из точек) справа, факты строкой под карточкой. Старт, часы и модули — тремя крупными цифрами.
+   Размеры текста — как у первого экрана /sportivnaya-psihologiya (заголовок по промо-шкале text-size-hero).
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px. */
+.ifsv-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-head: #ffffff;      /* заголовок и цифры */
+  --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
+  --fld-chip-bg: #494250;   /* чип над заголовком: сплошной, без размытия (правила Safari) */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  --dot: 230, 229, 235;     /* точки анимации (r, g, b) */
+  --dot-accent: #a993f0;    /* фиолетовая часть в анимации, как акцент на /psychiatry-for-psy */
+  --promo: #644ab2;         /* фиолетовая плашка бесплатной лекции */
+  --promo-hover: #5a42a2;
+  --promo-text: #e6e5eb;
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.ifsv-hero *, .ifsv-hero *::before, .ifsv-hero *::after { box-sizing: border-box; }
+/* Отступ от шапки сайта 12 / 20 / 24 px, как у первого экрана /sportivnaya-psihologiya */
+.ifsv-page .ifsv-hero_component { padding-top: 0.75rem; padding-bottom: 3rem; }
+@media (min-width: 48rem) { .ifsv-page .ifsv-hero_component { padding-top: 1.25rem; padding-bottom: 3.5rem; } }
+@media (min-width: 64.0625rem) { .ifsv-page .ifsv-hero_component { padding-top: 1.5rem; } }
+
+.ifsv-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.ifsv-hero :where(ul) { list-style: none; }
+.ifsv-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне и планшете анимация полосой сверху, текст под ней;
+   на компьютере текст слева, анимация на всё поле за ним (справа от текста).
+   Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому */
+.ifsv-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.ifsv-hero_art { position: relative; order: -1; height: 12rem; } /* на телефоне чуть выше прежних 11rem, чтобы фигуры из точек читались, но кнопка заявки осталась на первом экране */
+.ifsv-hero_art canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ifsv-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.ifsv-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата: радиус = половина высоты, при переносе на 340 px — скруглённая плашка */
+.ifsv-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок по промо-шкале (Medium, трекинг −0.04em), но потолок 60 px, а не 70: название длинное,
+   при 70 px «семейных» остаётся одно в строке. Так на компьютере ровно две строки:
+   «Терапия внутренних / семейных систем (IFS)». На телефоне от 34 px, чтобы «внутренних» помещалось на 340 px.
+   «систем (IFS)» склеены неразрывным пробелом в разметке */
+.ifsv-hero_title { max-width: 12em; font-size: clamp(2.125rem, 1.72rem + 1.75vw, 3.75rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--fld-head); }
+.ifsv-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, академические часы, модули. Между ними тонкие линии */
+.ifsv-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+.ifsv-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.5rem; border-left: 1px solid var(--fld-line); }
+.ifsv-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.ifsv-hero_keys li:last-child { padding-right: 0; }
+.ifsv-hero_keys li[hidden] { display: none; }
+.ifsv-hero_keys li[hidden] + li { padding-left: 0; border-left: 0; }
+.ifsv-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.ifsv-hero_keys span { max-width: 9.5em; font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1. Не помещаются в ряд — встают друг под другом на всю ширину */
+.ifsv-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.ifsv-hero_button { flex: 1 1 13.75rem; }
+/* Размытие фона у полупрозрачной кнопки v1 убираем: под ней на компьютере анимация (правила Safari) */
+.ifsv-hero .ifsv-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ifsv-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Плашка бесплатной лекции — единственное фиолетовое пятно экрана. Справа дорожка звука из семи полосок.
+   Цвет ссылки с !important: custom.css сайта красит ссылки по-своему */
+.ifsv-hero .ifsv-hero_promo { align-self: flex-start; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.625rem 1.125rem 0.625rem 0.625rem; border-radius: 1rem; background: var(--promo); color: #fff !important; text-decoration: none !important; transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) { .ifsv-hero .ifsv-hero_promo:hover { background: var(--promo-hover); } }
+.ifsv-hero_promo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ifsv-hero_play { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: var(--promo); display: grid; place-items: center; }
+.ifsv-hero_play .ifsv-hero_icon { width: 1.125rem; height: 1.125rem; margin-left: 0.125rem; }
+.ifsv-hero_promo-text { display: grid; gap: 0.125rem; font-size: 1rem; line-height: 1.25; color: var(--promo-text); }
+.ifsv-hero_promo-text b { font-size: 1.125rem; font-weight: 500; color: #fff; }
+/* Дорожка звука: полоски разной высоты покачиваются (только transform); за экраном и при «уменьшить движение» стоят */
+.ifsv-hero_wave { display: flex; align-items: center; gap: 0.1875rem; height: 1.75rem; }
+.ifsv-hero_wave i { display: block; width: 0.1875rem; height: 100%; border-radius: 0.125rem; background: rgb(255 255 255 / 70%); transform: scaleY(0.35); transform-origin: center; animation: ifsv-wave 1.1s ease-in-out infinite alternate; }
+.ifsv-hero_wave i:nth-child(2) { animation-delay: -0.3s; }
+.ifsv-hero_wave i:nth-child(3) { animation-delay: -0.75s; }
+.ifsv-hero_wave i:nth-child(4) { animation-delay: -0.15s; }
+.ifsv-hero_wave i:nth-child(5) { animation-delay: -0.9s; }
+.ifsv-hero_wave i:nth-child(6) { animation-delay: -0.45s; }
+.ifsv-hero_wave i:nth-child(7) { animation-delay: -0.6s; }
+.ifsv-hero.is-offscreen .ifsv-hero_wave i { animation-play-state: paused; }
+@keyframes ifsv-wave { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+
+/* Порядок одинаковый на всех ширинах, как в разметке (правка Дарьи 03.12.2026): чип, заголовок, описание,
+   плашка лекции, кнопки, цифры. На телефоне и планшете плашка во всю ширину, дорожка звука у правого края */
+.ifsv-hero .ifsv-hero_promo { align-self: stretch; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.ifsv-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.ifsv-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.ifsv-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Телефон (до 520 px): три цифры в ряд не помещаются («11 января» широкая), поэтому старт отдельной строкой,
+   часы и модули рядом под ним */
+@media (max-width: 32.5rem) {
+  .ifsv-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+  .ifsv-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .ifsv-hero_keys li:first-child { grid-column: 1 / -1; }
+  .ifsv-hero_keys li:nth-child(2) { padding-left: 0; border-left: 0; }
+  .ifsv-hero_keys li:nth-child(3) { padding-left: 1rem; }
+}
+/* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
+@media (min-width: 32.5625rem) {
+  .ifsv-hero_art { height: 18rem; }
+  .ifsv-hero_keys li { padding: 0 0.875rem; }
+  .ifsv-hero_keys li:first-child { padding-left: 0; }
+  .ifsv-hero_keys li:last-child { padding-right: 0; }
+  .ifsv-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .ifsv-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .ifsv-hero_card { border-radius: 1.75rem; }
+  .ifsv-hero_art { height: 22rem; }
+  .ifsv-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .ifsv-hero_lead { font-size: 1.125rem; }
+  .ifsv-hero_keys b { font-size: 2.25rem; }
+  .ifsv-hero_keys li { padding: 0 1.75rem; }
+  .ifsv-hero_keys li:first-child { padding-left: 0; }
+  .ifsv-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер: текст слева, анимация на всё поле карточки за ним; заголовок сверху, остальное прижато к низу */
+@media (min-width: 64.0625rem) {
+  .ifsv-hero_text, .ifsv-hero_art { grid-area: 1 / 1; }
+  .ifsv-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
+  .ifsv-hero_text { position: static; min-height: 40rem; max-width: 46rem; padding: 3rem 0 2.75rem 3rem; }
+  .ifsv-hero_text > * { position: relative; z-index: 1; }
+  .ifsv-hero_head { margin-bottom: auto; padding-bottom: 1.5rem; }
+  .ifsv-hero_lead { font-size: 1.25rem; }
+  .ifsv-hero_keys b { font-size: 2.5rem; }
+  .ifsv-hero_buttons { max-width: 34rem; }
+  .ifsv-hero .ifsv-hero_promo { align-self: flex-start; min-width: 26rem; }
+  .ifsv-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ifsv-hero .ifsv-hero_promo { transition: none; }
+  .ifsv-hero_wave i { animation: none; }
 }
 
 
@@ -497,9 +628,35 @@
 .ifsv-page .ifsv-program_module-head { display: grid; gap: 0.25rem; }
 .ifsv-page .ifsv-program_module-head .content-heading_component { color: var(--color-text-primary); }
 .ifsv-page .ifsv-program_note { margin-top: 0.5rem; --body-text-color: var(--color-text-primary); }
-/* Строка фактов под заголовком: белые плашки, как факты программы на /psychiatry-for-psy, без иконок */
-.ifsv-page .ifsv-program_facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
-.ifsv-page .ifsv-program_fact { --body-text-color: var(--color-text-primary); padding: 0.45rem 0.9rem; border-radius: 999px; background: var(--color-surface-primary); }
+/* Схема расписания (03.12.2026): одна белая карточка вместо строки, недели и плашек. Стоит в «Программе обучения»
+   и в «Пакете из четырёх супервизий». Сверху неделя (день занятий тёмный, как выбранный таб v1) и время,
+   ниже цифры через тонкие линии (в программе — часы, модули, занятия; в супервизиях — даты встреч на линии),
+   внизу короткая строка. ✏️ Можно править отступы карточки и размер клеток недели. */
+.ifsv-page .ifsv-schedule_component { display: grid; gap: 1rem; margin-top: 0.5rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); box-shadow: inset 0 0 0 1px var(--ifsv-line); }
+.ifsv-page .ifsv-schedule_row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.ifsv-page .ifsv-schedule_days { display: grid; grid-template-columns: repeat(7, 2.25rem); gap: 0.25rem; }
+.ifsv-page .ifsv-schedule_days span { display: grid; place-items: center; height: 2.25rem; border-radius: 0.5rem; background: var(--color-page-background); color: var(--color-text-secondary); font-size: 1rem; line-height: 1; }
+.ifsv-page .ifsv-schedule_days span.is-active { background: var(--color-surface-dark); color: var(--color-text-on-dark); font-weight: 500; }
+.ifsv-page .ifsv-schedule_time { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--color-text-primary); font-size: 1.25rem; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ifsv-page .ifsv-schedule_clock { width: 1.25rem; height: 1.25rem; flex: none; color: var(--color-text-secondary); }
+.ifsv-page .ifsv-schedule_nums { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin: 0; padding: 1rem 0 0; list-style: none; border-top: 1px solid var(--ifsv-line); }
+.ifsv-page .ifsv-schedule_nums li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.75rem; border-left: 1px solid var(--ifsv-line); }
+.ifsv-page .ifsv-schedule_nums li:first-child { padding-left: 0; border-left: 0; }
+.ifsv-page .ifsv-schedule_nums b { color: var(--color-text-primary); font-size: 1.75rem; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.ifsv-page .ifsv-schedule_note { --body-text-color: var(--color-text-primary); margin: 0; padding-top: 1rem; border-top: 1px solid var(--ifsv-line); }
+/* Даты встреч (супервизии): каждая встреча — одна тихая карточка-листок календаря на сером фоне:
+   крупно число, под ним месяц, ниже серым день недели (правка Дарьи 03.12.2026: четверг виден, но без акцента).
+   На телефоне две карточки в ряд, от 521 px — четыре. ✏️ Можно править: фон, радиус, поля карточки. */
+/* без полосы недели карточка супервизий сама не растягивается: даём ей ширину колонки (не шире 32rem) */
+.ifsv-page .ifsv-supervision_component .ifsv-schedule_component { align-self: stretch; width: 100%; max-width: 32rem; box-sizing: border-box; }
+.ifsv-page .ifsv-schedule_dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 521px) { .ifsv-page .ifsv-schedule_dates { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ifsv-page .ifsv-schedule_dates li { display: grid; align-content: start; gap: 0.25rem; padding: 0.75rem; border-radius: 0.75rem; background: var(--color-page-background); }
+.ifsv-page .ifsv-schedule_dates b { color: var(--color-text-primary); font-size: 1.75rem; font-weight: 500; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ifsv-page .ifsv-schedule_month { color: var(--color-text-primary); font-size: 1rem; line-height: 1.3; }
+.ifsv-page .ifsv-schedule_weekday { color: var(--color-text-secondary); font-size: 1rem; line-height: 1.3; }
+/* текст только для скринридера */
+.ifsv-page .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Результат модуля: белая плашка под шапкой модуля, подпись серым, текст основным цветом */
 .ifsv-page .ifsv-program_result { display: grid; gap: 0.25rem; margin-top: 0.75rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); box-shadow: inset 0 0 0 1px var(--ifsv-line); }
 .ifsv-page .ifsv-program_result .body-text_component:last-child { --body-text-color: var(--color-text-primary); }
@@ -534,9 +691,6 @@
 /* ---------- 9. Пакет из четырёх супервизий ----------
    Слева заголовок, описание и даты плашками; справа «Вас ждут» и два варианта цены белыми карточками.
    Телефон и планшет — столбиком, варианты цены от 768 px рядом; от 1025 px две колонки секции. */
-.ifsv-page .ifsv-supervision_when { display: grid; gap: 0.75rem; margin-top: 0.5rem; --body-text-color: var(--color-text-primary); }
-.ifsv-page .ifsv-supervision_dates { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.ifsv-page .ifsv-supervision_dates .meta-pill_component { white-space: nowrap; background: var(--color-surface-primary); color: var(--color-text-primary); }
 .ifsv-page .ifsv-supervision_body { display: grid; gap: var(--card-grid-gap); }
 .ifsv-page .ifsv-supervision_options { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
 .ifsv-page .ifsv-supervision_option { gap: 0.5rem; }

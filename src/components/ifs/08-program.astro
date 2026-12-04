@@ -3,9 +3,9 @@
 ---
 <!-- ========== 8. Программа обучения ==========
      Как «Программа обучения» на /couples-therapy: слева заголовок и время занятий (от 1025 px закреплены при прокрутке),
-     строка фактов (часы, модули, состав обучения), справа два модуля. У модуля шапка с результатом модуля (название, часы), под ней занятия белыми карточками:
+     под ним схема расписания (неделя с днём занятий, время, часы, модули, занятия, состав обучения), справа два модуля. У модуля шапка с результатом модуля (название, часы), под ней занятия белыми карточками:
      сколько занятий и когда, название, темы списком с точками.
-     Время занятий — из расписания потока в CMS (data-cms="schedule-sentence", скрипт страницы).
+     День и время занятий — из расписания потока в CMS (скрипт страницы).
      Даты занятий — со старой страницы, они от потока 11 января 2027. В CMS дат отдельных занятий нет:
      к новому потоку их правим здесь руками. На старой странице занятия раскрывались по клику, здесь открыты сразу. -->
 <div class="ifsv-page" data-academy="1">
@@ -15,19 +15,29 @@
         <div class="ifsv-program_layout section-layout_component is-responsive is-split">
           <div class="section-header_component is-left is-responsive">
             <h2 class="section-title_component is-left is-responsive" id="program-heading">Программа обучения</h2>
-            <p class="section-subtitle_component" data-cms="schedule-sentence">Занятия проходят по&nbsp;понедельникам с&nbsp;16:00 до&nbsp;19:00</p>
-            <!-- Строка фактов по стандарту: часы, модули и занятия, из чего состоит обучение (03.12.2026) -->
-            <ul class="ifsv-program_facts">
-              <li class="body-text_component is-caption ifsv-program_fact">70&nbsp;академических часов</li>
-              <li class="body-text_component is-caption ifsv-program_fact">2&nbsp;модуля, 12&nbsp;занятий</li>
-              <li class="body-text_component is-caption ifsv-program_fact">Теория, практика в&nbsp;тройках и&nbsp;супервизии</li>
-            </ul>
+            <!-- Расписание одной схемой (правка Дарьи 03.12.2026: день был написан дважды, строкой и неделей).
+                 Неделя с днём занятий, под ней время, ниже три цифры (часы, модули, занятия; «академ. часов» сокращено по просьбе Дарьи, цифра часов из CMS) и из чего состоит обучение.
+                 День и время скрипт страницы берёт из расписания потока в CMS (data-ifs-days, data-cms="schedule-time");
+                 скринридер читает одну фразу data-cms="schedule-sentence", неделя для него скрыта. -->
+            <div class="ifsv-schedule_component">
+              <p class="visually-hidden" data-cms="schedule-sentence">Занятия проходят по&nbsp;понедельникам с&nbsp;16:00 до&nbsp;19:00</p>
+              <div class="ifsv-schedule_row" aria-hidden="true">
+                <div class="ifsv-schedule_days" data-ifs-days><span class="is-active">Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+                <p class="ifsv-schedule_time"><svg class="ifsv-schedule_clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-cms="schedule-time">16:00–19:00</span></p>
+              </div>
+              <ul class="ifsv-schedule_nums">
+                <li><b data-cms="hours-num">70</b><span class="body-text_component is-caption">академ.&nbsp;часов</span></li>
+                <li><b>2</b><span class="body-text_component is-caption">модуля</span></li>
+                <li><b>12</b><span class="body-text_component is-caption">занятий</span></li>
+              </ul>
+              <p class="body-text_component is-caption ifsv-schedule_note">Теория, практика в&nbsp;тройках и&nbsp;супервизии</p>
+            </div>
           </div>
           <div class="ifsv-program_modules">
             <section class="ifsv-program_module" aria-labelledby="program-basic">
               <div class="ifsv-program_module-head">
                 <h3 class="content-heading_component is-card" id="program-basic">Базовый IFS</h3>
-                <p class="body-text_component is-caption">36&nbsp;академических часов</p>
+                <p class="body-text_component is-caption">36&nbsp;академ.&nbsp;часов</p>
                 <!-- 🟢 Результат модуля написан при вёрстке 03.12.2026 по темам занятий: сверить -->
                 <div class="ifsv-program_result"><p class="body-text_component is-caption">Результат модуля</p><p class="body-text_component">Ведёте сессию по&nbsp;IFS: знакомитесь с&nbsp;частями клиента, договариваетесь с&nbsp;защитниками и&nbsp;проводите протокол снятия бремени.</p></div>
               </div>
@@ -71,7 +81,7 @@
             <section class="ifsv-program_module" aria-labelledby="program-advanced">
               <div class="ifsv-program_module-head">
                 <h3 class="content-heading_component is-card" id="program-advanced">Продвинутый IFS</h3>
-                <p class="body-text_component is-caption">34&nbsp;академических часа</p>
+                <p class="body-text_component is-caption">34&nbsp;академ.&nbsp;часа</p>
                 <p class="body-text_component ifsv-program_note">Участвовать можно только после прохождения базового курса IFS</p>
                 <!-- 🟢 Результат модуля написан при вёрстке 03.12.2026 по темам занятий: сверить -->
                 <div class="ifsv-program_result"><p class="body-text_component is-caption">Результат модуля</p><p class="body-text_component">Работаете со&nbsp;сложными случаями: прямой доступ к&nbsp;частям, унаследованное бремя и&nbsp;экстернализация.</p></div>
