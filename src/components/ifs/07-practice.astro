@@ -2,8 +2,62 @@
 // ifs: блок 7 (стандарт: «Как устроено обучение»). Сделан 03.12.2026 по «Стандарту структуры лендинга АСП»
 // вместо двух блоков старой страницы: «Много практики и отработки навыков» и «Как вы будете учиться».
 // Вид — «Шесть шагов от наблюдения к плану действий» с /psychiatry-for-psy: процесс карточками с рисунками.
+
+/* ---------- Рисунок удостоверения точками для плашки «Итог» (правка Дарьи 04.12.2026) ----------
+   В стиле первого экрана («Встреча»): белые точки по линиям рисунка, фиолетовая только печать.
+   Точки считаются здесь при сборке, на странице это обычный неподвижный svg, без скриптов.
+   Рисунок крупнее своей колонки, и плашка обрезает его по краю: за краем остаётся примерно 30 % рисунка
+   (правка Дарьи 04.12), справа и снизу, на телефоне снизу. Анимация (правка Дарьи 04.12): когда рисунок на экране, проявляется подпись,
+   потом ставится печать и в ней появляется галочка. Один раз, только opacity и transform (правила Safari),
+   при «уменьшить движение» и без скриптов рисунок сразу целиком. Скрипт внизу файла, стили в page.css.
+   ✏️ Можно править: STEP (шаг точек на контуре) и координаты деталей ниже. Рисунок в координатах 320 × 220,
+   viewBox обрезан по краям рисунка, чтобы размер в CSS был размером самого рисунка. */
+const STEP = 5.5;
+const rnd = (i: number) => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); };
+let seed = 0;
+type Dot = [number, number, number];
+const dots: Record<'w' | 't' | 'v' | 'c' | 's' | 'g', Dot[]> = { w: [], t: [], v: [], c: [], s: [], g: [] };
+const put = (list: Dot[], x: number, y: number, r: number) => list.push([+x.toFixed(1), +y.toFixed(1), +(r * (0.75 + 0.5 * rnd(++seed))).toFixed(2)]);
+/* отрезок точками; skipLast — чтобы углы прямоугольника не удваивались */
+const line = (list: Dot[], x0: number, y0: number, x1: number, y1: number, step: number, r: number, skipLast = false) => {
+  const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step));
+  for (let i = 0; i <= n - (skipLast ? 1 : 0); i++) put(list, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r);
+};
+const rect = (list: Dot[], x: number, y: number, w: number, h: number, step: number, r: number) => {
+  line(list, x, y, x + w, y, step, r, true); line(list, x + w, y, x + w, y + h, step, r, true);
+  line(list, x + w, y + h, x, y + h, step, r, true); line(list, x, y + h, x, y, step, r, true);
+};
+const circle = (list: Dot[], cx: number, cy: number, rad: number, step: number, r: number) => {
+  const n = Math.max(6, Math.round(2 * Math.PI * rad / step));
+  for (let i = 0; i < n; i++) put(list, cx + rad * Math.cos(2 * Math.PI * i / n), cy + rad * Math.sin(2 * Math.PI * i / n), r);
+};
+/* разворот удостоверения: две страницы */
+rect(dots.w, 40, 40, 118, 130, STEP, 1.2);
+rect(dots.w, 162, 40, 118, 130, STEP, 1.2);
+rect(dots.t, 47, 47, 104, 116, 4, 0.75);                 /* рамка внутри страниц */
+rect(dots.t, 169, 47, 104, 116, 4, 0.75);
+/* левая страница: герб, слово «удостоверение», номер, строки */
+circle(dots.w, 99, 68, 6, 3.4, 0.9);
+line(dots.w, 66, 94, 132, 94, 3.6, 1.35);
+line(dots.t, 76, 103, 122, 103, 4, 0.8);
+line(dots.t, 84, 118, 114, 118, 4, 0.8);
+line(dots.t, 60, 136, 138, 136, 4.2, 0.75);
+line(dots.t, 60, 145, 120, 145, 4.2, 0.75);
+/* правая страница: строки текста, подпись */
+[[62, 264], [72, 252], [82, 266], [92, 236], [102, 258]].forEach(([y, x1]) => line(dots.t, 178, y, x1, y, 4.2, 0.75));
+for (let x = 180; x <= 214; x += 2.6) put(dots.s, x, 140 + 5 * Math.sin((x - 180) / 4.2) * (1 - (x - 180) / 60), 0.85); /* подпись: проявляется слева направо */
+line(dots.t, 178, 150, 222, 150, 4, 0.75);
+/* печать с галочкой: фиолетовая, как в шаге «Супервизия» */
+circle(dots.v, 248, 138, 16, 4.2, 1.1);
+circle(dots.v, 248, 138, 10.5, 3.6, 0.95);
+line(dots.c, 242.5, 138.5, 246.5, 142.5, 2.6, 1.15);   /* галочка: появляется после печати */
+line(dots.c, 246.5, 142.5, 254, 133.5, 2.6, 1.15);
+/* земля, как в первом экране */
+for (let x = 26; x <= 294; x += 6) put(dots.g, x, 196, 0.85);
 ---
-<!-- ========== 7. Практика занимает 70 % обучения ==========
+<!-- ========== 7. Как будет проходить ваше обучение новому методу ==========
+     Заголовок по правке Дарьи 04.12.2026, было «Практика занимает 70 % обучения»
+     (цифра 70 % осталась в бегущей строке доверия, блок 2).
      Процесс одного протокола от теории до своих случаев: теория → демонстрация → практика в тройках →
      обратная связь → медитации → супервизия. Шесть карточек одним списком, без номеров.
      Первый шаг с крупным кадром (окно видеовстречи, говорит преподаватель «ЮВ», Юлия Варлакова),
@@ -11,6 +65,8 @@
      рамкой и ведёт к блоку «Пакет из четырёх супервизий».
      Телефон: у шагов 2–6 маленький рисунок над заголовком; от 768 px рисунок во всю ширину, карточки по две, от 1025 px по три.
      Тексты шагов — со старой страницы (блоки «Много практики» и «Как вы будете учиться»), переписаны под процесс.
+     В конце блока тёмная плашка «Итог» с удостоверением (04.12.2026).
+     Заголовок шага «Практикуете в тройках» дополнен «под присмотром опытных IFS-терапевтов» по правке Дарьи 04.12.2026.
      🟢 Подводка и связки в шагах 1, 4 и 6 написаны при вёрстке 03.12.2026: сверить. -->
 <div class="ifsv-page" data-academy="1">
   <section class="ifsv-practice_component section-spacing_component" id="practice" aria-labelledby="practice-heading">
@@ -18,7 +74,7 @@
       <div class="container-xlarge">
         <div class="section-layout_component is-responsive">
           <div class="section-header_component is-left is-responsive">
-            <h2 class="section-title_component is-left is-responsive" id="practice-heading">Практика занимает 70&nbsp;% обучения</h2>
+            <h2 class="section-title_component is-left is-responsive" id="practice-heading">Как будет проходить ваше обучение новому методу</h2>
             <p class="section-subtitle_component">Каждый протокол IFS проходит один путь: от&nbsp;теории на&nbsp;занятии до&nbsp;работы с&nbsp;вашими клиентами</p>
           </div>
           <ol class="ifsv-steps_grid">
@@ -34,7 +90,7 @@
             </li>
             <li class="ifsv-steps_card">
               <div class="ifsv-steps_art" aria-hidden="true"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet"><path d="M80 22 L52 66 H108 Z" fill="none" stroke="#c9c8cf" stroke-width="1.5"/><circle cx="80" cy="22" r="8" fill="#332f41"/><circle cx="52" cy="66" r="8" fill="#fff" stroke="#332f41" stroke-width="1.5"/><circle cx="108" cy="66" r="8" fill="#7c5cdb"/></svg></div>
-              <h3 class="content-heading_component is-card">Практикуете в&nbsp;тройках</h3>
+              <h3 class="content-heading_component is-card">Практикуете в&nbsp;тройках под&nbsp;присмотром опытных IFS-терапевтов</h3>
               <p class="body-text_component">Терапевт, клиент и&nbsp;наблюдатель. Пробуете техники на&nbsp;себе и&nbsp;отрабатываете их&nbsp;в&nbsp;мини-группах: это не&nbsp;теория, а&nbsp;реальный опыт.</p>
             </li>
             <li class="ifsv-steps_card">
@@ -53,8 +109,51 @@
               <p class="body-text_component">К&nbsp;курсу можно добавить <a class="ifsv-steps_link" href="#supervision">пакет из&nbsp;четырёх супервизий</a>: работа с&nbsp;системой терапевта и&nbsp;вашими клиентскими случаями.</p>
             </li>
           </ol>
+          <!-- Итог обучения: финал блока (правка Дарьи 04.12.2026). Тёмная плашка во всю ширину под шагами:
+               слева итог и ссылка к блоку «Удостоверение», справа удостоверение, нарисованное точками в стиле первого экрана
+               (рисунок только для глаз, скринридер его пропускает: всё сказано в тексте).
+               Телефон: картинка под текстом; от 768 px текст и картинка рядом. -->
+          <div class="ifsv-steps_result">
+            <div class="ifsv-steps_result-text">
+              <h3 class="content-heading_component is-prominent">Итог: вы владеете методом IFS, и&nbsp;у&nbsp;вас на&nbsp;руках официальный документ</h3>
+              <p class="body-text_component">Удостоверение о&nbsp;повышении квалификации. Академия выдаёт его на&nbsp;основании государственной лицензии на&nbsp;образовательную деятельность.</p>
+              <a class="button_component is-outline ifsv-steps_result-button" href="#certificate">Как получить удостоверение</a>
+            </div>
+            <!-- Рисунок крупнее своего места, и плашка обрезает его по краю (overflow: hidden в page.css). -->
+            <div class="ifsv-steps_result-art" aria-hidden="true">
+              {[0].map(() => (
+                <svg viewBox="20 22 280 182" focusable="false">
+                  <g transform="rotate(-5 160 105)">
+                    <g class="is-line">{dots.w.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+                    <g class="is-text">{dots.t.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+                    <g class="is-sign">{dots.s.map(([x, y, r], i) => <circle cx={x} cy={y} r={r} style={`--i:${i}`} />)}</g>
+                    <g class="is-stamp">
+                      <g class="is-seal">{dots.v.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+                      <g class="is-check">{dots.c.map(([x, y, r], i) => <circle cx={x} cy={y} r={r} style={`--i:${i}`} />)}</g>
+                    </g>
+                  </g>
+                  <g class="is-ground">{dots.g.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+                </svg>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </div>
+
+<script>
+  /* Анимация подписи и печати в плашке «Итог»: прячем подпись и печать (is-armed) и запускаем (is-played),
+     когда рисунок больше чем наполовину на экране. Без скриптов и при «уменьшить движение» рисунок виден сразу. */
+  document.querySelectorAll('.ifsv-steps_result-art').forEach(art => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    art.classList.add('is-armed');
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      art.classList.add('is-played');
+      io.disconnect();
+    }, { threshold: 0.5 });
+    io.observe(art);
+  });
+</script>

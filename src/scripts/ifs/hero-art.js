@@ -15,14 +15,15 @@
    при «уменьшить движение» — одна поза «держит за руку». Анимируется только холст (без фильтров и размытия),
    правила Safari соблюдены. От 1280 px рисунок стоит над плашкой лекции (она в правом нижнем углу). Здесь же пауза дорожки звука в плашке лекции, пока первый экран за экраном (is-offscreen).
 
-   ✏️ Можно править: HOLDS (сколько секунд стоит каждая поза), MOVE (сколько длится переход), R (размер точек). */
+   ✏️ Можно править: HOLDS (сколько секунд стоит каждая поза), MOVE (сколько длится переход), R (размер точек: компьютер, планшет, телефон). */
 
 import meetingLg from './family/meeting-lg.json';
 import meetingSm from './family/meeting-sm.json';
 
 const HOLDS = [2.6, 2.6, 3.6];          /* защитник заслоняет, встреча, держит за руку */
 const MOVE = 1.8;                       /* переход между позами, секунды */
-const R = { lg: 1.15, sm: 0.95 };       /* средний радиус точки, px; у каждой точки свой множитель 0.7–1.35 */
+const R = { lg: 1.15, md: 0.85, sm: 0.7 }; /* средний радиус точки, px; у каждой точки свой множитель 0.7–1.35.
+   lg — компьютер, md — планшет (было 1.15), sm — телефон (было 0.95): точки слипались, правка Дарьи 04.12 */
 
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const rnd = i => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -93,7 +94,7 @@ document.querySelectorAll('[data-hero-parts]').forEach(art => {
     const parts = [...card.querySelectorAll('.ifsv-hero_kicker, .ifsv-hero_title, .ifsv-hero_lead, .ifsv-hero_keys, .ifsv-hero_buttons')];
     textR = Math.max(0, ...parts.map(el => el.getBoundingClientRect().right)) - r.left;
     const small = !wide && W < 600;
-    d = small ? meetingSm : meetingLg; rBase = small ? R.sm : R.lg;
+    d = small ? meetingSm : meetingLg; rBase = small ? R.sm : wide ? R.lg : R.md;
     const free = W - textR - 48;
     /* от 1280 px в правом нижнем углу стоит плашка лекции: рисунок занимает поле над ней */
     const pr = card.querySelector('.ifsv-hero_promo');

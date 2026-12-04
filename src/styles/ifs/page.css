@@ -477,11 +477,23 @@
   .ifsv-page .ifsv-sheet_n { width: 2rem; height: 2rem; }
   .ifsv-page .ifsv-sheet_mark { width: 1.75rem; height: 1.75rem; }
   .ifsv-page .ifsv-sheet_stamp { width: 7rem; height: 7rem; right: -1.5rem; bottom: -3rem; }
+  .ifsv-page .ifsv-sheet_lead { max-width: 44ch; } /* текст над листом во всю ширину: строка подлиннее, чем в колонке */
 }
-/* десктоп: текст и кнопка слева, лист справа */
-@media (min-width: 64.0625rem) {
+/* телефон, планшет и небольшой десктоп (до 1279): всё по центру — заголовок, подводка, лист и кнопка
+   (правка Дарьи 04.12.2026, на телефоне тоже). */
+@media (max-width: 79.9375rem) {
+  .ifsv-page .ifsv-sheet_text { justify-items: center; text-align: center; }
+  .ifsv-page .ifsv-sheet .section-title_component { text-align: center; }
+  .ifsv-page .ifsv-sheet_lead { margin-inline: auto; }
+  .ifsv-page .ifsv-sheet_foot { justify-content: center; }
+}
+/* большой десктоп: текст и кнопка слева, лист справа. С 1280, а не с 1025 (правка Дарьи 04.12.2026):
+   на 1025–1279 двум колонкам тесно, поля выходят огромными, а кнопка переносится в две строки,
+   поэтому там раскладка как на телефоне и планшете: текст, лист, кнопка. */
+@media (min-width: 80rem) {
   .ifsv-page .ifsv-sheet_panel { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 4.5rem; align-items: center; padding: 3.5rem 4rem; }
   .ifsv-page .ifsv-sheet_side { display: grid; gap: 2rem; align-content: start; }
+  .ifsv-page .ifsv-sheet_lead { max-width: 30ch; }
   .ifsv-page .ifsv-sheet_paper { width: 100%; margin-bottom: 1.5rem; }
 }
 
@@ -568,6 +580,51 @@
 .ifsv-page .ifsv-steps_card.is-dark .body-text_component { --body-text-color: var(--color-text-on-dark-muted); }
 .ifsv-page .ifsv-steps_card.is-final { box-shadow: inset 0 0 0 2px var(--color-accent-primary); }
 .ifsv-page .ifsv-steps_link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+/* Итог обучения в конце блока: тёмная плашка с текстом и образцом удостоверения (правка Дарьи 04.12.2026).
+   ✏️ Можно править: поля, ширину колонки с картинкой. Тёмный фон — общий токен тёмных блоков. */
+.ifsv-page .ifsv-steps_result { display: grid; gap: 1.25rem; margin-top: var(--card-grid-gap); padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-dark); }
+.ifsv-page .ifsv-steps_result-text { display: grid; gap: 0.75rem; align-content: center; justify-items: start; }
+.ifsv-page .ifsv-steps_result .content-heading_component { max-width: 24ch; color: var(--color-text-on-dark); text-wrap: balance; }
+.ifsv-page .ifsv-steps_result .body-text_component { --body-text-color: var(--color-text-on-dark-muted); max-width: 46ch; }
+.ifsv-page .ifsv-steps_result-button { margin-top: 0.5rem; -webkit-backdrop-filter: none; backdrop-filter: none; } /* без размытия: правила Safari */
+/* рисунок удостоверения точками: цвета те же, что у «Встречи» в первом экране (--dot, --dot-accent в .ifsv-hero).
+   Декоративный, поэтому крупнее своего места: плашка обрезает его по краю, за краем остаётся примерно 30 % рисунка.
+   Телефон: рамка рисунка доходит до правого и нижнего края плашки, а сам рисунок в ней на 15 % шире
+   и уходит за правый край; снизу срезано 22 % его высоты. Высота рамки: 0.65 × 1.15 × 0.78 ≈ 0.583 ширины. */
+.ifsv-page .ifsv-steps_result { position: relative; overflow: hidden; overflow: clip; } /* обрезает рисунок по краю плашки; clip, чтобы плашку нельзя было прокрутить внутри (hidden — запас для старых браузеров) */
+.ifsv-page .ifsv-steps_result-art { position: relative; aspect-ratio: 1 / 0.583;
+  margin-right: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); }
+.ifsv-page .ifsv-steps_result-art svg { position: absolute; top: 0; left: 0; display: block; width: 115%; height: auto; }
+.ifsv-page .ifsv-steps_result-art :is(.is-line, .is-sign) { fill: rgb(230 229 235); }
+.ifsv-page .ifsv-steps_result-art .is-text { fill: rgb(230 229 235 / 55%); }
+.ifsv-page .ifsv-steps_result-art :is(.is-seal, .is-check) { fill: #a993f0; }
+.ifsv-page .ifsv-steps_result-art .is-ground { fill: rgb(230 229 235 / 40%); }
+
+/* анимация: подпись точка за точкой → печать «ставится» (сверху, с поворотом) → галочка.
+   ✏️ Можно править задержки: 0.3s до подписи, 1.5s до печати, 2s до галочки. */
+.ifsv-page .ifsv-steps_result-art.is-armed .is-sign circle,
+.ifsv-page .ifsv-steps_result-art.is-armed .is-check circle { opacity: 0; transition: opacity 0.15s linear; }
+.ifsv-page .ifsv-steps_result-art.is-armed .is-sign circle { transition-delay: calc(0.3s + var(--i) * 0.07s); }
+.ifsv-page .ifsv-steps_result-art.is-armed .is-check circle { transition-delay: calc(2s + var(--i) * 0.06s); }
+.ifsv-page .ifsv-steps_result-art.is-armed .is-stamp { opacity: 0; transform: scale(1.5) rotate(-18deg); transform-box: fill-box; transform-origin: center;
+  transition: opacity 0.2s ease-out 1.5s, transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 1.5s; }
+.ifsv-page .ifsv-steps_result-art.is-played .is-sign circle,
+.ifsv-page .ifsv-steps_result-art.is-played .is-check circle { opacity: 1; }
+.ifsv-page .ifsv-steps_result-art.is-played .is-stamp { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ifsv-page .ifsv-steps_result-art.is-armed * { opacity: 1; transform: none; transition: none; }
+}
+@media (min-width: 48rem) {
+  /* от 768: рисунок справа, обрезан правым краем (2–3 rem) и нижним (22 % его высоты: 0.22 × 0.65 ≈ 14.3 % ширины);
+     текст не заходит под рисунок за счёт поля справа */
+  .ifsv-page .ifsv-steps_result { position: relative; padding: 2rem calc(var(--result-art) - 0.25rem) 2rem 2rem; --result-art: 20rem; }
+  .ifsv-page .ifsv-steps_result-art { position: absolute; right: -2rem; bottom: calc(-0.143 * var(--result-art)); width: var(--result-art); margin: 0; aspect-ratio: auto; }
+  .ifsv-page .ifsv-steps_result-art svg { position: static; width: 100%; }
+}
+@media (min-width: 64.0625rem) {
+  .ifsv-page .ifsv-steps_result { --result-art: 34rem; padding: 2.5rem calc(var(--result-art) - 1rem) 2.5rem 3rem; }
+  .ifsv-page .ifsv-steps_result-art { right: -3rem; }
+}
 .ifsv-page .ifsv-steps_art { position: relative; width: 5.5rem; margin-bottom: 0.25rem; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0.5rem; background: var(--color-page-background); }
 .ifsv-page .ifsv-steps_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ifsv-page .ifsv-steps_art svg * { vector-effect: non-scaling-stroke; }
