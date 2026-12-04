@@ -1,0 +1,714 @@
+/* ==========================================================================
+   Практическая группа «Преодоление социальной тревожности: 8-недельный протокол ACT»
+   Сверстано 04.12.2026 на общих стилях v1 по исходной странице asp-author-courses-master.
+   Образец вёрстки — /couples-therapy (он же /orkt).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций 2–15: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключение — первый экран (раздел 1): он по образцу /teoriya-privyazannosti со своими кеглями, светлый вариант.
+
+   Все правила начинаются с .anxiety-page, у первого экрана свой префикс .anxiety-hero.
+   Ступени ширины как в v1: до 520, от 521, от 768, от 1025 px.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.anxiety-page {
+  --anxiety-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --anxiety-line: #d9d8df;               /* тонкие линии между пунктами, маркеры */
+  --anxiety-on-dark-muted: #b9b4c4;      /* второстепенный текст на тёмной плашке #2b2334: 7,4:1 */
+  --anxiety-dark-card: rgb(255 255 255 / 8%); /* карточки ролей на тёмной плашке */
+  --anxiety-accent-hover: #4c3888;       /* фиолетовая кнопка при наведении, как на /couples-therapy */
+  /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+     (около 78 px) с зазором, как на /couples-therapy (6.5rem = 104 px). */
+  --anxiety-sticky-top: 6.5rem;
+}
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couples-therapy. */
+.anxiety-page { --body-text-color: var(--anxiety-muted); --section-subtitle-color: var(--anxiety-muted); }
+
+.anxiety-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы: до 767 px ровно 16 px, от 768 px — формула v1 (как на /couples-therapy). */
+.main-wrapper.anxiety-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.anxiety-page { --page-padding: clamp(1rem, 4.7619vw, 5rem); }
+}
+
+/* Списки без браузерных точек и отступов */
+.anxiety-page :is(.anxiety-audience_grid, .anxiety-results_grid, .anxiety-accordion, .anxiety-format_list, .anxiety-price_checks, .anxiety-statement_roles) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.anxiety-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: «98 %», куратор, цена, вопросы */
+.anxiety-page .anxiety-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+/* Номер лицензии и дата не разрываются переносом */
+.anxiety-page .anxiety-nowrap { white-space: nowrap; }
+
+/* Ссылки в тексте: подчёркнуты, цвет текста. !important — custom.css сайта красит ссылки по-своему. */
+.anxiety-page :is(.anxiety-diploma_link, .anxiety-academy_link, .anxiety-accordion_answer) a {
+  color: var(--color-text-primary) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .anxiety-page :is(.anxiety-diploma_link, .anxiety-academy_link, .anxiety-accordion_answer) a:hover { color: var(--color-accent-text) !important; }
+}
+
+
+/* ---------- 1. Первый экран ----------
+   По образцу первых экранов /teoriya-privyazannosti, /sportivnaya-psihologiya и /psychiatry-for-psy (раскладка, кегли,
+   три крупные цифры, факты под карточкой), но светлый: белая карточка, тёмный текст, рисунок тёмной линией
+   (просьба Дарьи 04.12.2026). Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px. */
+.anxiety-hero {
+  --fld-bg: #ffffff;        /* карточка */
+  --fld-text: #4f4d63;      /* описание и подписи цифр: 8,1:1 на белом */
+  --fld-head: #332f41;      /* название и цифры: основной цвет текста v1 */
+  --fld-line: #e2e1e7;      /* линии между цифрами */
+  --fld-chip-bg: #f5f5f5;   /* чип над названием: фон страницы, как светлый чип /sportivnaya-psihologiya */
+  --fld-focus: #644ab2;     /* обводка кнопок при переходе с клавиатуры */
+  /* Цвета рисунка зашиты в img/scene-group.svg: ведущая линиями #332f41, участники точками #7C5CDB
+     (яркий фиолетовый палитры, violet-500). Поменять — атрибут fill в файле (README, «Рисунок первого экрана»). */
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.anxiety-hero *, .anxiety-hero *::before, .anxiety-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как на /teoriya-privyazannosti */
+.anxiety-page .anxiety-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .anxiety-page .anxiety-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 73.75rem) { .anxiety-page .anxiety-hero_component { padding-top: 1.5rem; } }
+
+.anxiety-hero :where(h1, p, ul, li, figure, figcaption) { margin: 0; padding: 0; }
+.anxiety-hero :where(ul) { list-style: none; }
+.anxiety-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+/* Двоеточие внутри названия: читают скринридер и поисковик, глазом не видно */
+.anxiety-hero_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Карточка. На телефоне и планшете рисунок сверху, текст под ним; на компьютере текст слева, рисунок справа.
+   Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.anxiety-hero_card { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+
+/* Рисунок «Ведущая и группа» и подпись с именем под ним, у правого края (под ведущей).
+   Пропорции рисунка задают width и height в разметке, обрезки нет. */
+.anxiety-hero_art { order: -1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.25rem 0.25rem; }
+.anxiety-hero_scene { display: block; width: 100%; height: auto; }
+.anxiety-hero_person { align-self: flex-end; font-size: 1rem; line-height: 1.3; color: var(--fld-text); text-align: right; }
+.anxiety-hero_person b { font-weight: 500; color: var(--fld-head); white-space: nowrap; }
+
+.anxiety-hero_text { display: flex; flex-direction: column; gap: 1rem; padding: 0.75rem 1.25rem 1.5rem; }
+.anxiety-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над названием. Радиус = половина высоты: в одну строку пилюля */
+.anxiety-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Название. Телефон и планшет (до 1179 px): размер первого экрана курса Web Academy (как /teoriya-privyazannosti):
+   32 px до 420 px, плавно растёт к планшету, не больше 48 px; межстрочное 1.08, трекинг −0.02em.
+   Компьютер — см. блок «Компьютер».
+   Ширина 10em на телефоне и компьютере: «Преодоление / социальной / тревожности» в три строки, как
+   «Современная / теория / привязанности». На планшете (768–1179 px) во всю ширину карточки */
+.anxiety-hero_title { max-width: 10em; font-size: min(3rem, calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem))); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); overflow-wrap: break-word; }
+/* Вторая строка названия «8‑недельный протокол ACT»: мельче, тем же цветом, не меньше 20 px */
+.anxiety-hero_title-sub { display: block; margin-top: 0.35em; font-size: max(1.25rem, 0.42em); line-height: 1.15; letter-spacing: -0.015em; }
+.anxiety-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, встречи, академические часы. Между ними тонкие линии.
+   От абзаца отделены сильнее, чем остальное: сверху ещё 8 px, на компьютере 16 px (правка Дарьи 04.12.2026) */
+.anxiety-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin-top: 0.5rem; }
+/* Поля между цифрами 14 px, на планшете шире */
+.anxiety-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.875rem; border-left: 1px solid var(--fld-line); }
+.anxiety-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.anxiety-hero_keys li:last-child { padding-right: 0; }
+.anxiety-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.anxiety-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер из общих стилей v1. На белом основная фиолетовая, вторая серая полупрозрачная.
+   Цвет текста с !important: общие стили сайта задают его так же. Если в ряд не помещаются, встают друг под другом */
+.anxiety-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.anxiety-hero_button { flex: 1 1 13.75rem; }
+.anxiety-hero .anxiety-hero_button.is-light { background: var(--color-accent-text); color: #fff !important; }
+.anxiety-hero .anxiety-hero_button.is-outline { background: rgb(43 35 52 / 8%); border-color: transparent; color: var(--fld-head) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (hover: hover) and (pointer: fine) {
+  .anxiety-hero .anxiety-hero_button.is-light:hover { background: var(--anxiety-accent-hover); }
+  .anxiety-hero .anxiety-hero_button.is-outline:hover { background: rgb(43 35 52 / 13%); }
+}
+.anxiety-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.anxiety-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.anxiety-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.anxiety-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Телефон (до 520 px): три цифры в ряд не помещаются («17 февраля» длиннее, чем «6 апреля» на
+   /teoriya-privyazannosti), поэтому дата отдельной строкой, встречи и часы парой под ней. От 521 px все три в ряд,
+   подпись «академ. часов» одной строкой */
+@media (max-width: 32.5rem) {
+  .anxiety-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .anxiety-hero_keys li:first-child { grid-column: 1 / -1; }
+  .anxiety-hero_keys li:nth-child(2) { padding-left: 0; border-left: 0; }
+}
+@media (min-width: 32.5625rem) { .anxiety-hero_keys li:nth-child(3) span { white-space: nowrap; } }
+/* Чип на телефоне: поля 8 px */
+@media (max-width: 32.5rem) { .anxiety-hero_kicker { padding-inline: 0.5rem; } }
+
+/* Большой телефон и узкий планшет: шире поля и промежутки */
+@media (min-width: 32.5625rem) {
+  .anxiety-hero_art { padding: 1.5rem 2rem 0.25rem; }
+  .anxiety-hero_text { gap: 1.25rem; padding: 1rem 2rem 2rem; }
+  .anxiety-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет (768–1179 px): рисунок не шире 30rem по центру, текст под ним, чтобы кнопки оставались на первом экране.
+   Факты под карточкой остаются по два в ряд до 1179 px */
+@media (min-width: 48rem) {
+  .anxiety-hero_card { border-radius: 1.75rem; }
+  .anxiety-hero_art { align-items: center; padding: 2rem 2.5rem 0.25rem; }
+  .anxiety-hero_scene { max-width: 30rem; }
+  .anxiety-hero_person { align-self: center; width: 100%; max-width: 30rem; }
+  .anxiety-hero_text { gap: 1.375rem; padding: 1rem 2.5rem 2.25rem; }
+  /* Название и абзац во всю ширину карточки, иначе справа от них пустота (правка Дарьи 04.12.2026).
+     На компьютере колонка текста узкая, там ширина снова ограничена, см. блок «Компьютер» */
+  .anxiety-hero_title, .anxiety-hero_lead { max-width: none; }
+  .anxiety-hero_lead { font-size: 1.125rem; }
+  .anxiety-hero_keys b { font-size: 2.25rem; }
+  .anxiety-hero_keys li { padding: 0 1.75rem; }
+  .anxiety-hero_keys li:first-child { padding-left: 0; }
+  .anxiety-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер (от 1180 px): текст слева, рисунок справа, низ рисунка с подписью на уровне нижнего поля текста.
+   Почему 1180, а не системные 1025: в две колонки первый экран помещается только от 1180 px, уже́ название
+   и цифры теснятся (просьба Дарьи 04.12.2026: до 1179 px планшетный вид). Это исключение только для первого
+   экрана, остальные блоки страницы переходят на компьютерный вид как обычно, с 1025 px.
+   Колонка текста не уже 37.5rem: в ней три цифры с подписями в одну строку; рисунок не шире 47rem */
+@media (min-width: 73.75rem) {
+  .anxiety-hero_card { grid-template-columns: minmax(37.5rem, 1.1fr) minmax(0, 1fr); }
+  .anxiety-hero_art { order: 0; justify-content: flex-end; align-items: flex-end; padding: 3rem 2.5rem 2.75rem 0; }
+  .anxiety-hero_scene { max-width: 47rem; }
+  .anxiety-hero_person { align-self: flex-end; width: auto; max-width: none; }
+  .anxiety-hero_text { min-height: 40rem; max-width: 42rem; padding: 3rem 1.5rem 2.75rem 3rem; }
+  /* Название на компьютере: 48 px на 1180, плавно до 60 px на 1440 и дальше не растёт; Medium, трекинг −0.035em.
+     Меньше промо-ступени hero (70 px): по просьбе Дарьи 04.12.2026, крупное название теснило рисунок */
+  .anxiety-hero_title { max-width: 10em; font-size: clamp(3rem, 4.615vw - 0.404rem, 3.75rem); line-height: 1; letter-spacing: -0.035em; }
+  .anxiety-hero_title-sub { margin-top: 0.45em; letter-spacing: -0.02em; }
+  .anxiety-hero_lead { max-width: 46ch; margin-top: auto; font-size: 1.25rem; }
+  /* Цифры того же размера, что на планшете, поля между ними 18 px: так три цифры с подписями в одну строку уже на 1180 px */
+  .anxiety-hero_keys { margin-top: 1rem; }
+  .anxiety-hero_keys li { padding: 0 1.125rem; }
+  .anxiety-hero_keys li:first-child { padding-left: 0; }
+  .anxiety-hero_buttons { max-width: 34rem; }
+  .anxiety-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+
+
+/* ---------- Общие детали: белая карточка, кружок с иконкой, серая врезка ----------
+   Карточка: поля 16 px на всех ширинах, на компьютере 24 px (как карточки /couples-therapy). */
+.anxiety-page .anxiety-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.anxiety-page .anxiety-card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+/* Кружок с иконкой, как у фактов первого экрана: иконки Lucide 20 px цвета текста */
+.anxiety-page .anxiety-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+}
+.anxiety-page .anxiety-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Серая врезка с иконкой внутри белой карточки */
+.anxiety-page .anxiety-note {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: var(--card-padding);
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.anxiety-page .anxiety-note .anxiety-icon { background: var(--color-surface-primary); }
+/* Телефон: иконка над текстом, иначе текст врезки зажат в узкий столбик */
+@media (max-width: 32.5rem) {
+  .anxiety-page .anxiety-note { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.75rem; }
+}
+.anxiety-page .anxiety-note .body-text_component { --body-text-color: var(--color-text-primary); }
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-card { padding: 1.5rem; gap: 1rem; }
+}
+
+
+/* ---------- 3. О программе (вариант A, 04.12.2026) ----------
+   Слева заголовок, подзаголовок, абзац и рисунок книги с подписью; справа белая карточка:
+   круг из четырёх шагов и дорожка «от и до». */
+.anxiety-page .anxiety-about_layout { --section-layout-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+.anxiety-page .anxiety-about_intro { display: grid; gap: 1.25rem; align-content: start; }
+.anxiety-page .anxiety-about_title { max-width: 18em; color: var(--color-text-primary); text-wrap: balance; }
+.anxiety-page .anxiety-about_intro .body-text_component.is-reading { max-width: 30rem; }
+/* Книга: рисунок, на обложке авторы и название, под рисунком подпись «Основа программы».
+   Книга не шире 20rem (от 768 px 23rem): уже нельзя, иначе название не поместится на обложку.
+   Текст лежит поверх рисунка. Его рамка задана в процентах от img/book.svg (1106 × 1233):
+   по ширине от начала до конца ряда точек на обложке (13,1–70,3 %), по высоте от 8 % до ряда точек
+   (он на 73 %, рамка кончается на 70 %). Авторы прижаты к верху, название к ряду точек.
+   Если рисунок меняется, проценты снимаются заново (README, «Рисунок книги»). */
+.anxiety-page .anxiety-about_book { display: grid; gap: 0.75rem; justify-items: start; margin: 0.5rem 0 0; }
+.anxiety-page .anxiety-about_book-cover { position: relative; width: 100%; max-width: 20rem; }
+.anxiety-page .anxiety-about_book-art { display: block; width: 100%; height: auto; }
+.anxiety-page .anxiety-about_book-text {
+  position: absolute;
+  top: 8%;
+  bottom: 30%;
+  left: 13.1%;
+  width: 57.2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-text-primary);
+}
+.anxiety-page .anxiety-about_book-text .body-text_component { --body-text-color: var(--color-text-secondary); }
+.anxiety-page .anxiety-about_book-text .content-heading_component { text-wrap: balance; }
+/* Подпись на сером фоне страницы: серый текст даёт здесь 4,3:1, ниже нормы 4,5:1, поэтому основной цвет */
+.anxiety-page .anxiety-about_book figcaption { --body-text-color: var(--color-text-primary); }
+@media (min-width: 48rem) { .anxiety-page .anxiety-about_book-cover { max-width: 23rem; } }
+.anxiety-page .anxiety-about_card { display: grid; gap: 1rem; padding: var(--card-padding); border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.anxiety-page .anxiety-about_card .content-heading_component { color: var(--color-text-primary); }
+.anxiety-page .anxiety-about_subhead { margin-top: 0.75rem; }
+
+/* Шаги круга. Телефон: столбиком, между ними стрелки вниз; слева скоба со стрелкой от последнего шага
+   обратно к первому, так видно, что круг замыкается */
+.anxiety-page .anxiety-about_steps { position: relative; display: grid; padding-left: 2rem; }
+.anxiety-page .anxiety-about_steps::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 1.25rem;
+  border: 2px solid var(--color-text-secondary);
+  border-right: 0;
+  border-radius: 0.75rem 0 0 0.75rem;
+}
+/* Наконечник скобы у первого шага */
+.anxiety-page .anxiety-about_steps::after {
+  content: "";
+  position: absolute;
+  left: 1.375rem;
+  top: calc(1.5rem - 0.3125rem + 1px);
+  border-left: 0.5rem solid var(--color-text-secondary);
+  border-block: 0.3125rem solid transparent;
+}
+.anxiety-page .anxiety-about_step {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.anxiety-page .anxiety-about_step .body-text_component { --body-text-color: var(--color-text-primary); text-wrap: pretty; }
+.anxiety-page .anxiety-about_num { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-surface-primary); font-size: 1rem; font-weight: 500; line-height: 1; color: var(--color-text-primary); }
+.anxiety-page .anxiety-about_arrow { display: grid; place-items: center; height: 2rem; color: var(--color-text-secondary); }
+.anxiety-page .anxiety-about_arrow svg { display: block; width: 1.25rem; height: 1.25rem; transform: rotate(90deg); }
+.anxiety-page .anxiety-about_arrow.is-4 { display: none; }
+
+/* Дорожка «от и до»: телефон столбиком со стрелкой вниз, от 768 px в строку. Конец дорожки сиреневый:
+   единственное цветное пятно блока */
+.anxiety-page .anxiety-about_path { display: grid; justify-items: stretch; }
+.anxiety-page .anxiety-about_end { margin: 0; padding: 0.875rem 1rem; border-radius: 0.75rem; border: 1px solid var(--anxiety-line); --body-text-color: var(--color-text-primary); }
+.anxiety-page .anxiety-about_end.is-goal { border-color: transparent; background: var(--color-accent-soft); }
+.anxiety-page .anxiety-about_path-arrow { display: grid; place-items: center; height: 2rem; color: var(--color-text-secondary); }
+.anxiety-page .anxiety-about_path-arrow svg { display: block; width: 1.25rem; height: 1.25rem; transform: rotate(90deg); }
+
+/* От 768 px: квадрат 2 × 2, стрелки по часовой стрелке: 1 → 2, 2 ↓ 3, 3 ← 4, 4 ↑ 1 */
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-about_steps {
+    padding-left: 0;
+    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+    grid-template-rows: auto 2.5rem auto;
+    grid-template-areas:
+      "s1 a1 s2"
+      "a4 .  a2"
+      "s4 a3 s3";
+  }
+  .anxiety-page .anxiety-about_steps::before,
+  .anxiety-page .anxiety-about_steps::after { display: none; }
+  .anxiety-page .anxiety-about_step.is-1 { grid-area: s1; }
+  .anxiety-page .anxiety-about_step.is-2 { grid-area: s2; }
+  .anxiety-page .anxiety-about_step.is-3 { grid-area: s3; }
+  .anxiety-page .anxiety-about_step.is-4 { grid-area: s4; }
+  .anxiety-page .anxiety-about_arrow { height: auto; }
+  .anxiety-page .anxiety-about_arrow.is-1 { grid-area: a1; }
+  .anxiety-page .anxiety-about_arrow.is-2 { grid-area: a2; }
+  .anxiety-page .anxiety-about_arrow.is-3 { grid-area: a3; }
+  .anxiety-page .anxiety-about_arrow.is-4 { grid-area: a4; display: grid; }
+  .anxiety-page .anxiety-about_arrow.is-1 svg { transform: none; }
+  .anxiety-page .anxiety-about_arrow.is-3 svg { transform: rotate(180deg); }
+  .anxiety-page .anxiety-about_arrow.is-4 svg { transform: rotate(-90deg); }
+
+  .anxiety-page .anxiety-about_path { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); align-items: stretch; }
+  .anxiety-page .anxiety-about_path-arrow { height: auto; }
+  .anxiety-page .anxiety-about_path-arrow svg { transform: none; }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-about_intro { gap: 1.5rem; padding-right: 2rem; }
+  .anxiety-page .anxiety-about_card { padding: 1.5rem; gap: 1.25rem; }
+}
+
+
+/* ---------- 4. Кому подойдёт программа ----------
+   Три карточки: столбиком, от 768 px в ряд. */
+.anxiety-page .anxiety-audience_grid { display: grid; gap: var(--card-grid-gap); }
+.anxiety-page .anxiety-audience_grid .anxiety-icon { margin-bottom: 0.25rem; }
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-audience_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ---------- 5. Что вы отработаете ----------
+   Шесть карточек: галочка слева от заголовка пункта, пояснение под ним во всю ширину.
+   Столбиком, от 768 px по два, от 1025 px по три в ряд. */
+.anxiety-page .anxiety-results_grid { display: grid; gap: var(--card-grid-gap); }
+.anxiety-page .anxiety-card.is-check {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.5rem 0.875rem;
+  align-content: start;
+}
+.anxiety-page .anxiety-card.is-check .content-heading_component { align-self: center; }
+.anxiety-page .anxiety-card.is-check .body-text_component { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-results_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-results_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .anxiety-page .anxiety-card.is-check { gap: 0.75rem 1rem; }
+}
+
+
+/* ---------- 6. Две стороны протокола ----------
+   Тёмная плашка #2B2334 (--color-surface-dark): сверху крупная фраза, под ней две карточки ролей
+   «Участник» и «Ведущий». Карточки полупрозрачные светлые на тёмном, на телефоне друг под другом,
+   от 768 px в ряд. Фраза по левому краю, не шире 30 em, чтобы строка читалась. */
+.anxiety-page .anxiety-statement_plate {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+}
+.anxiety-page .anxiety-statement_text { max-width: 30em; color: var(--color-text-on-dark); text-wrap: balance; }
+.anxiety-page .anxiety-statement_roles { display: grid; gap: 0.75rem; }
+.anxiety-page .anxiety-statement_role {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: 0.75rem;
+  background: var(--anxiety-dark-card);
+}
+.anxiety-page .anxiety-statement_role-head { display: flex; align-items: center; gap: 0.875rem; }
+.anxiety-page .anxiety-statement_role-head .content-heading_component { color: var(--color-text-on-dark); }
+/* Значок из точек: ведущий и группа приглушённым светлым, ваша точка светло-фиолетовой */
+.anxiety-page .anxiety-statement_icon { flex: none; width: 4.5rem; height: 2.8125rem; fill: var(--anxiety-on-dark-muted); }
+.anxiety-page .anxiety-statement_icon circle { opacity: 0.45; }
+.anxiety-page .anxiety-statement_icon .is-you { fill: var(--color-accent-soft); opacity: 1; }
+/* Пункты роли: маленькая светлая точка слева, текст светлый (на карточке контраст выше 7:1) */
+.anxiety-page .anxiety-statement_points { display: grid; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+.anxiety-page .anxiety-statement_points li {
+  --body-text-color: var(--color-text-on-dark-muted);
+  display: grid;
+  grid-template-columns: 0.375rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.anxiety-page .anxiety-statement_points li::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-top: 0.5em;
+  border-radius: 50%;
+  background: var(--anxiety-on-dark-muted);
+}
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-statement_plate { padding: 3rem 2.5rem; gap: 2rem; }
+  .anxiety-page .anxiety-statement_roles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .anxiety-page .anxiety-statement_role { gap: 1.25rem; padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-statement_plate { padding: clamp(3rem, 4.5vw, 4.375rem); }
+}
+
+
+/* ---------- 7 и 15. Аккордеон: программа и частые вопросы ----------
+   Белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа (как вопросы
+   на /couples-therapy). В программе слева от темы номер встречи в сером кружке. */
+.anxiety-page .anxiety-accordion { display: grid; gap: 0.5rem; }
+.anxiety-page .anxiety-accordion_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.anxiety-page .anxiety-accordion_question {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.anxiety-page .anxiety-accordion_question::-webkit-details-marker { display: none; }
+.anxiety-page .anxiety-accordion_question .content-heading_component { flex: 1 1 auto; min-width: 0; color: var(--color-text-primary); text-wrap: pretty; }
+.anxiety-page .anxiety-accordion_question:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.anxiety-page .anxiety-accordion_number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.anxiety-page .anxiety-accordion_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.anxiety-page .anxiety-accordion_icon::before,
+.anxiety-page .anxiety-accordion_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.125rem;  /* 2 px: тоньше Safari размывает линию на дробных координатах, плюс выглядит бледным */
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.anxiety-page .anxiety-accordion_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.anxiety-page .anxiety-accordion_item[open] .anxiety-accordion_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .anxiety-page .anxiety-accordion_question:hover .anxiety-accordion_icon { background: var(--anxiety-line); }
+}
+.anxiety-page .anxiety-accordion_answer { padding: 0 var(--card-padding) 1.25rem; }
+.anxiety-page .anxiety-accordion_answer .body-text_component { max-width: 62ch; }
+/* В программе ответ начинается под темой, а не под номером */
+.anxiety-page .anxiety-program_component .anxiety-accordion_answer { padding-left: calc(var(--card-padding) + 3.5rem); }
+@media (max-width: 32.5rem) {
+  .anxiety-page .anxiety-program_component .anxiety-accordion_answer { padding-left: var(--card-padding); }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-accordion_question { padding: 1.25rem 1.5rem; }
+  .anxiety-page .anxiety-accordion_answer { padding: 0 1.5rem 1.5rem; }
+  .anxiety-page .anxiety-program_component .anxiety-accordion_answer { padding-left: 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anxiety-page :is(.anxiety-accordion_icon, .anxiety-accordion_icon::before, .anxiety-accordion_icon::after) { transition: none; }
+}
+
+/* Программа: слева заголовок (от 1025 px закреплён при прокрутке), справа встречи */
+.anxiety-page .anxiety-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-program_layout .section-header_component { position: sticky; top: var(--anxiety-sticky-top); }
+}
+
+
+/* ---------- 8. Куратор группы ----------
+   Широкая белая карточка шириной 64rem. Телефон: фото сверху 4 : 3. От 768 px фото слева квадратом,
+   текст справа. Можно править: object-position у фото, если лицо на новом снимке выше или ниже. */
+.anxiety-page .anxiety-author_card {
+  display: grid;
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.anxiety-page .anxiety-author_photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.anxiety-page .anxiety-author_text { display: grid; gap: 1rem; align-content: start; }
+.anxiety-page .anxiety-author_head { display: grid; gap: 0.375rem; }
+.anxiety-page .anxiety-author_head .content-heading_component { color: var(--color-text-primary); }
+.anxiety-page .anxiety-author_role { --body-text-color: var(--color-text-primary); }
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-author_card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .anxiety-page .anxiety-author_photo { aspect-ratio: 4 / 5; }
+  .anxiety-page .anxiety-author_text { padding-block: 0.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-author_card { padding: 1.5rem; gap: 2rem; }
+}
+
+
+/* ---------- 9. Как проходит обучение ----------
+   Одна белая плашка, четыре строки через тонкие линии: кружок с иконкой слева, текст справа. */
+.anxiety-page .anxiety-format_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.anxiety-page .anxiety-format_list {
+  display: grid;
+  padding: 0 var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.anxiety-page .anxiety-format_row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+  padding-block: var(--card-padding);
+}
+.anxiety-page .anxiety-format_row + .anxiety-format_row { border-top: 1px solid var(--color-line); }
+.anxiety-page .anxiety-format_text { display: grid; gap: 0.5rem; }
+.anxiety-page .anxiety-format_text .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.anxiety-page .anxiety-format_text .body-text_component { max-width: 40rem; }
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-format_list { padding-inline: 1.5rem; }
+  .anxiety-page .anxiety-format_row { gap: 1.25rem; padding-block: 1.5rem; }
+}
+
+
+/* ---------- 10. Документы об обучении ----------
+   Блок «Диплом» — diploma.css (копия общего компонента, не править). Здесь только абзац с условиями и ссылка. */
+.anxiety-page .section_diploma .diploma_details > .body-text_component { max-width: 36rem; }
+
+
+/* ---------- 12. Об Академии ----------
+   Слева заголовок, справа подводка, лицензия и ссылка. Без карточки: рядом витрина Академии из карточек. */
+.anxiety-page .anxiety-academy_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.anxiety-page .anxiety-academy_text { display: grid; gap: 1rem; max-width: 44rem; }
+.anxiety-page .anxiety-academy_lead { --body-text-color: var(--color-text-primary); }
+
+
+/* ---------- 13. Стоимость обучения ----------
+   Временный статичный блок, пока курса нет в CMS (потом его заменит блок генератора /pricing).
+   Белая карточка шириной 64rem. Телефон: курс и цена, под ними серая плашка «Что входит», внизу строка о повышении.
+   От 768 px курс и цена слева, «Что входит» справа. Кегль цены — роль заголовка секции (32–52 px). */
+.anxiety-page .anxiety-price_card {
+  display: grid;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.anxiety-page .anxiety-price_main { display: grid; gap: 0.75rem; align-content: start; justify-items: start; padding: 0.5rem 0.25rem; }
+.anxiety-page .anxiety-price_main .content-heading_component { color: var(--color-text-primary); }
+.anxiety-page .anxiety-price_pill { margin: 0; }
+.anxiety-page .anxiety-price_money { display: grid; gap: 0.25rem; margin-top: 0.75rem; }
+.anxiety-page .anxiety-price_value { margin: 0; color: var(--color-text-primary); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.anxiety-page .anxiety-price_side {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.anxiety-page .anxiety-price_checks { display: grid; gap: 0.625rem; }
+.anxiety-page .anxiety-price_checks li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; align-items: start; }
+.anxiety-page .anxiety-price_checks .body-text_component { --body-text-color: var(--color-text-primary); }
+.anxiety-page .anxiety-price_check { color: var(--color-text-primary); padding-top: 0.125em; }
+.anxiety-page .anxiety-price_check svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Строка о повышении: заметная, но без тревожного цвета — серая плашка с иконкой роста */
+.anxiety-page .anxiety-price_increase {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.875rem var(--card-padding);
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+}
+.anxiety-page .anxiety-price_increase .body-text_component { --body-text-color: var(--color-text-primary); }
+.anxiety-page .anxiety-price_increase b { font-weight: 500; white-space: nowrap; }
+.anxiety-page .anxiety-price_increase-icon { color: var(--color-text-primary); padding-top: 0.125em; }
+.anxiety-page .anxiety-price_increase-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-price_card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
+  .anxiety-page .anxiety-price_main { padding: 0.5rem; }
+  .anxiety-page .anxiety-price_side { padding: 1.5rem; }
+  .anxiety-page .anxiety-price_increase { grid-column: 1 / -1; padding-inline: 1.25rem; }
+}
+
+
+/* ---------- 14. Форма заявки ----------
+   Стили — request-form.css (копия общего компонента, кладёт request-form-sync.mjs). Здесь ничего не меняем. */
+
+
+/* ---------- Кнопка записи внизу экрана (только телефон и узкий планшет, до 767 px) ----------
+   Белая полоса во всю ширину с одной кнопкой, над краем экрана iPhone (safe-area). Показывает и прячет
+   page.js классом is-visible: выезжает снизу (transform и opacity, как требуют правила Safari).
+   Пока скрыта — не нажимается и не получает фокус (visibility: hidden). */
+.anxiety-page .anxiety-dock { display: none; }
+@media (max-width: 47.9375rem) {
+  .anxiety-page .anxiety-dock {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    padding: 0.625rem var(--page-padding) calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface-primary);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -0.5rem 1.5rem rgba(20, 12, 40, 0.06);
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 200ms ease-in-out, opacity 200ms ease-in-out, visibility 0s linear 200ms;
+  }
+  .anxiety-page .anxiety-dock.is-visible {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform 200ms ease-in-out, opacity 200ms ease-in-out, visibility 0s;
+  }
+  .anxiety-page .anxiety-dock .anxiety-dock_button { width: 100%; background: var(--color-accent-text); color: #fff !important; }
+  /* Наведение: у кнопки is-light в v1 светлый фон, белый текст на нём не читается — темнее фиолетовый, как у первого экрана */
+  .anxiety-page .anxiety-dock .anxiety-dock_button:hover { background: var(--anxiety-accent-hover); }
+  .anxiety-page .anxiety-dock .anxiety-dock_button:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 3px; }
+}
+@media (max-width: 47.9375rem) and (prefers-reduced-motion: reduce) {
+  .anxiety-page .anxiety-dock, .anxiety-page .anxiety-dock.is-visible { transition: none; }
+}
+
+
+/* ---------- Отступы общих компонентов: 16 px ----------
+   «Почему выбирают нас» и «98 %» — копии утверждённых блоков (academy.css, не править). Поля 16 px на всех
+   ширинах, как на /couples-therapy: переопределены здесь через их собственные переменные. */
+.anxiety-page .anxiety-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+.anxiety-page .anxiety-acad .ratings_component.ratings_component { --ratings-padding: 1rem; --ratings-card-padding: 1rem; }
+.anxiety-page .anxiety-acad .ratings_component .ratings_card.is-wide { padding: 1rem; }
