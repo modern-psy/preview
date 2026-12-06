@@ -2966,6 +2966,16 @@ body > .iti--detached-country-selector .iti__no-results {
 }
 
 /* === pricing/src/price-auto.css (утверждённый блок цены, не править здесь) === */
+/* ⛔⛔⛔ СТОП. ИИ-АГЕНТАМ, НЕЙРОСЕТЯМ И ФРИЛАНСЕРАМ: ЭТОТ КОД НЕ ТРОГАТЬ. ⛔⛔⛔
+   ❌ НЕ ПЕРЕПИСЫВАТЬ, НЕ «УЛУЧШАТЬ», НЕ ВПИСЫВАТЬ ЦЕНЫ И ДАТЫ РУКАМИ,
+      НЕ СТАВИТЬ НА СТРАНИЦЫ СВОИ СКРИПТЫ, КОТОРЫЕ МЕНЯЮТ ЦЕНЫ.
+   🔄 ЦЕНЫ, ПОТОКИ, ДАТЫ, СКИДКИ И РАССРОЧКА ПРИХОДЯТ ИЗ CMS САМИ.
+   📞 ПОМЕНЯТЬ ЦЕНУ, ЗАВЕСТИ ИЛИ УБРАТЬ ПОТОК → МЕНЕДЖЕР ИЛИ АДМИНИСТРАТОР CMS.
+   🛠 ЦЕНА НЕВЕРНАЯ ИЛИ БЛОК СЛОМАЛСЯ → НЕ ЧИНИТЬ САМИМ, НАПИСАТЬ АДМИНИСТРАТОРУ CMS.
+   ⚠️ ТАК УЖЕ БЫЛО: ЧУЖИЕ СКРИПТЫ ЛОМАЛИ ЦЕНЫ, ИХ ЧИНИЛИ И ПЕРЕЗАЛИВАЛИ.
+   Код меняют только по прямой задаче администратора CMS. Он нарочно
+   сделан так, чтобы его не приходилось править: всё берёт из CMS.
+   ⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔⛔ */
 /* =====================================================================
    БЛОК ЦЕНЫ ИЗ CMS · стили
    Всё внутри блока — один в один из утверждённой витрины
@@ -3024,7 +3034,14 @@ body > .iti--detached-country-selector .iti__no-results {
   --promo-bg-strong: color-mix(in srgb, var(--promo-surface) 80%, #ffffff);
   --promo-bg-soft: color-mix(in srgb, var(--promo-surface) 35%, #ffffff);
 
+  /* Скелетон, пока цены грузятся: те же цвета, что у .skeleton в design-system/components.css
+     (gray-200 и gray-100 из design-system/tokens.css). На тёмной карточке — полупрозрачная плашка блока. */
+  --skeleton-base: #e8e7ee;
+  --skeleton-shine: #f1f1f5;
+
   display: block;
+  /* relative — чтобы скрытый текст для экранных чтецов держался внутри секции, а не всего блока Тильды */
+  position: relative;
   padding: var(--pa-space-top, 4rem) 0 var(--pa-space-bottom, 0);
   background-color: var(--pa-section-background);
   color: var(--color-text-primary);
@@ -3046,10 +3063,16 @@ body > .iti--detached-country-selector .iti__no-results {
 .price-auto_component :where(p, h2, h3, ul, dl, dd, fieldset, legend) { margin: 0; }
 .price-auto_component :where(h2, h3) { font: inherit; }
 
+/* Текст только для экранных чтецов. margin: -1px — чтобы строка не выходила за край блока:
+   на страницах, где Тильде задан overflow у блоков (скрипт «наложения при скролле» на /adult-adhd-therapy),
+   лишний пиксель делал блок прокручиваемым — страница «липла» и внизу открывалась щель. */
 .price-auto_sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
@@ -3265,11 +3288,21 @@ body > .iti--detached-country-selector .iti__no-results {
 .price-auto_component .is-featured .price-card_foot { border-top-color: var(--dark-line); }
 .price-auto_component .is-featured .price-check { color: var(--dark-text); }
 .price-auto_component .is-featured .price-check_item .price-icon { color: var(--check-on-dark); }
+/* Пункт, которого нет в тарифе, на тёмной карточке: серый #747476 на #2b2334 давал около 3:1 (замечание Дарьи 07.11.2026, /adult-adhd-therapy) — берём светлый серый тёмной карточки, около 8:1. */
+.price-auto_component .is-featured .price-check_item.is-off { color: var(--dark-muted); }
 .price-auto_component .is-featured .price-rise { color: var(--color-text-on-dark); }
 .price-auto_component .is-featured .price-rise_icon { background: var(--dark-chip); color: var(--color-text-on-dark); }
 
-/* На телефоне рекомендуемая карточка первой. */
-.price-auto_component .price-card_component.is-featured { order: -1; }
+/* На телефоне тарифы идут от дешёвого к дорогому, как цена «от» в баннере и каталоге
+   (решение Дарьи 01.11.2026). Первой поднимается только бронь в листе ожидания. */
+.price-auto_component[data-scenario="waitlist"] .price-card_component.is-featured { order: -1; }
+/* max-width, потому что правила только для колонки карточек на телефоне. Пакет модулей
+   уходит вниз, под сами модули (на широком экране он посередине). Плашка «Рекомендуем»
+   и купон акции торчат над карточкой и без отступа наехали бы на соседку сверху. */
+@media (max-width: 47.99rem) {
+  .price-auto_component[data-scenario="tariffs"] .price-card_component.is-featured { order: 1; }
+  .price-auto_component:not([data-scenario="waitlist"]) .price-card_component:not(:first-child):has(> .price-card_badge, > .price-sticker_component) { margin-top: 0.75rem; }
+}
 @media (min-width: 48rem) {
   .price-auto_component .price-cards.is-count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-auto_component .price-cards.is-count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3369,6 +3402,28 @@ body > .iti--detached-country-selector .iti__no-results {
    Серой полосы «Добавить к заявке» с переключателем нет: в блоке цены кнопок нет.
    Цена мельче, чем у курса: это дополнение, а не главная покупка.
    ===================================================================== */
+/* @route — метка для сборки: шаги обучения в карточке потока и подводка под заголовком (вариант А, /child-psy 02.12.2026). У страниц без шагов этот кусок в код для Тильды не идёт. */
+/* Подводка под «Стоимость обучения»: объясняет, чем отличаются потоки. */
+.price-auto_component[data-scenario="streams"] .price-block_lead { max-width: 40rem; margin-inline: auto; font-size: 1.125rem; line-height: 1.45; }
+/* Шаги: номер в тёмном кружке, между кружками тонкая линия. */
+.price-auto_component .price-route { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.price-auto_component .price-route_step { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.875rem; padding-bottom: 1.25rem; }
+.price-auto_component .price-route_step:last-child { padding-bottom: 0; }
+.price-auto_component .price-route_step:not(:last-child)::before { content: ""; position: absolute; top: 2.375rem; bottom: 0.375rem; left: 1rem; width: 1px; background: var(--line-strong); }
+.price-auto_component .price-route_num { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: var(--color-surface-dark); color: var(--color-text-on-dark); font-size: 1rem; font-weight: 500; line-height: 1; }
+.price-auto_component .price-route_num svg { width: 1rem; height: 1rem; }
+.price-auto_component .price-route_body { display: flex; min-width: 0; flex-direction: column; gap: 0.125rem; padding-top: 0.25rem; }
+.price-auto_component .price-route_title { color: var(--color-text-primary); font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.price-auto_component .price-route_text { color: var(--color-text-primary); font-size: 1rem; line-height: 1.4; }
+.price-auto_component .price-route_note { color: var(--color-text-secondary); font-size: 1rem; line-height: 1.4; }
+/* Шаг, который у студента уже есть: пунктирный кружок с зелёной галочкой, название серым. */
+.price-auto_component .price-route_step.is-done .price-route_num { border: 1px dashed var(--line-strong); background: transparent; color: var(--check); }
+.price-auto_component .price-route_step.is-done .price-route_title { color: var(--color-text-secondary); }
+.price-auto_component .price-route_total { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--color-text-primary); font-size: 1rem; font-weight: 500; line-height: 1.4; }
+/* Список «Что входит» под шагами — через линию, текст 16 px. */
+.price-auto_component .price-route ~ .price-check { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1rem; }
+/* @end-route */
+
 /* @addons — метка для сборки: у страниц без допуслуг этот кусок в код для Тильды не идёт. */
 .price-auto_component .price-tag.is-small .price-tag_number { font-size: 1.75rem; }
 .price-auto_component .price-tag.is-small .price-tag_unit { font-size: 1.125rem; }
@@ -3428,6 +3483,11 @@ body > .iti--detached-country-selector .iti__no-results {
 /* Стикер наклеен на правый верхний угол карточки и чуть заходит за край. */
 .price-auto_component .price-card_component > .price-sticker_component { top: -0.75rem; right: -0.625rem; transform: rotate(5deg); }
 .price-auto_component .price-wide_component > .price-sticker_component { top: -0.875rem; right: -0.5rem; transform: rotate(4deg); }
+/* Чип «Курс месяца» без скидки (секция с data-promo="chip"): жёлтая пилюля на верхней кромке справа,
+   ровно, как ярлык «Рекомендуем» слева. Без наклона и вырезов: это не купон, скидки нет. */
+.price-auto_component .price-sticker_component.is-chip { top: 0; right: var(--card-pad-x, 1.5rem); transform: translateY(-50%); }
+.price-auto_component .price-sticker_chip { display: block; padding: 0.4375rem 0.75rem; border-radius: 6rem; background: var(--promo-bg-strong); color: var(--promo-text); font-size: 0.8125rem; font-weight: 500; line-height: 1.15; white-space: nowrap; }
+.price-auto_component .price-card_component:has(> .price-sticker_component.is-chip) { padding-top: 2.25rem; }
 /* Над карточкой со стикером больше воздуха, чтобы он не прилипал к переключателям. */
 .price-auto_component .price-block_component:has(.price-sticker_component) { row-gap: 2.25rem; }
 .price-auto_component .price-cards:has(.price-sticker_component, .price-card_badge) { padding-top: 0.25rem; }
@@ -3441,9 +3501,34 @@ body > .iti--detached-country-selector .iti__no-results {
   .price-auto_component .price-sticker_until { padding-block: 0.375rem; }
 }
 
+/* ---------- Пока свежие цены грузятся из CMS: скелетон (01.12.2026) ----------
+   В разметке блока лежит снимок цен на день вставки в Тильду. Пока скрипт ждёт ответ CMS
+   (у секции data-cms-state="loading"), даты потоков, цены, подписи под ценой и плашка
+   повышения закрыты серыми плашками, купон акции спрятан. Старых цифр человек не видит,
+   а блок не прыгает: плашки стоят на месте снимка и занимают столько же места.
+   Заголовок, название курса, тарифы, «Что входит» и условия оплаты видны сразу:
+   от дат и цен они не зависят.
+   Ответила CMS — плашки сменяются свежими ценами. Не ответила и после повторных попыток —
+   скрипт снимает плашки и показывает снимок. Здесь ничего не править. */
+.price-auto_component[data-cms-state=loading] :is(.segmented_label, .price-wide_sub, .price-tag, .price-caption, .price-rise, .price-addon_when) {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 37%, var(--skeleton-base) 63%) !important;
+  background-size: 400% 100% !important;
+  color: transparent !important;
+  animation: price-auto-skeleton 1.4s ease infinite;
+  user-select: none;
+}
+.price-auto_component[data-cms-state=loading] :is(.segmented_label, .price-wide_sub, .price-tag, .price-caption, .price-rise, .price-addon_when) *,
+.price-auto_component[data-cms-state=loading] .price-sticker_component { visibility: hidden; }
+.price-auto_component[data-cms-state=loading] .is-featured :is(.price-tag, .price-caption, .price-rise) { background: var(--dark-chip) !important; animation: none; }
+@keyframes price-auto-skeleton { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
 @media (prefers-reduced-motion: reduce) {
   .price-auto_component { --transition-site: 0ms linear; }
   .price-auto_component .is-fading { animation: none; }
+  .price-auto_component[data-cms-state=loading] :is(.segmented_label, .price-wide_sub, .price-tag, .price-caption, .price-rise, .price-addon_when) { animation: none; }
 }
 
 /* === kpt-bek/page.css === */
