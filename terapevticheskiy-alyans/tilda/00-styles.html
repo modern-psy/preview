@@ -1,0 +1,505 @@
+<!-- ОБЩИЕ СТИЛИ. Первый T123 страницы, до всех секций. Отступы T123 сверху и снизу: 0. -->
+<link rel="preconnect" href="https://static.tildacdn.com" crossorigin>
+<link rel="preconnect" href="https://s3.twcstorage.ru" crossorigin>
+<style>
+/* ==========================================================================
+   Лендинг «Терапевтический альянс как инструмент психологической практики» · повышение квалификации
+   modern-psy.ru/terapevticheskiy-alyans
+   Пересобран 07.12.2026 на общих стилях v1 по образцу /couples-therapy (раньше страница была на блоках T123
+   другого подрядчика со своими стилями).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций 2–11: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключение — первый экран (раздел 1): это утверждённый блок /couples-therapy (эталон К4) со своими кеглями.
+
+   Правила секций начинаются с .alyans-page, у первого экрана свой префикс .alyans-hero.
+   Ступени ширины секций как в v1: до 520 · от 521 · от 768 · от 1025 px. У первого экрана переломы
+   по ширине его карточки (@container), как в утверждённом блоке.
+   Текст на странице не мельче 16 px (правило Дарьи 16.11.2026).
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.alyans-page {
+  --alyans-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --alyans-line: #d9d8df;               /* тонкие линии между пунктами, маркеры списков */
+  --alyans-on-dark-muted: #b9b4c4;      /* текст на тёмной плашке #2b2334: 7,4:1 */
+  --alyans-dark-card: rgb(255 255 255 / 8%); /* кружок с номером на тёмной карточке */
+  --alyans-docs-shadow: rgb(43 35 52 / 18%); /* тень удостоверения поверх сертификата (раздел 7) */
+}
+
+/* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна и отступ при переходе по якорю:
+   под шапкой сайта на Тильде (около 72–78 px) с зазором, 6.5rem = 104 px, как на /couples-therapy. */
+.alyans-page { --alyans-sticky-top: 6.5rem; }
+.alyans-page section[id] { scroll-margin-top: var(--alyans-sticky-top); }
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couples-therapy. */
+.alyans-page { --body-text-color: var(--alyans-muted); --section-subtitle-color: var(--alyans-muted); }
+
+.alyans-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы: до 767 px ровно 16 px, как на /couples-therapy (решение Дарьи 05.11.2026).
+   От 768 px — формула v1. Меняем только токен --page-padding, которым пользуется padding-global. */
+.main-wrapper.alyans-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.alyans-page { --page-padding: clamp(1rem, 4.7619vw, 5rem); }
+}
+
+/* Списки в карточках без браузерных точек и отступов */
+.alyans-page :is(.alyans-pains_list, .alyans-audience_grid, .alyans-program_list, .alyans-path_list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.alyans-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: преподавательница и вопросы (блок цены задаёт ту же ширину сам, layout wa-narrow) */
+.alyans-page .alyans-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+/* Кружок с иконкой (иконки Lucide, 20 px): серый на белой карточке, белый на сером фоне — с классом is-on-surface наоборот */
+.alyans-page .alyans-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+}
+.alyans-page .alyans-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+
+
+/* ---------- 1. Первый экран ----------
+   С 07.12.2026 по образцу тёмных первых экранов /teoriya-privyazannosti (стили оттуда, префикс .alyans-hero),
+   /sportivnaya-psihologiya и /psychiatry-for-psy: тёмное поле, текст слева, сцена из точек справа,
+   три крупные цифры над кнопками, факты строкой под карточкой.
+   Отличия от «Теории привязанности»: под заголовком вторая часть названия строкой мельче (.alyans-hero_subtitle),
+   сцена — «Разрыв и восстановление» (руки и нити, scene-dots.js), на компьютере она по центру по высоте,
+   а не внизу: фигурам не на чем стоять.
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px, плюс 1280 px для раскладки
+   «текст слева, сцена справа» (как на «Теории привязанности», согласовано Дарьей 04.12.2026). */
+.alyans-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-sub: #b9b4c4;       /* вторая часть названия: на #2b2334 7,4:1 */
+  --fld-head: #ffffff;      /* заголовок и цифры */
+  --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
+  --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (под ним анимация, правила Safari) */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  /* Цвета точек сцены — в scene-dots.js (DOT): руки светлые #e6e5eb, нити фиолетовые #a993f0 */
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.alyans-hero *, .alyans-hero *::before, .alyans-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как у /couples-therapy и /teoriya-privyazannosti */
+.alyans-page .alyans-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .alyans-page .alyans-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 64.0625rem) { .alyans-page .alyans-hero_component { padding-top: 1.5rem; } }
+
+.alyans-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.alyans-hero :where(ul) { list-style: none; }
+.alyans-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне и планшете сцена полосой сверху, текст под ней; на компьютере (от 1280 px) рядом.
+   Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.alyans-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.alyans-hero_art { position: relative; order: -1; height: 12rem; }
+/* Сцена из точек: холст на всю рамку сцены. Пропорция 1.7259 — как рамка box в scene-dots-data.js:
+   руками не менять, иначе точки растянутся. Телефон и планшет: сцена по центру полосы над текстом. */
+.alyans-hero_scene { position: absolute; left: 50%; bottom: 0.75rem; height: calc(100% - 1.75rem); aspect-ratio: 1.7259; translate: -50% 0; }
+.alyans-hero_dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+.alyans-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.alyans-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
+   может пройти анимация, а размытие поверх движущегося холста в Safari даёт фризы */
+.alyans-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок: на телефоне 32 px (как hero.css web-academy до 420 px), к 1280 px растёт до 44 px.
+   «Терапевтический» — 15 букв, поэтому заголовок не шире карточки и без переносов по слогам */
+.alyans-hero_title { max-width: 12em; font-size: calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem)); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); overflow-wrap: break-word; }
+/* Вторая часть названия — отдельной строкой, мельче и светлее: 20 → 24 → 28 px */
+.alyans-hero_subtitle { display: block; margin-top: 0.5rem; max-width: 22em; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--fld-sub); text-wrap: balance; }
+.alyans-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, академические часы, недели. Между ними тонкие линии */
+.alyans-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+/* На 375 px три цифры с подписями едва помещаются в карточку, поэтому поля между ними на телефоне уже, от 521 px шире */
+.alyans-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.5rem; border-left: 1px solid var(--fld-line); }
+.alyans-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.alyans-hero_keys li:last-child { padding-right: 0; }
+.alyans-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.alyans-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
+   Если в ряд не помещаются, встают друг под другом во всю ширину */
+.alyans-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.alyans-hero_button { flex: 1 1 13.75rem; }
+/* У полупрозрачной кнопки v1 есть размытие фона (blur 4px). Под ней может пройти анимация — размытие убираем
+   (правила Safari: никакого размытия поверх движущегося) */
+.alyans-hero .alyans-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.alyans-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Телефон и планшет: заголовок, описание, цифры, кнопки */
+.alyans-hero_head { order: 1; }
+.alyans-hero_lead { order: 2; }
+.alyans-hero_keys { order: 3; }
+.alyans-hero_buttons { order: 4; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.alyans-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.alyans-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.alyans-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Телефон: три цифры в одну строку. Подпись часов — «академ. часов», полное «академических» на 375 px не помещается.
+   На узких телефонах (до ~400 px) переносится «старт / обучения», а «академ. часов» держится одной строкой */
+@media (min-width: 24.0625rem) { .alyans-hero_keys li:nth-child(2) span { white-space: nowrap; } }
+/* Чип на телефоне: поля 8 px и трекинг −0.01em, как на «Теории привязанности» */
+@media (max-width: 32.5rem) {
+  .alyans-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+
+/* Большой телефон и узкий планшет: шире поля и промежутки */
+@media (min-width: 32.5625rem) {
+  .alyans-hero_art { height: 18rem; }
+  .alyans-hero_scene { bottom: 1rem; height: calc(100% - 2.5rem); }
+  .alyans-hero_keys li { padding: 0 0.875rem; }
+  .alyans-hero_keys li:first-child { padding-left: 0; }
+  .alyans-hero_keys li:last-child { padding-right: 0; }
+  .alyans-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .alyans-hero_subtitle { font-size: 1.5rem; }
+  .alyans-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .alyans-hero_card { border-radius: 1.75rem; }
+  .alyans-hero_art { height: 22rem; }
+  .alyans-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .alyans-hero_lead { font-size: 1.125rem; }
+  .alyans-hero_keys b { font-size: 2.25rem; }
+  .alyans-hero_keys li { padding: 0 1.75rem; }
+  .alyans-hero_keys li:first-child { padding-left: 0; }
+  .alyans-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Факты под карточкой с 1025 px в один ряд. Первый факт длиннее остальных, колонка у него шире,
+   иначе на 1280 px он переносится в четыре строки */
+@media (min-width: 64.0625rem) {
+  .alyans-hero_facts { grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+/* Компьютер от 1280 px: текст слева, сцена справа по центру по высоте.
+   Почему с 1280, а не с 1025: справа от текста сцене нужно место, на 1025–1279 px она съёживается в угол
+   (так же на «Теории привязанности», согласовано Дарьей 04.12.2026).
+   Колонка текста 58 % карточки, но не меньше 36rem (иначе кнопка «Посмотреть программу» переносится) и не больше 42rem.
+   Сцена занимает всё, что справа от текста (текст кончается на 37rem), за вычетом 1rem воздуха слева и справа,
+   но не шире 52rem */
+@media (min-width: 80rem) {
+  .alyans-hero_text, .alyans-hero_art { grid-area: 1 / 1; }
+  .alyans-hero_art { position: absolute; inset: 0; height: auto; pointer-events: none; }
+  .alyans-hero_scene { left: auto; right: 1rem; top: 50%; bottom: auto; height: auto; width: min(52rem, calc(100% - min(37rem, max(36rem, 58%)) - 2rem)); translate: 0 -50%; }
+  .alyans-hero_text { position: static; min-height: 40rem; max-width: min(42rem, max(36rem, 58%)); padding: 3rem 0 2.75rem 3rem; }
+  .alyans-hero_text > * { position: relative; z-index: 1; order: 0; }
+  /* Заголовок на компьютере по промо-шкале (text-size-hero): до 70 px на 1440, Medium, трекинг −0.04em */
+  .alyans-hero_title { font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); line-height: 0.95; letter-spacing: -0.04em; }
+  .alyans-hero_subtitle { margin-top: 0.75rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .alyans-hero_lead { margin-top: auto; font-size: 1.25rem; }
+  .alyans-hero_keys b { font-size: 2.5rem; }
+  .alyans-hero_buttons { max-width: 34rem; }
+}
+
+
+/* ---------- 2. Даже опытные психологи не всегда понимают… ----------
+   Слева белая карточка с пятью трудностями (пункты через тонкие линии, у каждого серый кружок с «?»),
+   справа тёмная плашка #2B2334 с выводом и белой кнопкой к форме. Столбиком, от 1025 px рядом.
+   Вывод и кнопка в плашке: текст сверху, кнопка прижата к низу. */
+.alyans-page .alyans-pains_grid { display: grid; gap: var(--card-grid-gap); }
+.alyans-page .alyans-pains_list {
+  display: grid;
+  padding: 0.25rem var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-pains_item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding-block: 0.875rem;
+}
+.alyans-page .alyans-pains_item + .alyans-pains_item { border-top: 1px solid var(--alyans-line); }
+.alyans-page .alyans-pains_item .body-text_component { --body-text-color: var(--color-text-primary); text-wrap: pretty; }
+.alyans-page .alyans-pains_answer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+}
+.alyans-page .alyans-pains_answer .content-heading_component { color: var(--color-text-on-dark); text-wrap: balance; }
+.alyans-page .alyans-pains_button { width: 100%; }
+@media (min-width: 32.5625rem) {
+  .alyans-page .alyans-pains_button { width: auto; align-self: flex-start; min-width: 20rem; }
+}
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-pains_grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .alyans-page .alyans-pains_list { padding-inline: 1.5rem; }
+  .alyans-page .alyans-pains_item { padding-block: 1rem; }
+  .alyans-page .alyans-pains_answer { padding: 1.5rem; }
+  .alyans-page .alyans-pains_button { width: 100%; min-width: 0; align-self: stretch; }
+}
+
+
+/* ---------- 3. Для кого этот курс ----------
+   Две белые карточки: кружок с иконкой, заголовок, пояснение. Столбиком, от 768 px рядом.
+   Карточки в ряд одной высоты: заголовок прижат к верху, пояснение к низу (правило Дарьи 05.11.2026). */
+.alyans-page .alyans-audience_grid { display: grid; gap: var(--card-grid-gap); }
+.alyans-page .alyans-audience_card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-audience_card .alyans-icon { margin-bottom: 0.5rem; }
+.alyans-page .alyans-audience_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.alyans-page .alyans-audience_card .body-text_component { max-width: 40rem; margin-top: auto; }
+@media (min-width: 48rem) {
+  .alyans-page .alyans-audience_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-audience_card { padding: 1.5rem; gap: 1rem; }
+}
+
+
+/* ---------- 4. Программа обучения ----------
+   Как на /couples-therapy: слева заголовок и время занятий (от 1025 px закреплены), справа модули белыми карточками:
+   подпись «Модуль 1» серым, название, абзац. Под модулями серая врезка-вывод с иконкой. */
+.alyans-page .alyans-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.alyans-page .alyans-program_body { display: grid; gap: var(--card-grid-gap); }
+.alyans-page .alyans-program_list { display: grid; gap: var(--card-grid-gap); }
+.alyans-page .alyans-program_module {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-program_head { display: grid; gap: 0.25rem; }
+.alyans-page .alyans-program_number { --body-text-color: var(--alyans-muted); }
+.alyans-page .alyans-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.alyans-page .alyans-program_module .body-text_component:not(.alyans-program_number) { max-width: 44rem; }
+/* Итоговое задание — та же карточка с тонкой рамкой, чтобы отличалась от модулей */
+.alyans-page .alyans-program_module.is-final { box-shadow: inset 0 0 0 1px var(--alyans-line); background: transparent; }
+.alyans-page .alyans-program_note {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-program_note-text { display: grid; gap: 0.25rem; }
+.alyans-page .alyans-program_note .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-program_layout .section-header_component { position: sticky; top: var(--alyans-sticky-top); }
+}
+
+
+/* ---------- 5. Ваш путь во время обучения ----------
+   Четыре шага карточками с номером в кружке. Телефон — столбиком, от 768 px два ряда по два, от 1025 px в ряд,
+   и между карточками тонкая горизонтальная линия на высоте номеров: она идёт под карточками и видна только
+   в промежутках между ними. Последний шаг — тёмная карточка #2B2334. Кнопка к форме под шагами. */
+.alyans-page .alyans-path_list { position: relative; display: grid; gap: var(--card-grid-gap); }
+.alyans-page .alyans-path_step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-path_number {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.alyans-page .alyans-path_step .content-heading_component { align-self: center; color: var(--color-text-primary); }
+.alyans-page .alyans-path_step .body-text_component { grid-column: 1 / -1; text-wrap: pretty; }
+.alyans-page .alyans-path_step.is-result { background: var(--color-surface-dark); --body-text-color: var(--alyans-on-dark-muted); }
+.alyans-page .alyans-path_step.is-result .content-heading_component { color: var(--color-text-on-dark); }
+.alyans-page .alyans-path_step.is-result .alyans-path_number { background: var(--alyans-dark-card); color: var(--color-text-on-dark); }
+.alyans-page .alyans-path_foot { display: flex; }
+.alyans-page .alyans-path_button { width: 100%; }
+@media (min-width: 32.5625rem) {
+  .alyans-page .alyans-path_button { width: auto; min-width: 20rem; }
+}
+/* От 768 px карточки в ряду одной высоты: номер и заголовок сверху, текст прижат к низу (правило Дарьи
+   для карточек в ряд). Поэтому карточка — колонка flex, а не сетка: в сетке margin-top: auto не прижимает */
+@media (min-width: 48rem) {
+  .alyans-page .alyans-path_list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alyans-page .alyans-path_step { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .alyans-page .alyans-path_step .content-heading_component { align-self: stretch; }
+  .alyans-page .alyans-path_step .body-text_component { align-self: stretch; margin-top: auto; }
+}
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-path_list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .alyans-page .alyans-path_list::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(1.5rem + 1.25rem);
+    border-top: 1px solid var(--alyans-line);
+  }
+  .alyans-page .alyans-path_step { padding: 1.5rem; }
+}
+
+
+/* ---------- 6. Автор и преподавательница ----------
+   Одна белая карточка по центру шириной 64rem. Фото вырезано на белом, поэтому кадр без подложки.
+   Телефон: фото сверху (не выше 20rem), под ним имя и регалии. От 768 px фото слева, текст справа, по центру по высоте. */
+.alyans-page .alyans-teacher_card {
+  display: grid;
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.alyans-page .alyans-teacher_photo {
+  display: block;
+  width: 100%;
+  max-width: 18rem;
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: 824 / 892;
+  object-fit: contain;
+}
+.alyans-page .alyans-teacher_text { display: grid; gap: 0.75rem; align-content: center; }
+.alyans-page .alyans-teacher_text .content-heading_component { color: var(--color-text-primary); }
+.alyans-page .alyans-teacher_text .body-text_component { max-width: 36rem; }
+/* От 768 px фото слева и стоит на нижнем крае карточки: плечи на снимке обрезаны, и висящий в воздухе обрез
+   выглядел случайным. Поэтому у фото отрицательное нижнее поле, равное полю карточки */
+@media (min-width: 48rem) {
+  .alyans-page .alyans-teacher_card { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 2rem; align-items: center; overflow: hidden; }
+  .alyans-page .alyans-teacher_photo { max-width: none; align-self: end; margin-bottom: calc(-1 * var(--card-padding)); }
+}
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-teacher_card { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2.5rem; padding: 1.5rem; }
+  .alyans-page .alyans-teacher_photo { margin-bottom: -1.5rem; }
+}
+
+
+/* ---------- 7. Документы: удостоверение и сертификат стопкой ----------
+   Как на /adhd-adult: белая плашка блока «Диплом», в ней рамка с постоянными пропорциями, которая вписывается в плашку
+   на любой ширине (container-type: size + cqw/cqh). Сертификат сзади справа сверху, удостоверение спереди слева снизу
+   с мягкой тенью. Можно править: проценты width/top у картинок, если понадобится сдвинуть документы. */
+.alyans-page .diploma_media { background: var(--color-surface-primary); }
+.alyans-page .alyans-docs {
+  position: absolute;
+  inset: var(--card-padding);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.alyans-page .alyans-docs_frame { position: relative; width: min(100cqw, 100cqh * 100 / 86); aspect-ratio: 100 / 86; }
+.alyans-page .alyans-docs_frame img { position: absolute; display: block; height: auto; }
+.alyans-page .alyans-docs_certificate { top: 0; right: 0; width: 60%; }
+.alyans-page .alyans-docs_license { bottom: 0; left: 0; width: 74%; filter: drop-shadow(0 0.5rem 1.25rem var(--alyans-docs-shadow)); }
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-docs { inset: 2rem; }
+}
+
+
+/* ---------- 8–11. Общие блоки: «Почему выбирают нас», цена, форма, вопросы ----------
+   «Почему выбирают нас» — academy.css (копия), форма — request-form.css (копия общего компонента, кладёт
+   request-form-sync.mjs), цена — стили внутри блока генератора. Здесь только шрифт и отступы блока цены
+   и вопросы-ответы на ролях v1 — как на /couples-therapy. */
+
+/* Блок цены приходит со своим шрифтом: Google Fonts price-sync.mjs убирает, а здесь блок переключается на шрифт v1 */
+.alyans-page .price-auto_component { font-family: var(--font-family-body); }
+/* Отступы блока цены — как у секций v1: сверху 0, снизу --section-space.
+   [data-layout] в селекторе — чтобы перебить стили блока, которые идут ниже по странице. */
+.alyans-page .price-auto_component[data-layout] { --pa-space-top: 0; --pa-space-bottom: var(--section-space); }
+
+/* Вопросы и ответы: белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа. */
+.alyans-page .alyans-faq_list { display: grid; gap: 0.5rem; }
+.alyans-page .alyans-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.alyans-page .alyans-faq_question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.alyans-page .alyans-faq_question::-webkit-details-marker { display: none; }
+.alyans-page .alyans-faq_question .content-heading_component { color: var(--color-text-primary); text-wrap: pretty; }
+.alyans-page .alyans-faq_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.alyans-page .alyans-faq_icon::before,
+.alyans-page .alyans-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.alyans-page .alyans-faq_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.alyans-page .alyans-faq_item[open] .alyans-faq_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .alyans-page .alyans-faq_question:hover .alyans-faq_icon { background: var(--alyans-line); }
+}
+.alyans-page .alyans-faq_answer { padding: 0 var(--card-padding) 1.25rem; }
+.alyans-page .alyans-faq_answer .body-text_component { max-width: 62ch; }
+.alyans-page .alyans-faq_answer a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 64.0625rem) {
+  .alyans-page .alyans-faq_question { padding: 1.25rem 1.5rem; }
+  .alyans-page .alyans-faq_answer { padding: 0 1.5rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alyans-page :is(.alyans-faq_icon, .alyans-faq_icon::before, .alyans-faq_icon::after) { transition: none; }
+}
+
+
+/* ---------- 12. Отступы общих компонентов: 16 px ----------
+   Как на /couples-therapy (правки Дарьи 18.11.2026): у «Почему выбирают нас» отступы от края 16 px на всех ширинах.
+   Файл компонента — копия утверждённого блока и не правится, поэтому отступ переопределён здесь через его
+   собственную переменную; селектор длиннее, чем в самом компоненте, чтобы победить его при любом порядке
+   подключения файлов (в Тильде порядок свой). */
+.alyans-page .alyans-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+</style>
