@@ -27,6 +27,7 @@
     <script src="./page.js" defer></script>
     <script src="./scene-dots-data.js" defer></script>
     <script src="./scene-dots.js" defer></script>
+    <script src="./program-scene.js" defer></script>
     <script src="./request-form.js" defer></script>
   </head>
   <body>
@@ -145,54 +146,65 @@
       </section>
 
       <!-- ========== 4. Программа обучения ==========
-           Как на /couples-therapy: слева заголовок и время занятий (на компьютере закреплены при прокрутке),
-           справа два модуля и итоговое задание белыми карточками, под ними вывод «Мы помогаем встроить навыки…».
+           Тёмный блок, как первый экран (вариант Б, выбран Дарьей 07.12.2026). Слева вкладки модулей, под ними пункты
+           выбранного модуля, справа сцена из точек в стиле первого экрана: у каждого модуля свой рисунок
+           (рисует program-scene.js). На телефоне: вкладки в ряд → сцена → название модуля и пункты.
+           Внизу вывод «Мы помогаем встроить навыки…».
            Время занятий — из расписания потока в CMS (data-cms="schedule-sentence"). На 07.12.2026 у апрельского
-           потока расписания в CMS нет, поэтому виден текст со старой страницы. -->
+           потока расписания в CMS нет, поэтому виден текст со старой страницы.
+           ✏️ Можно править тексты вкладок и пунктов. ⛔ Не менять id вкладок и панелей и атрибуты role/aria-*:
+           по ним работают вкладки и сцена. -->
       <section class="alyans-program_component section-spacing_component" id="program" aria-labelledby="program-heading">
         <div class="padding-global">
           <div class="container-xlarge">
-            <div class="alyans-program_layout section-layout_component is-responsive is-split">
+            <div class="alyans-program_card">
               <div class="section-header_component is-left is-responsive">
                 <h2 class="section-title_component is-left is-responsive" id="program-heading">Программа обучения</h2>
                 <p class="section-subtitle_component" data-cms="schedule-sentence">Занятия проходят по&nbsp;четвергам с&nbsp;14:00 до&nbsp;16:00</p>
               </div>
-              <div class="alyans-program_body">
-                <ol class="alyans-program_list">
-                  <li class="alyans-program_module">
-                    <div class="alyans-program_head"><p class="body-text_component is-compact alyans-program_number">Модуль 1</p><h3 class="content-heading_component is-card">Терапевтический альянс, критерии оценки и&nbsp;этапы формирования</h3></div>
+              <div class="alyans-program_layout" data-program-tabs>
+                <div class="alyans-program_side">
+                  <div class="alyans-program_tabs" role="tablist" aria-label="Модули программы" aria-orientation="vertical">
+                    <button class="alyans-program_tab" type="button" role="tab" id="program-tab-1" aria-controls="program-panel-1" aria-selected="true"><span class="body-text_component is-compact alyans-program_tab-label">Модуль 1</span><span class="content-heading_component is-compact alyans-program_tab-title">Терапевтический альянс, критерии оценки и&nbsp;этапы формирования</span></button>
+                    <button class="alyans-program_tab" type="button" role="tab" id="program-tab-2" aria-controls="program-panel-2" aria-selected="false" tabindex="-1"><span class="body-text_component is-compact alyans-program_tab-label">Модуль 2</span><span class="content-heading_component is-compact alyans-program_tab-title">Разрывы, восстановление и&nbsp;клиническое использование альянса</span></button>
+                    <button class="alyans-program_tab" type="button" role="tab" id="program-tab-3" aria-controls="program-panel-3" aria-selected="false" tabindex="-1"><span class="body-text_component is-compact alyans-program_tab-label">Итоговое задание</span><span class="content-heading_component is-compact alyans-program_tab-title">Контрольная точка</span></button>
+                  </div>
+                  <div class="alyans-program_panel" role="tabpanel" id="program-panel-1" aria-labelledby="program-tab-1">
+                    <h3 class="content-heading_component is-card alyans-program_panel-title">Терапевтический альянс, критерии оценки и&nbsp;этапы формирования</h3>
                     <ul class="alyans-program_topics">
                       <li class="body-text_component">Разберётесь, что делает терапевтический альянс одним из&nbsp;ключевых факторов эффективности терапии</li>
                       <li class="body-text_component">Научитесь оценивать качество контакта</li>
                       <li class="body-text_component">Поймёте этапы формирования рабочего альянса</li>
                       <li class="body-text_component">Научитесь замечать признаки нестабильности альянса</li>
                     </ul>
-                  </li>
-                  <li class="alyans-program_module">
-                    <div class="alyans-program_head"><p class="body-text_component is-compact alyans-program_number">Модуль 2</p><h3 class="content-heading_component is-card">Разрывы, восстановление и&nbsp;клиническое использование альянса</h3></div>
+                  </div>
+                  <div class="alyans-program_panel" role="tabpanel" id="program-panel-2" aria-labelledby="program-tab-2" hidden>
+                    <h3 class="content-heading_component is-card alyans-program_panel-title">Разрывы, восстановление и&nbsp;клиническое использование альянса</h3>
                     <ul class="alyans-program_topics">
                       <li class="body-text_component">Научитесь замечать и&nbsp;восстанавливать разрывы в&nbsp;отношениях с&nbsp;клиентом</li>
                       <li class="body-text_component">Будете использовать происходящее в&nbsp;терапевтическом взаимодействии как источник клинической информации</li>
                       <li class="body-text_component">Сможете опираться на&nbsp;него при&nbsp;принятии терапевтических решений</li>
                     </ul>
-                  </li>
-                  <li class="alyans-program_module is-final">
-                    <div class="alyans-program_head"><p class="body-text_component is-compact alyans-program_number">Контрольная точка</p><h3 class="content-heading_component is-card">Итоговое задание</h3></div>
+                  </div>
+                  <div class="alyans-program_panel" role="tabpanel" id="program-panel-3" aria-labelledby="program-tab-3" hidden>
+                    <h3 class="content-heading_component is-card alyans-program_panel-title">Итоговое задание</h3>
                     <p class="body-text_component">Проанализируете клинический кейс с&nbsp;точки зрения терапевтического альянса:</p>
                     <ul class="alyans-program_topics">
                       <li class="body-text_component">определите этап его формирования;</li>
                       <li class="body-text_component">распознаете возможные разрывы;</li>
                       <li class="body-text_component">предложите стратегии их&nbsp;восстановления, используя отношения с&nbsp;клиентом как источник информации для&nbsp;дальнейшей работы.</li>
                     </ul>
-                  </li>
-                </ol>
-                <!-- Вывод под программой: серая врезка с иконкой (Lucide «target») -->
-                <div class="alyans-program_note">
-                  <span class="alyans-icon is-on-surface" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
-                  <div class="alyans-program_note-text">
-                    <p class="content-heading_component is-card">Мы помогаем встроить навыки в&nbsp;реальную практику</p>
-                    <p class="body-text_component">А&nbsp;не&nbsp;просто рассказываем о&nbsp;терапевтическом альянсе</p>
                   </div>
+                </div>
+                <!-- Сцена из точек: холст ставит program-scene.js. Картинка декоративная, для скринридера скрыта -->
+                <div class="alyans-program_stage" aria-hidden="true"><div class="alyans-program_scene" data-program-scene></div></div>
+              </div>
+              <!-- Вывод под программой: врезка с иконкой (Lucide «target») -->
+              <div class="alyans-program_note">
+                <span class="alyans-program_note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+                <div class="alyans-program_note-text">
+                  <p class="content-heading_component is-card">Мы помогаем встроить навыки в&nbsp;реальную практику</p>
+                  <p class="body-text_component">А&nbsp;не&nbsp;просто рассказываем о&nbsp;терапевтическом альянсе</p>
                 </div>
               </div>
             </div>

@@ -30,6 +30,11 @@
   --alyans-on-dark-muted: #b9b4c4;      /* текст на тёмной плашке #2b2334: 7,4:1 */
   --alyans-dark-card: rgb(255 255 255 / 8%); /* кружок с номером на тёмной карточке */
   --alyans-docs-shadow: rgb(43 35 52 / 18%); /* тень удостоверения поверх сертификата (раздел 7) */
+  /* Тёмный блок программы (раздел 4): фон и текст из v1 (--color-surface-dark, --color-text-on-dark*) */
+  --alyans-dark-plate: #38303f;         /* плашка вкладок и врезка: белый 6 % поверх #2b2334, но сплошной (правила Safari) */
+  --alyans-dark-plate-hover: #433a4b;   /* вкладка под курсором */
+  --alyans-dark-mark: rgb(255 255 255 / 35%); /* точки-маркеры пунктов на тёмном */
+  --alyans-thread: #a993f0;             /* фиолетовый нитей сцены и иконки врезки, как у первого экрана */
 }
 
 /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна и отступ при переходе по якорю:
@@ -51,7 +56,7 @@
 }
 
 /* Списки в карточках без браузерных точек и отступов */
-.alyans-page :is(.alyans-pains_list, .alyans-audience_grid, .alyans-program_list, .alyans-program_topics, .alyans-path_list) {
+.alyans-page :is(.alyans-pains_list, .alyans-audience_grid, .alyans-program_topics, .alyans-path_list) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -284,28 +289,74 @@
 
 
 /* ---------- 4. Программа обучения ----------
-   Как на /couples-therapy: слева заголовок и время занятий (от 1025 px закреплены), справа модули белыми карточками:
-   подпись «Модуль 1» серым, название, пункты с серыми точками (как на /couples-therapy; просьба Дарьи 07.12.2026:
-   разбить сплошной текст на пункты). В итоговом задании над пунктами вводная фраза. Под модулями серая врезка-вывод. */
-.alyans-page .alyans-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
-.alyans-page .alyans-program_body { display: grid; gap: var(--card-grid-gap); }
-.alyans-page .alyans-program_list { display: grid; gap: var(--card-grid-gap); }
-.alyans-page .alyans-program_module {
+   Тёмная карточка, как первый экран (вариант Б, выбран Дарьей 07.12.2026). Сверху заголовок и время занятий.
+   Ниже слева вкладки модулей и пункты выбранного модуля, справа сцена из точек (рисует program-scene.js).
+   Внизу врезка-вывод. Вкладки и сцена работают из program-scene.js; без скрипта видна первая вкладка.
+   Телефон и планшет (до 1024 px): три вкладки в ряд, в них только подпись («Итоговое задание» в две строки),
+   под ними сцена, потом название модуля и пункты. От 1025 px вкладки столбиком с названиями, сцена справа.
+   Выбранная вкладка на тёмном белая (на светлом была бы тёмной). НЕЛЬЗЯ: красить выбранную вкладку в фиолетовый (правило v1). */
+.alyans-page .alyans-program_card {
+  --body-text-color: var(--color-text-on-dark-muted);
+  --section-subtitle-color: var(--alyans-on-dark-muted);
   display: grid;
-  align-content: start;
-  gap: 0.75rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-primary);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
 }
-.alyans-page .alyans-program_head { display: grid; gap: 0.25rem; }
-.alyans-page .alyans-program_number { --body-text-color: var(--alyans-muted); }
-.alyans-page .alyans-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
-.alyans-page .alyans-program_module .body-text_component:not(.alyans-program_number) { max-width: 44rem; }
-/* Пункты модуля: столбиком, между пунктами 8 px */
+.alyans-page .alyans-program_layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+/* До 1024 px обёртка левой колонки «прозрачная»: вкладки, сцена и пункты встают в общий столбик в нужном порядке */
+.alyans-page .alyans-program_side { display: contents; }
+.alyans-page .alyans-program_tabs { order: 1; }
+.alyans-page .alyans-program_stage { order: 2; }
+.alyans-page .alyans-program_panel { order: 3; }
+
+/* Вкладки: плашка чуть светлее фона, выбранная вкладка белая */
+.alyans-page .alyans-program_tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: calc(var(--radius-card, 0.75rem) + 0.25rem);
+  background: var(--alyans-dark-plate);
+}
+.alyans-page .alyans-program_tab {
+  --body-text-color: var(--alyans-on-dark-muted);
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.625rem 0.375rem;
+  border: 0;
+  border-radius: var(--radius-card, 0.75rem);
+  background: transparent;
+  color: var(--color-text-on-dark);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--transition-site, 180ms ease), color var(--transition-site, 180ms ease);
+}
+.alyans-page .alyans-program_tab-title { display: none; text-wrap: pretty; }
+.alyans-page .alyans-program_tab[aria-selected="true"] { --body-text-color: var(--color-text-primary); background: var(--color-surface-primary); color: var(--color-text-primary); }
+.alyans-page .alyans-program_tab:focus-visible { outline: 2px solid var(--color-text-on-dark); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .alyans-page .alyans-program_tab:not([aria-selected="true"]):hover { background: var(--alyans-dark-plate-hover); }
+}
+
+/* Пункты выбранного модуля. Новая панель проявляется снизу вверх (класс is-entering ставит скрипт) */
+.alyans-page .alyans-program_panel { display: grid; align-content: start; gap: 0.75rem; min-width: 0; }
+.alyans-page .alyans-program_panel[hidden] { display: none; }
+.alyans-page .alyans-program_panel.is-entering { animation: alyans-program-in 360ms ease both; }
+@keyframes alyans-program-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+.alyans-page .alyans-program_panel-title { text-wrap: balance; }
+.alyans-page .alyans-program_panel .body-text_component { max-width: 40rem; }
+/* Пункты: столбиком, между пунктами 8 px, маркер — светлая точка на высоте первой строки */
 .alyans-page .alyans-program_topics { display: grid; gap: 0.5rem; }
 .alyans-page .alyans-program_topics li { position: relative; padding-left: 1rem; }
-/* Маркер пункта — маленькая серая точка на высоте первой строки, как на /couples-therapy */
 .alyans-page .alyans-program_topics li::before {
   content: "";
   position: absolute;
@@ -314,23 +365,49 @@
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background: var(--alyans-line);
+  background: var(--alyans-dark-mark);
 }
-/* Итоговое задание — та же карточка с тонкой рамкой, чтобы отличалась от модулей */
-.alyans-page .alyans-program_module.is-final { box-shadow: inset 0 0 0 1px var(--alyans-line); background: transparent; }
+
+/* Сцена из точек. ⛔ Пропорцию 3:2 не менять: в ней нарисованы сцены в program-scene.js */
+.alyans-page .alyans-program_stage { display: grid; place-items: center; min-width: 0; }
+.alyans-page .alyans-program_scene { position: relative; width: 100%; max-width: 30rem; aspect-ratio: 3 / 2; }
+.alyans-page .alyans-program_scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Врезка-вывод: иконка-мишень фиолетовая, текст светлый */
 .alyans-page .alyans-program_note {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.875rem;
   align-items: center;
   padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-primary);
+  border-radius: var(--radius-card, 0.75rem);
+  background: var(--alyans-dark-plate);
 }
+.alyans-page .alyans-program_note-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--alyans-thread); }
+.alyans-page .alyans-program_note-icon svg { display: block; width: 1.75rem; height: 1.75rem; }
 .alyans-page .alyans-program_note-text { display: grid; gap: 0.25rem; }
-.alyans-page .alyans-program_note .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.alyans-page .alyans-program_note .content-heading_component { text-wrap: balance; }
+
+/* Планшет: поля карточки 40 px */
+@media (min-width: 48rem) {
+  .alyans-page .alyans-program_card { gap: 2.5rem; padding: 2.5rem; border-radius: 1.75rem; }
+}
+/* Компьютер: слева вкладки столбиком с названиями и под ними пункты, справа сцена. Название модуля
+   уже во вкладке, над пунктами его не повторяем (для скринридера панель подписана вкладкой) */
 @media (min-width: 64.0625rem) {
-  .alyans-page .alyans-program_layout .section-header_component { position: sticky; top: var(--alyans-sticky-top); }
+  .alyans-page .alyans-program_card { padding: 3.5rem; }
+  .alyans-page .alyans-program_layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: center; }
+  .alyans-page .alyans-program_side { display: grid; gap: 2rem; align-content: start; }
+  .alyans-page .alyans-program_tabs { display: flex; flex-direction: column; }
+  .alyans-page .alyans-program_tab { padding: 1rem 1.25rem; text-align: left; }
+  .alyans-page .alyans-program_tab-title { display: block; }
+  .alyans-page .alyans-program_panel { padding-inline: 0.25rem; }
+  .alyans-page .alyans-program_panel-title { display: none; }
+  .alyans-page .alyans-program_scene { max-width: 36rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alyans-page .alyans-program_panel.is-entering { animation: none; }
+  .alyans-page .alyans-program_tab { transition: none; }
 }
 
 

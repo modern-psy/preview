@@ -3,7 +3,8 @@
 // Запуск из apps/preview: node terapevticheskiy-alyans/build-tilda.mjs
 // Перед сборкой обновить цены: node terapevticheskiy-alyans/price-sync.mjs (снимок цен вшивается в блок цены).
 // Вход: index.html, page.css, page.js (их и правим), academy.css, diploma.css, request-form.css и request-form.js
-// (копии общих компонентов), scene-dots.js и scene-dots-data.js (сцена первого экрана, данные собирает скрипт из README).
+// (копии общих компонентов), scene-dots.js и scene-dots-data.js (сцена первого экрана, данные собирает скрипт из README),
+// program-scene.js (вкладки программы и сцена из точек рядом с ними).
 // Выход: tilda/*.html, tilda/preview.html, tilda/manifest.json.
 // Файлы в tilda/ руками не править: при следующей сборке они перезапишутся.
 import fs from 'node:fs/promises';
@@ -26,7 +27,9 @@ const js = await read('page.js');
 // Сцена первого экрана из точек: данные и движок идут вместе отдельным T123 после скрипта страницы
 const sceneData = await read('scene-dots-data.js');
 const sceneJs = await read('scene-dots.js');
-new Function(sceneData); new Function(sceneJs);
+// Вкладки программы и её сцена из точек: идут в тот же блок, что и сцена первого экрана
+const programJs = await read('program-scene.js');
+new Function(sceneData); new Function(sceneJs); new Function(programJs);
 // Форма заявки: копия общего компонента Академии (её кладёт request-form-sync.mjs). Стили идут внутри блока секции signup,
 // скрипт отдельным T123 после блока с формой Тильды. Якорь секции формы — form: на него ведут кнопки страницы.
 const requestFormCss = await read('request-form.css');
@@ -40,7 +43,7 @@ const requestFormJsTilda = stripComments(requestFormJs).trim();
 new Function(requestFormJsTilda);
 
 // Картинки должны быть с CDN: локальные файлы в Тильду не переносятся.
-const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|academy|diploma|request-form|scene-dots|scene-dots-data)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
+const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|academy|diploma|request-form|scene-dots|scene-dots-data|program-scene)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
 if (local.length) throw new Error(`Локальные файлы: ${local.map(m => m[1] || m[0]).join(', ')}. Нужны ссылки на CDN (S3).`);
 
 // Содержимое <main>. Блок цены (между метками price) — готовый блок генератора, идёт отдельным T123 как есть.
@@ -55,7 +58,7 @@ const titles = {
   hero: 'Первый экран (старт и часы из CMS, сцена из точек рисует блок scene)',
   pains: 'Даже опытные психологи не всегда понимают…',
   audience: 'Для кого этот курс',
-  program: 'Программа обучения (время занятий из CMS)',
+  program: 'Программа обучения: вкладки модулей и сцена из точек (время занятий из CMS; вкладки и сцену оживляет блок scene)',
   path: 'Ваш путь во время обучения',
   teacher: 'Автор и преподавательница',
   certificate: 'Документы после окончания обучения, со стилями общего блока «Диплом»',
@@ -106,9 +109,11 @@ await write('scripts', `<!-- СКРИПТ СТРАНИЦЫ. После всех 
 // 4. Скрипт формы заявки: после блока с формой Тильды и после скрипта страницы, без комментариев.
 await write('request-form', `<!-- СКРИПТ ФОРМЫ ЗАЯВКИ (общий компонент request-form). После блока с формой Тильды, сразу за скриптом страницы. -->\n<script>\n${requestFormJsTilda}\n</script>\n`, 'Скрипт формы заявки', 'FOOTER');
 
-// 4а. Сцена первого экрана: точки рук и нитей (scene-dots-data.js) и движок (scene-dots.js), без внешних файлов.
-//     Холст встаёт в [data-scene] первого экрана, поэтому блок — после всех секций.
-await write('scene', `<!-- СЦЕНА ПЕРВОГО ЭКРАНА «Разрыв и восстановление» (точки на холсте). После скриптов страницы и формы. -->\n<script>\n${sceneData.trim()}\n</script>\n<script>\n(() => {\nconst init = () => {\n${sceneJs.trim()}\n};\nif (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});\nelse init();\n})();\n</script>\n`, 'Сцена первого экрана (руки и нити из точек)', 'FOOTER');
+// 4а. Сцены из точек: первый экран (данные scene-dots-data.js и движок scene-dots.js) и программа (program-scene.js:
+//     вкладки модулей и сцена рядом с ними), без внешних файлов. Холсты встают в [data-scene] первого экрана
+//     и [data-program-scene] программы, поэтому блок — после всех секций.
+const onReady = code => `<script>\n(() => {\nconst init = () => {\n${code.trim()}\n};\nif (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});\nelse init();\n})();\n</script>\n`;
+await write('scene', `<!-- СЦЕНЫ ИЗ ТОЧЕК: первый экран «Разрыв и восстановление», вкладки и сцена программы. После скриптов страницы и формы. -->\n<script>\n${sceneData.trim()}\n</script>\n${onReady(sceneJs)}${onReady(programJs)}`, 'Сцены из точек: первый экран и программа (с вкладками)', 'FOOTER');
 
 // 5. Микроразметка: курс (из генератора цен, блок цены переписывает в ней потоки и цены) и FAQ.
 //    Организация размечена внутри курса (provider), отдельный блок организации в пакет не идёт.
