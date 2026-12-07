@@ -47,7 +47,7 @@
 }
 
 /* Списки в карточках без браузерных точек и отступов */
-.alyans-page :is(.alyans-pains_list, .alyans-audience_grid, .alyans-program_list, .alyans-path_list) {
+.alyans-page :is(.alyans-pains_list, .alyans-audience_grid, .alyans-program_list, .alyans-program_topics, .alyans-path_list) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -281,7 +281,8 @@
 
 /* ---------- 4. Программа обучения ----------
    Как на /couples-therapy: слева заголовок и время занятий (от 1025 px закреплены), справа модули белыми карточками:
-   подпись «Модуль 1» серым, название, абзац. Под модулями серая врезка-вывод с иконкой. */
+   подпись «Модуль 1» серым, название, пункты с серыми точками (как на /couples-therapy; просьба Дарьи 07.12.2026:
+   разбить сплошной текст на пункты). В итоговом задании над пунктами вводная фраза. Под модулями серая врезка-вывод. */
 .alyans-page .alyans-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
 .alyans-page .alyans-program_body { display: grid; gap: var(--card-grid-gap); }
 .alyans-page .alyans-program_list { display: grid; gap: var(--card-grid-gap); }
@@ -297,6 +298,20 @@
 .alyans-page .alyans-program_number { --body-text-color: var(--alyans-muted); }
 .alyans-page .alyans-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
 .alyans-page .alyans-program_module .body-text_component:not(.alyans-program_number) { max-width: 44rem; }
+/* Пункты модуля: столбиком, между пунктами 8 px */
+.alyans-page .alyans-program_topics { display: grid; gap: 0.5rem; }
+.alyans-page .alyans-program_topics li { position: relative; padding-left: 1rem; }
+/* Маркер пункта — маленькая серая точка на высоте первой строки, как на /couples-therapy */
+.alyans-page .alyans-program_topics li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.6em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--alyans-line);
+}
 /* Итоговое задание — та же карточка с тонкой рамкой, чтобы отличалась от модулей */
 .alyans-page .alyans-program_module.is-final { box-shadow: inset 0 0 0 1px var(--alyans-line); background: transparent; }
 .alyans-page .alyans-program_note {
