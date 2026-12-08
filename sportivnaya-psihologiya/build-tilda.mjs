@@ -23,6 +23,8 @@ const css = await read('page.css');
 const academyCss = await read('academy.css');
 // Стили общего блока «Диплом» (копия web-academy/shared/academy/diploma.css): идут внутри блока секции diploma.
 const diplomaCss = await read('diploma.css');
+// Стили блока «Кем вы станете» (карта профессии): идут внутри блока секции career, общий блок стилей почти у лимита.
+const careerCss = await read('career.css');
 const js = await read('page.js');
 // Формы (заявка на курс и мини-курс): копия общего компонента Академии (её кладёт request-form-sync.mjs).
 // Стили компонента идут внутри блока free-course: там на странице первая из двух форм. Скрипт отдельным T123 в конце.
@@ -37,7 +39,7 @@ const requestFormJsTilda = stripComments(requestFormJs).trim();
 new Function(requestFormJsTilda);
 
 // Картинки должны быть с CDN: локальные файлы в Тильду не переносятся.
-const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|academy|diploma|request-form)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
+const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|academy|diploma|career|request-form)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + careerCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
 if (local.length) throw new Error(`Локальные файлы: ${local.map(m => m[1] || m[0]).join(', ')}. Нужны ссылки на CDN (S3).`);
 
 // Содержимое <main>. Блок цены (между метками price) — готовый блок генератора, идёт отдельным T123 как есть.
@@ -53,6 +55,7 @@ const titles = {
   trust: 'Строка доверия: бегущая лента из пяти плашек',
   niche: 'Уникальность ниши: четыре тезиса',
   audience: 'Кому подходит курс и оценки на отзовиках',
+  career: 'Кем вы станете: карта новой профессии, со стилями блока (career.css)',
   result: 'Что изменится в вашей работе: было и стало',
   practice: 'Как устроено обучение: 70 % практики',
   program: 'Программа курса, девять модулей (часы и время практик из CMS)',
@@ -95,7 +98,7 @@ for (const markup of sections) {
     // Блок цены из генератора: свои стили и скрипт внутри, цены из CMS. Обёртка .sport-page переключает его на шрифт v1.
     await write('price', `<!-- БЛОК ЦЕНЫ ИЗ CMS (генератор apps/preview/pricing, курс sportivnaya-psihologiya). Отдельный T123 перед формой.\n     Собирает price-sync.mjs, руками не править. Скрипт сам берёт свежие цены и обновляет микроразметку курса. -->\n${wrap('price', `\n${priceBlock}\n`)}`, 'Стоимость обучения (блок цены из CMS)', 'BODY');
   }
-  const style = id === 'academy' ? `<style>\n${academyCss.trim()}\n</style>\n` : id === 'diploma' ? `<style>\n${diplomaCss.trim()}\n</style>\n` : id === 'free-course' ? `<style>\n${requestFormCss.trim()}\n</style>\n` : '';
+  const style = id === 'academy' ? `<style>\n${academyCss.trim()}\n</style>\n` : id === 'diploma' ? `<style>\n${diplomaCss.trim()}\n</style>\n` : id === 'career' ? `<style>\n${careerCss.trim()}\n</style>\n` : id === 'free-course' ? `<style>\n${requestFormCss.trim()}\n</style>\n` : '';
   await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${style}${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
 }
 

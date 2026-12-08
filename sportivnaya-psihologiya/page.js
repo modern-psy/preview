@@ -335,3 +335,12 @@
   resize();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 })();
+
+/* ---------- Карта профессии (#career): кольца не крутятся, пока блок не на экране ----------
+   Правила Safari: бесконечная анимация за экраном тратит батарею. Класс is-offscreen ставит её на паузу (career.css). */
+(() => {
+  const plate = document.querySelector('[data-career]');
+  if (!plate || !('IntersectionObserver' in window)) return;
+  plate.classList.add('is-offscreen');
+  new IntersectionObserver(entries => plate.classList.toggle('is-offscreen', !entries[0].isIntersecting)).observe(plate);
+})();
