@@ -324,6 +324,75 @@
   .sport-page .sport-niche_item .body-text_component { max-width: 36rem; }
 }
 
+/* Диаграмма hh.индекса внизу блока «Рынок растёт» (08.12.2026).
+   Столбики — обычные блоки, высота пропорциональна числу из style="--bar: …", столбик со значением 9 занимает всю высоту.
+   Прошлые годы серые, текущий тёмный (фиолетовый на странице по минимуму). Анимации нет. */
+.sport-page .sport-niche_chart {
+  order: 4;
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--sport-line-soft);
+  --chart-h: 13rem;
+}
+.sport-page .sport-niche_chart-text { display: grid; gap: 0.75rem; align-content: start; }
+.sport-page .sport-niche_chart-text p { margin: 0; }
+.sport-page .sport-niche_chart-lead { font-size: max(1.25rem, var(--sport-showcase-size)); font-weight: 500; line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.sport-page .sport-niche_chart-title { margin-top: 0.5rem !important; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--color-text-primary); }
+.sport-page .sport-niche_chart-note,
+.sport-page .sport-niche_chart-source { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); text-wrap: pretty; }
+.sport-page .sport-niche_chart-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.sport-page .sport-niche_bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sport-page .sport-niche_bar { display: flex; flex-direction: column; gap: 0.5rem; }
+.sport-page .sport-niche_bar-year { order: 2; font-size: 1rem; line-height: 1; color: var(--color-text-secondary); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.sport-page .sport-niche_bar-plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--chart-h);
+  border-bottom: 1px solid var(--sport-line);
+}
+.sport-page .sport-niche_bar-value { font-size: 1.5rem; font-weight: 500; line-height: 1; color: var(--color-text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.sport-page .sport-niche_bar-fill {
+  display: block;
+  width: 100%;
+  max-width: 6rem;
+  height: calc((var(--chart-h) - 2.5rem) * var(--bar) / 9);
+  max-height: calc(var(--chart-h) - 2.5rem);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--sport-line);
+}
+.sport-page .sport-niche_bar.is-current .sport-niche_bar-fill { background: var(--color-surface-dark); }
+.sport-page .sport-niche_bar.is-current .sport-niche_bar-year { color: var(--color-text-primary); font-weight: 500; }
+@media (min-width: 48rem) {
+  .sport-page .sport-niche_chart { --chart-h: 15rem; padding-top: 2rem; }
+  .sport-page .sport-niche_bar-value { font-size: 2rem; }
+}
+@media (min-width: 64.0625rem) {
+  /* Слева вывод и пояснение, справа столбики; источник под текстом, на уровне подписей лет */
+  .sport-page .sport-niche_chart {
+    --chart-h: 17rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "text bars" "source bars";
+    column-gap: 4rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+  }
+  .sport-page .sport-niche_chart-text { grid-area: text; max-width: 32rem; }
+  .sport-page .sport-niche_bars { grid-area: bars; gap: 2rem; }
+  .sport-page .sport-niche_chart-source { grid-area: source; align-self: end; }
+}
+
 
 /* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
    Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
