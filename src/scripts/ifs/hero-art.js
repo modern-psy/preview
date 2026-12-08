@@ -13,7 +13,7 @@
    Свечения нет: на тёмном фоне оно выглядит грязным (правка Дарьи 03.12). Точки мелкие, плотные и разного размера,
    чтобы линии рисунка читались. Рисует только пока карточка на экране и вкладка открыта;
    при «уменьшить движение» — одна поза «держит за руку». Анимируется только холст (без фильтров и размытия),
-   правила Safari соблюдены. От 1280 px рисунок стоит над плашкой лекции (она в правом нижнем углу). Здесь же пауза дорожки звука в плашке лекции, пока первый экран за экраном (is-offscreen).
+   правила Safari соблюдены. Класс is-offscreen на первом экране ставится, пока он за экраном.
 
    ✏️ Можно править: HOLDS (сколько секунд стоит каждая поза), MOVE (сколько длится переход), R (размер точек: компьютер, планшет, телефон). */
 
@@ -96,11 +96,8 @@ document.querySelectorAll('[data-hero-parts]').forEach(art => {
     const small = !wide && W < 600;
     d = small ? meetingSm : meetingLg; rBase = small ? R.sm : wide ? R.lg : R.md;
     const free = W - textR - 48;
-    /* от 1280 px в правом нижнем углу стоит плашка лекции: рисунок занимает поле над ней */
-    const pr = card.querySelector('.ifsv-hero_promo');
-    const promo = wide && pr && getComputedStyle(pr).position === 'absolute' ? pr : null;
     const top = wide ? H * 0.07 : H * 0.05;
-    const bottom = promo ? promo.getBoundingClientRect().top - r.top - 28 : wide ? H * 0.93 : H * 0.95;
+    const bottom = wide ? H * 0.93 : H * 0.95;
     const cx = wide ? textR + 24 + free / 2 : W / 2, cy = (top + bottom) / 2;
     const boxW = wide ? free * 0.94 : W * 0.92, boxH = bottom - top;
     sc = Math.min(boxW / d.w, boxH / d.h);
