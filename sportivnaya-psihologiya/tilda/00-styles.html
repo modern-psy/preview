@@ -547,122 +547,14 @@
 }
 
 
-/* ---------- 6. Как устроено обучение ----------
-   Тёмная плашка #2B2334, внутри бенто из шести карточек с SVG-анимациями (референс Дарьи 25.11.2026).
-   Раскладка: телефон — столбиком; планшет — по две, карточка практикума на всю ширину;
-   от 1025 px два ряда по три, в верхнем средняя карточка шире (сетка из 30 колонок: 9 / 12 / 9 и 10 / 10 / 10).
-   Анимации облегчены под Safari: только transform, opacity и stroke-dashoffset на маленьких SVG,
-   без фильтров и размытия. Класс is-offscreen (page.js) ставит всё на паузу, когда блок не на экране;
-   при «уменьшить движение» анимаций нет, кольцо сразу показывает 80 %.
-   Фиолетовый — только сигнал в анимациях и одна плашка-акцент, как и раньше по минимуму. */
-.sport-page .sport-practice_plate {
-  display: grid;
-  gap: 2rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-dark);
-  color: var(--color-text-on-dark);
-  --body-text-color: var(--sport-on-dark-muted);
-  --section-subtitle-color: var(--sport-on-dark-muted);
-}
-.sport-page .sport-practice_plate .section-title_component { color: var(--color-text-on-dark); }
-/* Поля плашки как у блока мини-курса (24 · 32 · 40 px), заголовок и подзаголовок по центру (правка Дарьи 25.11.2026) */
-.sport-page .sport-practice_plate { padding: 1.5rem; }
-.sport-page .sport-practice_plate > .section-header_component { justify-items: center; align-items: center; text-align: center; margin-inline: auto; }
-.sport-page .sport-practice_plate > .section-header_component :is(.section-title_component, .section-subtitle_component) { text-align: center; margin-inline: auto; }
-.sport-page .sport-practice_plate .section-subtitle_component { max-width: 40rem; }
-@media (min-width: 48rem) { .sport-page .sport-practice_plate { padding: 2rem; } }
-@media (min-width: 64.0625rem) { .sport-page .sport-practice_plate { padding: 2.5rem; } }
-.sport-page .sport-practice_bento { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
-.sport-page .sport-practice_card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 16rem;
-  padding: var(--card-padding);
-  overflow: hidden;
-  border-radius: 1rem;
-  background: var(--sport-dark-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
-}
-.sport-page .sport-practice_card .content-heading_component { color: var(--color-text-on-dark); text-align: center; text-wrap: balance; max-width: 30rem; margin-inline: auto; }
-/* Картинка карточки занимает всё оставшееся место и центрируется */
-.sport-page .sport-practice_visual { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; color: #fff; }
-.sport-page .sport-practice_svg { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
-.sport-page .is-workshop .sport-practice_svg { max-width: 28rem; }
-.sport-page .is-lecture .sport-practice_svg { max-width: 24rem; }
-.sport-page .sport-practice_svg.is-ring { max-width: 10rem; }
-.sport-page .sport-practice_svg text { font-family: var(--font-family-body); }
-/* Окно документа уходит за нижний край карточки, как в референсе */
-.sport-page .sport-practice_visual.is-bottom { place-items: end center; margin-bottom: calc(-1 * var(--card-padding)); }
-/* Лента форматов: на всю ширину карточки, без полей, высота фиксирована, лишнее обрезается */
-.sport-page .sport-practice_visual.is-belt { margin-inline: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); min-height: 11rem; }
-.sport-page .sport-practice_visual.is-belt .sport-practice_svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-/* Список форматов для скринридера: на экране его заменяет лента */
-.sport-page .sport-practice_sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-/* Анимации. transform-box: fill-box — чтобы масштаб шёл от центра самой фигуры, а не от угла SVG */
-.sport-page .sport-practice_pulse { transform-box: fill-box; transform-origin: center; animation: sport-practice-pulse 2.4s ease-out infinite; }
-@keyframes sport-practice-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
-.sport-page .sport-practice_signal path { stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: sport-practice-signal 2.8s linear infinite; }
-.sport-page .sport-practice_signal path:nth-child(2) { animation-delay: 0.35s; }
-.sport-page .sport-practice_signal path:nth-child(3) { animation-delay: 0.7s; }
-@keyframes sport-practice-signal { 0% { stroke-dashoffset: 18; opacity: 1; } 70% { stroke-dashoffset: -100; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+/* ---------- 6. Как будет проходить обучение ----------
+   Стили блока с 08.12.2026 в отдельном файле practice.css (в Тильде идут внутри T123 секции practice).
+   Здесь осталась только звёздочка-искра: её же использует блок преподавателей. */
 .sport-page .sport-practice_spark { transform-box: fill-box; transform-origin: center; animation: sport-practice-spark 3s ease-in-out infinite; }
 .sport-page .sport-practice_spark.is-late { animation-delay: 1.5s; }
 @keyframes sport-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
-.sport-page .sport-practice_lines rect { transform-box: fill-box; transform-origin: left center; animation: sport-practice-line 6s ease-in-out infinite; }
-.sport-page .sport-practice_lines rect:nth-child(2) { animation-delay: 0.4s; }
-.sport-page .sport-practice_lines rect:nth-child(3) { animation-delay: 0.8s; }
-.sport-page .sport-practice_lines rect:nth-child(4) { animation-delay: 1.2s; }
-@keyframes sport-practice-line { 0% { transform: scaleX(0); } 20%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-.sport-page .sport-practice_stamp { transform-box: fill-box; transform-origin: center; animation: sport-practice-stamp 6s ease-in-out infinite; }
-@keyframes sport-practice-stamp { 0%, 30% { opacity: 0; transform: scale(0.6); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
-/* Кольцо 80 %: заполняется один раз, когда карточка попадает на экран (page.js ставит is-visible) */
-.sport-page .sport-practice_progress { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.sport-page [data-practice].is-visible .sport-practice_progress { stroke-dashoffset: 20; }
-/* Пауза, пока блок за экраном */
-.sport-page [data-practice].is-offscreen :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_spark, .sport-practice_lines rect, .sport-practice_stamp) { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .sport-page :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_spark, .sport-practice_lines rect, .sport-practice_stamp) { animation: none; }
-  .sport-page .sport-practice_signal { display: none; }
-  .sport-page .sport-practice_progress { transition: none; stroke-dashoffset: 20; }
-}
+@media (prefers-reduced-motion: reduce) { .sport-page .sport-practice_spark { animation: none; } }
 
-@media (min-width: 32.5625rem) {
-}
-@media (min-width: 48rem) {
-  .sport-page .sport-practice_plate { gap: 2.5rem; }
-  .sport-page .sport-practice_bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Планшет: «Лекции» и «Обратная связь» парой сверху, широкие «Практикумы» под ними во всю ширину,
-     дальше «Проект» и «Форматы» парой.
-     Раньше практикумы шли вторыми по порядку в HTML и выталкивали обратную связь вниз:
-     рядом с лекциями оставалась пустая клетка (правка 26.11.2026). */
-  .sport-page .sport-practice_card.is-workshop { grid-column: 1 / -1; grid-row: 2; }
-  /* Карточек шесть, последняя («Занятия живые…») осталась бы одна в ряду: растягиваем её во всю ширину. */
-  .sport-page .sport-practice_card.is-attendance { grid-column: 1 / -1; }
-}
-@media (min-width: 64.0625rem) {
-  .sport-page .sport-practice_bento { grid-template-columns: repeat(30, minmax(0, 1fr)); }
-  .sport-page .sport-practice_card { grid-column: span 10; min-height: 20rem; }
-  .sport-page .sport-practice_card:is(.is-lecture, .is-feedback) { grid-column: span 9; }
-  .sport-page .sport-practice_card.is-workshop { grid-column: span 12; grid-row: auto; }
-  .sport-page .sport-practice_card.is-attendance { grid-column: span 10; }
-}
-
-
-/* Телефон (до 767 px): иллюстрации мельче, чтобы не отвлекали от текста (правка Дарьи 25.11.2026) */
-@media (max-width: 47.9375rem) {
-  .sport-page .sport-practice_card { min-height: 0; gap: 0.75rem; }
-  .sport-page .sport-practice_visual { min-height: 0; }
-  .sport-page .sport-practice_svg { max-width: 12rem; }
-  .sport-page .is-workshop .sport-practice_svg { max-width: 15rem; }
-  .sport-page .is-lecture .sport-practice_svg { max-width: 12rem; }
-  .sport-page .sport-practice_svg.is-ring { max-width: 6.5rem; }
-  .sport-page .sport-practice_visual.is-belt { min-height: 7.5rem; }
-  .sport-page .sport-practice_visual.is-bottom .sport-practice_svg { max-width: 14rem; }
-}
 
 /* ---------- 7. Программа ----------
    Как «Программа обучения» на /couples-therapy: слева заголовок, описание и строка фактов (от 1025 px закреплены

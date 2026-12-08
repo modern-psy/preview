@@ -552,122 +552,14 @@
 }
 
 
-/* ---------- 6. Как устроено обучение ----------
-   Тёмная плашка #2B2334, внутри бенто из шести карточек с SVG-анимациями (референс Дарьи 25.11.2026).
-   Раскладка: телефон — столбиком; планшет — по две, карточка практикума на всю ширину;
-   от 1025 px два ряда по три, в верхнем средняя карточка шире (сетка из 30 колонок: 9 / 12 / 9 и 10 / 10 / 10).
-   Анимации облегчены под Safari: только transform, opacity и stroke-dashoffset на маленьких SVG,
-   без фильтров и размытия. Класс is-offscreen (page.js) ставит всё на паузу, когда блок не на экране;
-   при «уменьшить движение» анимаций нет, кольцо сразу показывает 80 %.
-   Фиолетовый — только сигнал в анимациях и одна плашка-акцент, как и раньше по минимуму. */
-.sport-page .sport-practice_plate {
-  display: grid;
-  gap: 2rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-dark);
-  color: var(--color-text-on-dark);
-  --body-text-color: var(--sport-on-dark-muted);
-  --section-subtitle-color: var(--sport-on-dark-muted);
-}
-.sport-page .sport-practice_plate .section-title_component { color: var(--color-text-on-dark); }
-/* Поля плашки как у блока мини-курса (24 · 32 · 40 px), заголовок и подзаголовок по центру (правка Дарьи 25.11.2026) */
-.sport-page .sport-practice_plate { padding: 1.5rem; }
-.sport-page .sport-practice_plate > .section-header_component { justify-items: center; align-items: center; text-align: center; margin-inline: auto; }
-.sport-page .sport-practice_plate > .section-header_component :is(.section-title_component, .section-subtitle_component) { text-align: center; margin-inline: auto; }
-.sport-page .sport-practice_plate .section-subtitle_component { max-width: 40rem; }
-@media (min-width: 48rem) { .sport-page .sport-practice_plate { padding: 2rem; } }
-@media (min-width: 64.0625rem) { .sport-page .sport-practice_plate { padding: 2.5rem; } }
-.sport-page .sport-practice_bento { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
-.sport-page .sport-practice_card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 16rem;
-  padding: var(--card-padding);
-  overflow: hidden;
-  border-radius: 1rem;
-  background: var(--sport-dark-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
-}
-.sport-page .sport-practice_card .content-heading_component { color: var(--color-text-on-dark); text-align: center; text-wrap: balance; max-width: 30rem; margin-inline: auto; }
-/* Картинка карточки занимает всё оставшееся место и центрируется */
-.sport-page .sport-practice_visual { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; color: #fff; }
-.sport-page .sport-practice_svg { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
-.sport-page .is-workshop .sport-practice_svg { max-width: 28rem; }
-.sport-page .is-lecture .sport-practice_svg { max-width: 24rem; }
-.sport-page .sport-practice_svg.is-ring { max-width: 10rem; }
-.sport-page .sport-practice_svg text { font-family: var(--font-family-body); }
-/* Окно документа уходит за нижний край карточки, как в референсе */
-.sport-page .sport-practice_visual.is-bottom { place-items: end center; margin-bottom: calc(-1 * var(--card-padding)); }
-/* Лента форматов: на всю ширину карточки, без полей, высота фиксирована, лишнее обрезается */
-.sport-page .sport-practice_visual.is-belt { margin-inline: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); min-height: 11rem; }
-.sport-page .sport-practice_visual.is-belt .sport-practice_svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-/* Список форматов для скринридера: на экране его заменяет лента */
-.sport-page .sport-practice_sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-/* Анимации. transform-box: fill-box — чтобы масштаб шёл от центра самой фигуры, а не от угла SVG */
-.sport-page .sport-practice_pulse { transform-box: fill-box; transform-origin: center; animation: sport-practice-pulse 2.4s ease-out infinite; }
-@keyframes sport-practice-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
-.sport-page .sport-practice_signal path { stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: sport-practice-signal 2.8s linear infinite; }
-.sport-page .sport-practice_signal path:nth-child(2) { animation-delay: 0.35s; }
-.sport-page .sport-practice_signal path:nth-child(3) { animation-delay: 0.7s; }
-@keyframes sport-practice-signal { 0% { stroke-dashoffset: 18; opacity: 1; } 70% { stroke-dashoffset: -100; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+/* ---------- 6. Как будет проходить обучение ----------
+   Стили блока с 08.12.2026 в отдельном файле practice.css (в Тильде идут внутри T123 секции practice).
+   Здесь осталась только звёздочка-искра: её же использует блок преподавателей. */
 .sport-page .sport-practice_spark { transform-box: fill-box; transform-origin: center; animation: sport-practice-spark 3s ease-in-out infinite; }
 .sport-page .sport-practice_spark.is-late { animation-delay: 1.5s; }
 @keyframes sport-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
-.sport-page .sport-practice_lines rect { transform-box: fill-box; transform-origin: left center; animation: sport-practice-line 6s ease-in-out infinite; }
-.sport-page .sport-practice_lines rect:nth-child(2) { animation-delay: 0.4s; }
-.sport-page .sport-practice_lines rect:nth-child(3) { animation-delay: 0.8s; }
-.sport-page .sport-practice_lines rect:nth-child(4) { animation-delay: 1.2s; }
-@keyframes sport-practice-line { 0% { transform: scaleX(0); } 20%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-.sport-page .sport-practice_stamp { transform-box: fill-box; transform-origin: center; animation: sport-practice-stamp 6s ease-in-out infinite; }
-@keyframes sport-practice-stamp { 0%, 30% { opacity: 0; transform: scale(0.6); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
-/* Кольцо 80 %: заполняется один раз, когда карточка попадает на экран (page.js ставит is-visible) */
-.sport-page .sport-practice_progress { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.sport-page [data-practice].is-visible .sport-practice_progress { stroke-dashoffset: 20; }
-/* Пауза, пока блок за экраном */
-.sport-page [data-practice].is-offscreen :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_spark, .sport-practice_lines rect, .sport-practice_stamp) { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .sport-page :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_spark, .sport-practice_lines rect, .sport-practice_stamp) { animation: none; }
-  .sport-page .sport-practice_signal { display: none; }
-  .sport-page .sport-practice_progress { transition: none; stroke-dashoffset: 20; }
-}
+@media (prefers-reduced-motion: reduce) { .sport-page .sport-practice_spark { animation: none; } }
 
-@media (min-width: 32.5625rem) {
-}
-@media (min-width: 48rem) {
-  .sport-page .sport-practice_plate { gap: 2.5rem; }
-  .sport-page .sport-practice_bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Планшет: «Лекции» и «Обратная связь» парой сверху, широкие «Практикумы» под ними во всю ширину,
-     дальше «Проект» и «Форматы» парой.
-     Раньше практикумы шли вторыми по порядку в HTML и выталкивали обратную связь вниз:
-     рядом с лекциями оставалась пустая клетка (правка 26.11.2026). */
-  .sport-page .sport-practice_card.is-workshop { grid-column: 1 / -1; grid-row: 2; }
-  /* Карточек шесть, последняя («Занятия живые…») осталась бы одна в ряду: растягиваем её во всю ширину. */
-  .sport-page .sport-practice_card.is-attendance { grid-column: 1 / -1; }
-}
-@media (min-width: 64.0625rem) {
-  .sport-page .sport-practice_bento { grid-template-columns: repeat(30, minmax(0, 1fr)); }
-  .sport-page .sport-practice_card { grid-column: span 10; min-height: 20rem; }
-  .sport-page .sport-practice_card:is(.is-lecture, .is-feedback) { grid-column: span 9; }
-  .sport-page .sport-practice_card.is-workshop { grid-column: span 12; grid-row: auto; }
-  .sport-page .sport-practice_card.is-attendance { grid-column: span 10; }
-}
-
-
-/* Телефон (до 767 px): иллюстрации мельче, чтобы не отвлекали от текста (правка Дарьи 25.11.2026) */
-@media (max-width: 47.9375rem) {
-  .sport-page .sport-practice_card { min-height: 0; gap: 0.75rem; }
-  .sport-page .sport-practice_visual { min-height: 0; }
-  .sport-page .sport-practice_svg { max-width: 12rem; }
-  .sport-page .is-workshop .sport-practice_svg { max-width: 15rem; }
-  .sport-page .is-lecture .sport-practice_svg { max-width: 12rem; }
-  .sport-page .sport-practice_svg.is-ring { max-width: 6.5rem; }
-  .sport-page .sport-practice_visual.is-belt { min-height: 7.5rem; }
-  .sport-page .sport-practice_visual.is-bottom .sport-practice_svg { max-width: 14rem; }
-}
 
 /* ---------- 7. Программа ----------
    Как «Программа обучения» на /couples-therapy: слева заголовок, описание и строка фактов (от 1025 px закреплены
@@ -1471,21 +1363,285 @@
 </div>
 </div></div></div></div>
 <div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
-<!-- СЕКЦИЯ practice: Как устроено обучение: 70 % практики. Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<!-- СЕКЦИЯ practice: Как будет проходить обучение: четыре шага и схема итоговой работы, со стилями блока (practice.css). Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<style>
+/* ==========================================================================
+   «Как будет проходить ваше обучение новой профессии» (блок #practice).
+   С 08.12.2026 в отдельном файле: общий блок стилей страницы в Тильде почти упёрся в лимит T123,
+   при сборке (build-tilda.mjs) эти стили идут внутрь T123 секции practice.
+
+   Тёмная плашка #2B2334. Четыре шага по порядку, у каждого номер, заголовок, короткий текст и иллюстрация:
+   телефон — столбиком; планшет — по два; от 1025 px два ряда: 5 + 7 и 7 + 5 колонок из 12 (зигзаг).
+   Ниже схема итоговой работы: четыре части программы на точечной дорожке (как дорожки на первом экране),
+   по дорожке бежит точка; под ними белая плашка с итогом.
+   Анимации облегчены под Safari: только transform, opacity и пунктир линий, без фильтров и размытия.
+   Класс is-offscreen (page.js) ставит всё на паузу, когда блок не на экране; при «уменьшить движение» всё стоит.
+   Фиолетовый — сигнал в иллюстрациях шагов и значок итога, как и раньше по минимуму.
+   ========================================================================== */
+.sport-page .sport-practice_plate {
+  display: grid;
+  gap: 2rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--sport-on-dark-muted);
+  --section-subtitle-color: var(--sport-on-dark-muted);
+}
+.sport-page .sport-practice_plate .section-title_component { color: var(--color-text-on-dark); }
+/* Поля плашки как у блока мини-курса (24 · 32 · 40 px), заголовок и подзаголовок по центру (правка Дарьи 25.11.2026) */
+.sport-page .sport-practice_plate { padding: 1.5rem; }
+.sport-page .sport-practice_plate > .section-header_component { justify-items: center; align-items: center; text-align: center; margin-inline: auto; }
+.sport-page .sport-practice_plate > .section-header_component :is(.section-title_component, .section-subtitle_component) { text-align: center; margin-inline: auto; }
+.sport-page .sport-practice_plate .section-subtitle_component { max-width: 40rem; }
+@media (min-width: 48rem) { .sport-page .sport-practice_plate { padding: 2rem; } }
+@media (min-width: 64.0625rem) { .sport-page .sport-practice_plate { padding: 2.5rem; } }
+.sport-page .sport-practice_bento { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.sport-page .sport-practice_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 16rem;
+  padding: var(--card-padding);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--sport-dark-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+.sport-page .sport-practice_card .content-heading_component { color: var(--color-text-on-dark); text-align: center; text-wrap: balance; max-width: 30rem; margin-inline: auto; }
+/* Картинка карточки занимает всё оставшееся место и центрируется */
+.sport-page .sport-practice_visual { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; color: var(--color-text-on-dark); }
+.sport-page .sport-practice_svg { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+.sport-page .is-workshop .sport-practice_svg { max-width: 28rem; }
+.sport-page .is-lecture .sport-practice_svg { max-width: 24rem; }
+.sport-page .sport-practice_svg text { font-family: var(--font-family-body); }
+/* Окно документа уходит за нижний край карточки, как в референсе */
+.sport-page .sport-practice_visual.is-bottom { place-items: end center; margin-bottom: calc(-1 * var(--card-padding)); }
+/* Лента форматов: на всю ширину карточки, без полей, высота фиксирована, лишнее обрезается */
+.sport-page .sport-practice_visual.is-belt { margin-inline: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); min-height: 11rem; }
+.sport-page .sport-practice_visual.is-belt .sport-practice_svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* Список форматов для скринридера: на экране его заменяет лента */
+.sport-page .sport-practice_sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Анимации. transform-box: fill-box — чтобы масштаб шёл от центра самой фигуры, а не от угла SVG */
+.sport-page .sport-practice_pulse { transform-box: fill-box; transform-origin: center; animation: sport-practice-pulse 2.4s ease-out infinite; }
+@keyframes sport-practice-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.sport-page .sport-practice_signal path { stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: sport-practice-signal 2.8s linear infinite; }
+.sport-page .sport-practice_signal path:nth-child(2) { animation-delay: 0.35s; }
+.sport-page .sport-practice_signal path:nth-child(3) { animation-delay: 0.7s; }
+@keyframes sport-practice-signal { 0% { stroke-dashoffset: 18; opacity: 1; } 70% { stroke-dashoffset: -100; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+.sport-page .sport-practice_lines rect { transform-box: fill-box; transform-origin: left center; animation: sport-practice-line 6s ease-in-out infinite; }
+.sport-page .sport-practice_lines rect:nth-child(2) { animation-delay: 0.4s; }
+.sport-page .sport-practice_lines rect:nth-child(3) { animation-delay: 0.8s; }
+.sport-page .sport-practice_lines rect:nth-child(4) { animation-delay: 1.2s; }
+@keyframes sport-practice-line { 0% { transform: scaleX(0); } 20%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.sport-page .sport-practice_stamp { transform-box: fill-box; transform-origin: center; animation: sport-practice-stamp 6s ease-in-out infinite; }
+@keyframes sport-practice-stamp { 0%, 30% { opacity: 0; transform: scale(0.6); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+/* Пауза, пока блок за экраном */
+.sport-page [data-practice].is-offscreen :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_lines rect, .sport-practice_stamp, .sport-practice_blink, .sport-practice_needle) { animation-play-state: paused; }
+/* Псевдоэлемент внутри :is() не работает, поэтому точка на дорожке отдельной строкой */
+.sport-page [data-practice].is-offscreen .sport-practice_tools::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sport-page :is(.sport-practice_pulse, .sport-practice_signal path, .sport-practice_lines rect, .sport-practice_stamp, .sport-practice_blink, .sport-practice_needle) { animation: none; }
+  .sport-page .sport-practice_signal { display: none; }
+}
+
+/* ---------- Шаги ---------- */
+.sport-page .sport-practice_step {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--sport-dark-line);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text-on-dark);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sport-page :is(.sport-practice_text, .sport-practice_note) { margin: 0 auto; max-width: 32rem; font-size: 1rem; line-height: 1.4; color: var(--sport-on-dark-muted); text-align: center; text-wrap: pretty; }
+.sport-page .sport-practice_note { padding-top: 0.75rem; border-top: 1px solid var(--sport-dark-line); }
+.sport-page .sport-practice_badge {
+  align-self: center;
+  margin: 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: 1.0625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  text-align: center;
+}
+.sport-page .sport-practice_card .content-heading_component { margin-top: -0.25rem; }
+
+/* ---------- Схема итоговой работы ---------- */
+.sport-page .sport-practice_kit { display: grid; gap: 1.5rem; padding-top: 2rem; position: relative; }
+/* Точечная линия сверху отделяет схему от шагов: точки как у дорожек первого экрана */
+.sport-page .sport-practice_kit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.375rem;
+  background: radial-gradient(circle, rgb(255 255 255 / 35%) 0.1rem, transparent 0.125rem) 0 50% / 0.625rem 0.375rem repeat-x;
+}
+.sport-page .sport-practice_kit-head { display: grid; gap: 0.75rem; justify-items: center; text-align: center; }
+.sport-page .sport-practice_kit-head p { margin: 0; }
+.sport-page .sport-practice_kit-lead { max-width: 46rem; font-size: max(1.25rem, var(--sport-showcase-size)); font-weight: 500; line-height: 1.2; color: var(--color-text-on-dark); text-wrap: balance; }
+.sport-page .sport-practice_kit-label { font-size: 1rem; line-height: 1.4; color: var(--sport-on-dark-muted); }
+
+.sport-page .sport-practice_tools { position: relative; display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; --tool-h: 4.5rem; --tool-w: 6.5rem; }
+/* Дорожка через все схемы: на телефоне вертикальная слева, от 768 px горизонтальная */
+.sport-page .sport-practice_tools::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--tool-h) / 2);
+  bottom: calc(var(--tool-h) / 2);
+  left: calc(var(--tool-w) / 2 - 0.1875rem);
+  width: 0.375rem;
+  background: radial-gradient(circle, rgb(255 255 255 / 35%) 0.1rem, transparent 0.125rem) 50% 0 / 0.375rem 0.625rem repeat-y;
+}
+.sport-page .sport-practice_tools::after { content: none; }
+.sport-page .sport-practice_tool {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tool-w) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+  align-content: center;
+}
+.sport-page .sport-practice_tool-visual {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  height: var(--tool-h);
+  border-radius: 1rem;
+  background: var(--color-surface-dark);
+  box-shadow: inset 0 0 0 1px var(--sport-dark-line);
+  color: var(--color-text-on-dark);
+}
+.sport-page .sport-practice_tool-svg { display: block; width: 82%; height: auto; overflow: visible; }
+.sport-page .sport-practice_tool-title { align-self: end; margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.2; color: var(--color-text-on-dark); }
+.sport-page .sport-practice_tool-text { align-self: start; margin: 0; font-size: 1rem; line-height: 1.35; color: var(--sport-on-dark-muted); }
+
+/* Итог: белая плашка, к ней от схем спускается точечная линия */
+.sport-page .sport-practice_outcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  justify-self: center;
+  width: min(100%, 52rem);
+  margin-top: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+}
+.sport-page .sport-practice_outcome::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 0.375rem;
+  height: 2.5rem;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgb(255 255 255 / 35%) 0.1rem, transparent 0.125rem) 50% 0 / 0.375rem 0.625rem repeat-y;
+}
+.sport-page .sport-practice_outcome-icon { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--color-accent-primary); color: var(--color-text-on-dark); }
+.sport-page .sport-practice_outcome-icon svg { width: 1.375rem; height: 1.375rem; }
+.sport-page .sport-practice_outcome-text { margin: 0; font-size: max(1.125rem, var(--sport-showcase-size)); font-weight: 500; line-height: 1.25; text-wrap: pretty; }
+
+/* Анимации схем: мигающая точка, стрелка шкалы, точка по дорожке */
+.sport-page .sport-practice_blink { transform-box: fill-box; transform-origin: center; animation: sport-practice-blink 2.6s ease-in-out infinite; }
+@keyframes sport-practice-blink { 0%, 100% { opacity: 0.35; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+.sport-page .sport-practice_needle { transform-box: fill-box; transform-origin: center; animation: sport-practice-needle 5s ease-in-out infinite; }
+@keyframes sport-practice-needle { 0%, 100% { transform: rotate(-70deg); } 55%, 80% { transform: rotate(0deg); } }
+@keyframes sport-practice-run { 0% { transform: translateX(0); opacity: 0; } 8%, 92% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+
+/* ---------- Планшет: шаги по два, схемы по две в ряд с надписью под картинкой ---------- */
+@media (min-width: 48rem) {
+  .sport-page .sport-practice_plate { gap: 2.5rem; }
+  .sport-page .sport-practice_bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sport-page .sport-practice_text { font-size: 1.125rem; }
+  .sport-page .sport-practice_kit { padding-top: 2.5rem; }
+  .sport-page .sport-practice_tools { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; row-gap: 2rem; --tool-h: 7rem; }
+  .sport-page .sport-practice_tools::before { display: none; }
+  .sport-page .sport-practice_tool { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 0.5rem; justify-items: center; text-align: center; }
+  .sport-page .sport-practice_tool-visual { grid-row: auto; width: min(100%, 12rem); margin-bottom: 0.5rem; }
+  .sport-page .sport-practice_tool-title { font-size: 1.25rem; }
+  .sport-page .sport-practice_outcome { flex-direction: row; text-align: left; padding: 1.5rem 2rem; }
+}
+
+/* ---------- Компьютер: шаги зигзагом 5 + 7 и 7 + 5, схемы в ряд на одной дорожке ---------- */
+@media (min-width: 64.0625rem) {
+  .sport-page .sport-practice_bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sport-page .sport-practice_card { grid-column: span 5; min-height: 22rem; }
+  .sport-page .sport-practice_card:is(.is-workshop, .is-formats) { grid-column: span 7; }
+  .sport-page .sport-practice_tools { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2rem; }
+  /* Горизонтальная дорожка через середины картинок, по ней бежит светлая точка */
+  .sport-page .sport-practice_tools::before {
+    display: block;
+    top: calc(var(--tool-h) / 2 - 0.1875rem);
+    bottom: auto;
+    left: 12.5%;
+    right: 12.5%;
+    width: auto;
+    height: 0.375rem;
+    background: radial-gradient(circle, rgb(255 255 255 / 35%) 0.1rem, transparent 0.125rem) 0 50% / 0.625rem 0.375rem repeat-x;
+  }
+  .sport-page .sport-practice_tools::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--tool-h) / 2 - 0.25rem);
+    left: 12.5%;
+    width: 75%;
+    height: 0.5rem;
+    background: radial-gradient(circle, var(--color-text-on-dark) 0.22rem, transparent 0.25rem) 0 50% / 0.5rem 0.5rem no-repeat;
+    pointer-events: none;
+    animation: sport-practice-run 7s linear infinite;
+  }
+  .sport-page .sport-practice_tool-visual { position: relative; z-index: 1; }
+}
+
+/* Телефон (до 767 px): иллюстрации мельче, чтобы не отвлекали от текста (правка Дарьи 25.11.2026) */
+@media (max-width: 47.9375rem) {
+  .sport-page .sport-practice_card { min-height: 0; gap: 0.75rem; }
+  .sport-page .sport-practice_visual { min-height: 0; }
+  .sport-page .sport-practice_svg { max-width: 12rem; }
+  .sport-page .is-workshop .sport-practice_svg { max-width: 15rem; }
+  .sport-page .is-lecture .sport-practice_svg { max-width: 12rem; }
+  .sport-page .sport-practice_visual.is-belt { min-height: 7.5rem; }
+  .sport-page .sport-practice_visual.is-bottom .sport-practice_svg { max-width: 14rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-page .sport-practice_tools::after { display: none; }
+}
+</style>
 <div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="practice">
 <section class="sport-practice_component section-spacing_component" id="practice" aria-labelledby="practice-heading">
         <div class="padding-global">
           <div class="container-xlarge">
             <div class="sport-practice_plate" data-practice>
               <div class="section-header_component is-left is-responsive">
-                <h2 class="section-title_component is-left is-responsive" id="practice-heading">Практика занимает 70&nbsp;% обучения</h2>
+                <h2 class="section-title_component is-left is-responsive" id="practice-heading">Как будет проходить ваше обучение новой профессии</h2>
                 <p class="section-subtitle_component">Каждую тему сначала смотрите в&nbsp;лекции, потом отрабатываете вживую и&nbsp;получаете обратную связь</p>
               </div>
               <ol class="sport-practice_bento">
 
-                <!-- 1. Лекции: сетка недель, одна клетка с лекцией «пульсирует» -->
+                <!-- Шаг 1. Лекции: сетка недель, одна клетка с лекцией «пульсирует» -->
                 <li class="sport-practice_card is-lecture">
-                  <h3 class="content-heading_component is-compact">Новые лекции в&nbsp;записи каждую неделю</h3>
+                  <span class="sport-practice_step" aria-hidden="true">1</span>
+                  <h3 class="content-heading_component is-compact">Смотрите лекции</h3>
+                  <p class="sport-practice_text">Новые лекции в&nbsp;записи каждую неделю</p>
                   <div class="sport-practice_visual" aria-hidden="true">
                     <svg class="sport-practice_svg" viewBox="0 0 300 180" fill="none">
                       <defs>
@@ -1502,8 +1658,12 @@
                   </div>
                 </li>
 
-                <!-- 2. Практикум в Zoom: камера сверху, от неё сигнал бежит к трём формам отработки -->
+                <!-- Шаг 2. Практика: камера сверху, от неё сигнал бежит к трём формам отработки -->
                 <li class="sport-practice_card is-workshop">
+                  <span class="sport-practice_step" aria-hidden="true">2</span>
+                  <h3 class="content-heading_component is-compact">Ходите на&nbsp;практику и&nbsp;получаете обратную связь от&nbsp;преподавателя</h3>
+                  <p class="sport-practice_badge">Практика занимает 70&nbsp;% обучения</p>
+                  <p class="sport-practice_text">Живые практикумы в&nbsp;Zoom по&nbsp;вторникам и&nbsp;пятницам. Преподаватель разбирает, что получилось и&nbsp;что стоит изменить</p>
                   <div class="sport-practice_visual" aria-hidden="true">
                     <svg class="sport-practice_svg" viewBox="0 0 420 220" fill="none">
                       <rect x="150" y="10" width="120" height="64" rx="18" fill="#fff" fill-opacity=".06" stroke="currentColor" stroke-opacity=".22"/>
@@ -1532,48 +1692,12 @@
                       </g>
                     </svg>
                   </div>
-                  <h3 class="content-heading_component is-compact">Живые практикумы в&nbsp;Zoom по&nbsp;вторникам и&nbsp;пятницам: отработка в&nbsp;парах и&nbsp;тройках, ролл-плэи, разбор кейсов</h3>
+                  <p class="sport-practice_note">Занятия живые, с&nbsp;включёнными камерами. Диплом получают те, кто посетил больше 80&nbsp;% занятий</p>
                 </li>
 
-                <!-- 3. Обратная связь: облачко с галочкой, вокруг по орбите идёт точка -->
-                <li class="sport-practice_card is-feedback">
-                  <div class="sport-practice_visual" aria-hidden="true">
-                    <svg class="sport-practice_svg sport-practice_smil" viewBox="0 0 300 180" fill="none">
-                      <g transform="rotate(-12 150 92)">
-                        <path id="practice-orbit" d="M30 92a120 36 0 1 0 240 0a120 36 0 1 0-240 0" stroke="currentColor" stroke-opacity=".2" stroke-width="1.5"/>
-                        <circle r="5" fill="#a48df0"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#practice-orbit"/></animateMotion></circle>
-                      </g>
-                      <circle cx="150" cy="86" r="40" fill="#7c5cdb"/>
-                      <path d="M134 74h32a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5h-18l-10 8v-8h-4a5 5 0 0 1-5-5V79a5 5 0 0 1 5-5Z" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-                      <path d="m142 86 5 5 10-10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path class="sport-practice_spark" d="M246 44c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#fff"/>
-                      <path class="sport-practice_spark is-late" d="M58 128c.8 5 2.4 6.6 7.4 7.4-5 .8-6.6 2.4-7.4 7.4-.8-5-2.4-6.6-7.4-7.4 5-.8 6.6-2.4 7.4-7.4Z" fill="#fff"/>
-                    </svg>
-                  </div>
-                  <h3 class="content-heading_component is-compact">Обратная связь преподавателя: что получилось и&nbsp;что стоит изменить</h3>
-                </li>
-
-                <!-- 4. Итоговый проект: окно документа, строки «пишутся» по очереди, в конце печать «защищено» -->
-                <li class="sport-practice_card is-project">
-                  <h3 class="content-heading_component is-compact">Итоговый индивидуальный проект: применяете всё изученное и&nbsp;защищаете на&nbsp;аттестации</h3>
-                  <div class="sport-practice_visual is-bottom" aria-hidden="true">
-                    <svg class="sport-practice_svg" viewBox="0 0 320 170" fill="none">
-                      <rect x="16" y="14" width="320" height="190" rx="14" fill="#3b2e49" stroke="currentColor" stroke-opacity=".2"/>
-                      <g fill="currentColor" fill-opacity=".3"><circle cx="38" cy="36" r="4.5"/><circle cx="54" cy="36" r="4.5"/><circle cx="70" cy="36" r="4.5"/></g>
-                      <path d="M16 56h304" stroke="currentColor" stroke-opacity=".16"/>
-                      <g class="sport-practice_lines">
-                        <rect x="40" y="76" width="150" height="9" rx="4.5" fill="#a48df0"/>
-                        <rect x="40" y="98" width="230" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
-                        <rect x="40" y="120" width="190" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
-                        <rect x="40" y="142" width="210" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
-                      </g>
-                      <g class="sport-practice_stamp"><circle cx="276" cy="134" r="22" fill="#7c5cdb"/><path d="m266 134 7 7 13-14" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
-                    </svg>
-                  </div>
-                </li>
-
-                <!-- 5. Форматы занятий: плашки едут по дуге. Список для скринридера, сама лента скрыта от него -->
+                <!-- Шаг 3. Форматы занятий: плашки едут по дуге. Список для скринридера, сама лента скрыта от него -->
                 <li class="sport-practice_card is-formats">
+                  <span class="sport-practice_step" aria-hidden="true">3</span>
                   <h3 class="content-heading_component is-compact">Форматы занятий</h3>
                   <ul class="sport-practice_sr">
                     <li>Лекции в&nbsp;записи</li><li>Вебинары-практикумы</li><li>Ролл-плэи</li><li>Работа в&nbsp;тройках</li><li>Квизы</li><li>Разбор кейсов</li>
@@ -1591,19 +1715,90 @@
                   </div>
                 </li>
 
-                <!-- 6. Камеры и 80 %: кольцо заполняется до 80 %, когда карточка появляется на экране -->
-                <li class="sport-practice_card is-attendance">
-                  <h3 class="content-heading_component is-compact">Занятия живые, с&nbsp;включёнными камерами. Диплом получают те, кто посетил больше 80&nbsp;% занятий</h3>
-                  <div class="sport-practice_visual" aria-hidden="true">
-                    <svg class="sport-practice_svg is-ring" viewBox="0 0 180 180" fill="none">
-                      <circle cx="90" cy="90" r="66" stroke="currentColor" stroke-opacity=".14" stroke-width="12"/>
-                      <circle class="sport-practice_progress" cx="90" cy="90" r="66" stroke="#a48df0" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 90 90)"/>
-                      <path d="M76 70h20a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H76a5 5 0 0 1-5-5V75a5 5 0 0 1 5-5Zm25 10 10-6v16l-10-6" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-                      <text x="90" y="124" text-anchor="middle" fill="#fff" font-size="24" font-weight="500" letter-spacing="-.5">80&#8201;%</text>
+                <!-- Шаг 4. Итоговая работа: окно документа, строки «пишутся» по очереди, в конце печать «защищено» -->
+                <li class="sport-practice_card is-project">
+                  <span class="sport-practice_step" aria-hidden="true">4</span>
+                  <h3 class="content-heading_component is-compact">Сдаёте итоговую работу</h3>
+                  <p class="sport-practice_text">Это ваша первая готовая услуга в&nbsp;спортивной психологии</p>
+                  <div class="sport-practice_visual is-bottom" aria-hidden="true">
+                    <svg class="sport-practice_svg" viewBox="0 0 320 170" fill="none">
+                      <rect x="16" y="14" width="320" height="190" rx="14" fill="#3b2e49" stroke="currentColor" stroke-opacity=".2"/>
+                      <g fill="currentColor" fill-opacity=".3"><circle cx="38" cy="36" r="4.5"/><circle cx="54" cy="36" r="4.5"/><circle cx="70" cy="36" r="4.5"/></g>
+                      <path d="M16 56h304" stroke="currentColor" stroke-opacity=".16"/>
+                      <g class="sport-practice_lines">
+                        <rect x="40" y="76" width="150" height="9" rx="4.5" fill="#a48df0"/>
+                        <rect x="40" y="98" width="230" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
+                        <rect x="40" y="120" width="190" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
+                        <rect x="40" y="142" width="210" height="9" rx="4.5" fill="#fff" fill-opacity=".22"/>
+                      </g>
+                      <g class="sport-practice_stamp"><circle cx="276" cy="134" r="22" fill="#7c5cdb"/><path d="m266 134 7 7 13-14" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
                     </svg>
                   </div>
                 </li>
               </ol>
+
+              <!-- Схема итоговой работы: четыре части программы на точечной дорожке, внизу итог -->
+              <div class="sport-practice_kit">
+                <div class="sport-practice_kit-head">
+                  <p class="sport-practice_kit-lead">Уже на&nbsp;курсе вы&nbsp;создадите программу психологической подготовки спортсмена или команды, которую сможете адаптировать для реальных клиентов</p>
+                  <p class="sport-practice_kit-label">В&nbsp;вашем профессиональном арсенале появятся:</p>
+                </div>
+                <ol class="sport-practice_tools">
+                  <li class="sport-practice_tool">
+                    <span class="sport-practice_tool-visual" aria-hidden="true">
+                      <svg class="sport-practice_tool-svg" viewBox="0 0 160 100" fill="none">
+                        <circle cx="80" cy="50" r="40" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".35"/>
+                        <circle cx="80" cy="50" r="24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".5"/>
+                        <g fill="currentColor" fill-opacity=".55"><circle cx="58" cy="30" r="3.5"/><circle cx="112" cy="62" r="3.5"/><circle cx="66" cy="78" r="3.5"/></g>
+                        <circle class="sport-practice_blink" cx="96" cy="36" r="6" fill="currentColor"/>
+                        <circle cx="80" cy="50" r="4" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <h4 class="sport-practice_tool-title">Диагностический блок</h4>
+                    <p class="sport-practice_tool-text">чтобы понимать, с&nbsp;чем работать</p>
+                  </li>
+                  <li class="sport-practice_tool">
+                    <span class="sport-practice_tool-visual" aria-hidden="true">
+                      <svg class="sport-practice_tool-svg" viewBox="0 0 160 100" fill="none">
+                        <path d="M14 86h132" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".3"/>
+                        <path d="M18 74 50 60l30 8 30-26 32-20" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".6"/>
+                        <g fill="currentColor" fill-opacity=".7"><circle cx="18" cy="74" r="4"/><circle cx="50" cy="60" r="4"/><circle cx="80" cy="68" r="4"/><circle cx="110" cy="42" r="4"/></g>
+                        <circle class="sport-practice_blink" cx="142" cy="22" r="6" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <h4 class="sport-practice_tool-title">Дневник спортсмена</h4>
+                    <p class="sport-practice_tool-text">чтобы отслеживать динамику</p>
+                  </li>
+                  <li class="sport-practice_tool">
+                    <span class="sport-practice_tool-visual" aria-hidden="true">
+                      <svg class="sport-practice_tool-svg sport-practice_smil" viewBox="0 0 160 100" fill="none">
+                        <path id="practice-route" d="M22 76C40 76 44 24 80 24s40 52 58 52" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".45"/>
+                        <g fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"><circle cx="22" cy="76" r="10"/><circle cx="80" cy="24" r="10"/><circle cx="138" cy="76" r="10"/></g>
+                        <g fill="currentColor"><circle cx="22" cy="76" r="3"/><circle cx="80" cy="24" r="3"/><circle cx="138" cy="76" r="3"/></g>
+                        <circle r="5" fill="currentColor"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#practice-route"/></animateMotion></circle>
+                      </svg>
+                    </span>
+                    <h4 class="sport-practice_tool-title">План интервенций</h4>
+                    <p class="sport-practice_tool-text">чтобы выстраивать работу</p>
+                  </li>
+                  <li class="sport-practice_tool">
+                    <span class="sport-practice_tool-visual" aria-hidden="true">
+                      <svg class="sport-practice_tool-svg" viewBox="0 0 160 100" fill="none">
+                        <path d="M28 84a52 52 0 0 1 104 0" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8" stroke-opacity=".6"/>
+                        <path d="M98 39.5a52 52 0 0 1 34 44.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                        <g class="sport-practice_needle"><circle cx="80" cy="84" r="44"/><path d="M80 84 104 50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>
+                        <circle cx="80" cy="84" r="6" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <h4 class="sport-practice_tool-title">Критерии эффективности</h4>
+                    <p class="sport-practice_tool-text">чтобы оценивать результаты</p>
+                  </li>
+                </ol>
+                <div class="sport-practice_outcome">
+                  <span class="sport-practice_outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                  <p class="sport-practice_outcome-text">И&nbsp;главное: вы&nbsp;получите основу услуги, которую сможете предлагать клиентам за&nbsp;деньги, и&nbsp;диплом о&nbsp;профессиональной переподготовке</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -3807,7 +4002,7 @@ const init = () => {
   new IntersectionObserver(entries => section.classList.toggle('is-offscreen', !entries[0].isIntersecting)).observe(section);
 })();
 
-/* ---------- «Практика занимает 70 % обучения»: анимации карточек ----------
+/* ---------- «Как будет проходить обучение» (раньше «Практика 70 %»): анимации карточек и схемы итоговой работы ----------
    CSS-анимации встают на паузу классом is-offscreen, анимации внутри SVG (орбита, лента форматов) —
    через pauseAnimations(). Кольцо 80 % заполняется один раз, когда блок появляется на экране (is-visible).
    При «уменьшить движение» SVG-анимации сразу на паузе, лента стоит, плашки разложены по дуге. */
