@@ -21,7 +21,17 @@ const FORM = {
   source: 'ПК «Современная теория привязанности»',
 };
 
-const note = file => `Копия web-academy/shared/academy/${file}, её кладёт request-form-sync.mjs. Руками не править: правки в общем компоненте, потом снова запустить сценарий.`;
+// Вторая, промежуточная форма: сразу после блока «Итоговая работа» (просьба Дарьи 08.12.2026, как белая форма на /ifs
+// после блока 6). Заявка уходит в ту же нативную форму Тильды и с тем же источником, отличаются только тексты.
+// Заголовок свой и из CMS не обновляется. 🟢 Тексты написаны при вёрстке, сверить с Дарьей.
+// В строках ниже   — неразрывный пробел после коротких слов, в разметке он станет &nbsp;
+const RESULT_FORM = {
+  ...FORM,
+  heading: 'Уже есть случай, который хочется разобрать?',
+  description: 'Оставьте контакты: менеджер расскажет о программе и итоговой работе, ответит на вопросы о старте и оплате.',
+};
+
+const note = file =>`Копия web-academy/shared/academy/${file}, её кладёт request-form-sync.mjs. Руками не править: правки в общем компоненте, потом снова запустить сценарий.`;
 const css = await fs.readFile(new URL('request-form.css', shared), 'utf8');
 const js = await fs.readFile(new URL('request-form.js', shared), 'utf8');
 await fs.writeFile(new URL('request-form.css', root), `/* ${note('request-form.css')} */\n${css}`);
@@ -35,5 +45,11 @@ const indexUrl = new URL('index.html', root);
 const index = await fs.readFile(indexUrl, 'utf8');
 const pattern = /(<!-- request-form:start[^>]*-->)[\s\S]*?(<!-- request-form:end -->)/;
 if (!pattern.test(index)) throw new Error('index.html: нет меток request-form:start и request-form:end');
-await fs.writeFile(indexUrl, index.replace(pattern, `$1\n      ${markup}\n      $2`));
-console.log('форма обновлена: request-form.css, request-form.js, index.html');
+// Промежуточная форма стоит между своими метками request-form-result:start и request-form-result:end
+const resultMarkup = renderRequestForm(RESULT_FORM, {id: 'result-form'});
+const resultPattern = /(<!-- request-form-result:start[^>]*-->)[\s\S]*?(<!-- request-form-result:end -->)/;
+if (!resultPattern.test(index)) throw new Error('index.html: нет меток request-form-result:start и request-form-result:end');
+await fs.writeFile(indexUrl, index
+  .replace(pattern, `$1\n      ${markup}\n      $2`)
+  .replace(resultPattern, `$1\n      ${resultMarkup}\n      $2`));
+console.log('формы обновлены: request-form.css, request-form.js, index.html (signup-form и result-form)');

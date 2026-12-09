@@ -31,6 +31,14 @@
   --attach-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
   --attach-after-soft: #e8f5ef;           /* фон метки «Стало» */
   --attach-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
+  /* Белая промежуточная форма после «Итоговой работы» (раздел 5а): значения как у белой формы на /ifs */
+  --attach-form-border: #e2e1e7;          /* обводка белой карточки формы */
+  --attach-form-panel: #f5f5f7;           /* светло-серое поле под полями ввода */
+  --attach-form-line: #cfcdd6;            /* рамки полей ввода */
+  --attach-form-placeholder: #8b8794;     /* подсказка в пустом поле */
+  --attach-form-error: #c4312f;           /* текст и рамка ошибки, на белом 5,5:1 */
+  --attach-form-action-hover: #3b2e49;    /* кнопка «Оставить заявку» при наведении */
+  --attach-docs-shadow: rgb(43 35 52 / 18%); /* тень удостоверения поверх сертификата (раздел 10) */
 }
 
 /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
@@ -641,6 +649,59 @@
   .attach-page .attach-final_note { margin-top: auto; }
 }
 
+/* ---------- 5а. Промежуточная форма заявки (после «Итоговой работы») ----------
+   Общая форма Академии, но компактнее и светлее финальной тёмной (блок 12): белая форма с /ifs (блок 6а там,
+   вариант D, выбран Дарьей 08.12.2026), значения один в один. Белая карточка уже финальной формы; на компьютере
+   текст слева, поля справа на светло-сером поле, сами поля белые. На телефоне и планшете всё друг под другом.
+   Место под ником в Telegram держится всегда: форма не прыгает при переключении Telegram / MAX.
+   Переопределяем только публичные переменные и раскладку внутри .attach-midform_component,
+   общий файл формы (request-form.css) не трогаем. Цвета — переменные --attach-form-* в разделе 0. */
+.attach-page .attach-midform_component .request-form_component {
+  /* светлая тема формы: только публичные переменные формы */
+  --request-form-surface: var(--color-surface-primary);
+  --request-form-text: var(--color-text-primary);
+  --request-form-muted: var(--attach-muted);
+  --request-form-placeholder: var(--attach-form-placeholder);
+  --request-form-line: var(--attach-form-line);
+  --request-form-field: var(--color-surface-primary);
+  --request-form-error: var(--attach-form-error);
+  --request-form-error-text: var(--attach-form-error);
+  --request-form-action: var(--color-surface-dark);
+  --request-form-action-hover: var(--attach-form-action-hover);
+  --section-subtitle-color: var(--attach-muted);
+  max-width: 54rem;
+  border: 1px solid var(--attach-form-border);
+}
+/* Заголовок мельче, чем у финальной формы: форма промежуточная */
+.attach-page .attach-midform_component .request-form_intro .section-title_component { font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.04em; }
+.attach-page .attach-midform_component .request-form_intro .section-subtitle_component { max-width: 46ch; }
+/* Поля на светло-сером поле внутри белой карточки */
+.attach-page .attach-midform_component .request-form_body { padding: 1rem; border-radius: 0.75rem; background: var(--attach-form-panel); }
+
+/* Место под ником держится всегда. Когда выбран MAX, поле ника скрыто (атрибут hidden ставит скрипт формы):
+   оставляем его в раскладке невидимым, а на его месте показываем спокойную подпись в пунктирной рамке.
+   Невидимое поле не получает фокус и не читается скринридером. */
+.attach-page .attach-midform_component .request-form_field.is-telegram[hidden] { display: grid !important; position: relative; visibility: hidden; }
+.attach-page .attach-midform_component .request-form_field.is-telegram[hidden]::after {
+  content: "Напишем в\00a0MAX по\00a0номеру телефона";
+  visibility: visible;
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center;
+  height: var(--request-form-field-height);
+  padding-inline: 1rem;
+  border: 1px dashed var(--request-form-line);
+  border-radius: var(--request-form-radius);
+  font-size: 1rem; line-height: 1.25;
+  color: var(--request-form-muted);
+}
+@media (min-width: 48rem) {
+  .attach-page .attach-midform_component .request-form_body { padding: 1.25rem; }
+}
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-midform_component .request-form_component { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; padding: 2rem 2.25rem; }
+  .attach-page .attach-midform_component .request-form_intro .section-title_component { font-size: 2.25rem; }
+}
+
 /* ---------- 6. Как устроено обучение ----------
    Тёмная плашка #2B2334, внутри бенто из шести карточек с SVG-анимациями (референс Дарьи 25.11.2026).
    Раскладка: телефон — столбиком; планшет — по две, карточка практикума на всю ширину;
@@ -977,6 +1038,28 @@
   border-radius: var(--radius-card, 1rem);
   background: var(--color-surface-primary);
 }
+
+/* ---------- 10. Документы: удостоверение и сертификат стопкой ----------
+   Один в один с /terapevticheskiy-alyans (там раздел 7, а он — с /adhd-adult): белая плашка блока «Диплом», в ней рамка
+   с постоянными пропорциями, которая вписывается в плашку на любой ширине (container-type: size + cqw/cqh).
+   Сертификат сзади справа сверху, удостоверение спереди слева снизу с мягкой тенью.
+   Можно править: проценты width/top у картинок, если понадобится сдвинуть документы. */
+.attach-page .diploma_media { background: var(--color-surface-primary); }
+.attach-page .attach-docs {
+  position: absolute;
+  inset: var(--card-padding);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.attach-page .attach-docs_frame { position: relative; width: min(100cqw, 100cqh * 100 / 86); aspect-ratio: 100 / 86; }
+.attach-page .attach-docs_frame img { position: absolute; display: block; height: auto; }
+.attach-page .attach-docs_certificate { top: 0; right: 0; width: 60%; }
+.attach-page .attach-docs_license { bottom: 0; left: 0; width: 74%; filter: drop-shadow(0 0.5rem 1.25rem var(--attach-docs-shadow)); }
+@media (min-width: 64.0625rem) {
+  .attach-page .attach-docs { inset: 2rem; }
+}
+
 
 /* ---------- 10–14. Общие блоки: «Почему выбирают нас», диплом, цена, форма, вопросы ----------
    Диплом — diploma.css (копия общего блока, не править), «Почему выбирают нас» — academy.css (копия),
