@@ -66,5 +66,9 @@ https://claude.ai/artifact/1rWAmnsZ4grnYxqr5jmkCE), прихожая нарис�
 Пакет для Тильды: `node teoriya-privyazannosti/build-tilda.mjs` (из `apps/preview`), результат в `tilda/`, проверка в
 `tilda/preview.html`. 20 блоков T123: два блока стилей, 13 секций, скрипт страницы, скрипт формы, два блока сцены
 и микроразметка. Блока цены в пакете нет, пока курс не заведён в CMS: заглушка цены остаётся только на превью.
-В Тильду ещё ничего не загружено. Перед загрузкой нужны адрес страницы и имя нативной формы Тильды.
+09.12.2026 с «да» Дарьи залито в Тильду и опубликовано (https://modern-psy.ru/teoriya-privyazannosti): страница 456887309 в папке «Курсы», адрес /teoriya-privyazannosti.
+20 T123 rec6695225301…rec6695282901 (verify: все совпадают с пакетом), нативная форма 1040_0 «attachment-theory»
+rec6695296901 после FAQ и перед скриптами: Name, Phone, мессенджер, скрытое поле attachment-theory, приёмники
+amoCRM, Telegram, Tilda CRM. og-картинки нет. Обновить блоки после правок:
+`node scripts/tilda-mcp.mjs verify apps/preview/teoriya-privyazannosti/tilda 456887309`, затем `push` по изменившимся.
 Не править: `academy.css`, `diploma.css`, `request-form.css`, `request-form.js` (копии общих компонентов).
