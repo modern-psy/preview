@@ -696,8 +696,106 @@
 }
 
 
-/* ---------- 14. Форма заявки ----------
-   Стили — request-form.css (копия общего компонента, кладёт request-form-sync.mjs). Здесь ничего не меняем. */
+/* ---------- 14. Оплата и заявка ----------
+   Одна тёмная карточка, в ней переключатель и одна из двух форм (просьбы Дарьи 08.12.2026: над карточкой
+   переключатель терялся; табы и заголовок — в левой колонке, всё по верху, отдельной строки сверху нет).
+   Формы — стили общей формы заявки request-form.css (копия общего компонента, кладёт request-form-sync.mjs,
+   здесь её не меняем). Фон и поля у форм внутри убраны: их даёт карточка, с теми же значениями,
+   что у формы заявки (поля 16 → 20 → 24 → 32 px, тёмный фон v1).
+
+   До 767 px всё в одну колонку: табы, заголовок, поля.
+   С 768 px сетка карточки повторяет колонки формы заявки: слева табы, под ними заголовок и подводка
+   (у заявки внизу ещё часы ответа), справа поля, их верх на уровне табов. Для этого видимая форма
+   «растворяется» в сетке карточки (display: contents) и её части встают в колонки карточки.
+   Поля, кнопки и отправка формы от этого не меняются. */
+.anxiety-page .anxiety-signup_card {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 63rem;        /* как у карточки формы заявки */
+  margin-inline: auto;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-dark);
+}
+.anxiety-page .anxiety-signup_card .request-form_component {
+  --request-form-padding: 0;
+  background: transparent;
+}
+.anxiety-page .anxiety-signup_panel { min-width: 0; }
+@media (min-width: 32.5625rem) {
+  .anxiety-page .anxiety-signup_card { padding: 1.25rem; }
+}
+@media (min-width: 48rem) {
+  .anxiety-page .anxiety-signup_card {
+    /* Левая колонка чуть шире, чем у формы заявки (1fr 1fr): на 768 px иначе «Оплатить сразу» не помещается в строку */
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.5rem;
+    row-gap: 2rem;
+    align-items: start;
+    padding: 1.5rem;
+  }
+  .anxiety-page .anxiety-signup_panel:not([hidden]),
+  .anxiety-page .anxiety-signup_card .request-form_component { display: contents; }
+  .anxiety-page .anxiety-signup_tabs { grid-column: 1; grid-row: 1; }
+  .anxiety-page .anxiety-signup_card .request-form_intro { grid-column: 1; grid-row: 2; }
+  .anxiety-page .anxiety-signup_card .request-form_body { grid-column: 2; grid-row: 1 / -1; }
+  .anxiety-page .anxiety-signup_card .request-form_note { grid-column: 1; grid-row: 3; align-self: end; }
+  /* После отправки заявки экран «Заявка принята» — под табами на всю ширину */
+  .anxiety-page .anxiety-signup_card .request-form_success { grid-column: 1 / -1; grid-row: 2 / -1; }
+}
+@media (min-width: 64.0625rem) {
+  .anxiety-page .anxiety-signup_card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);   /* как у формы заявки от 1025 px */
+    column-gap: 2.5rem;
+    padding: 2rem;
+  }
+}
+
+/* Переключатель на тёмной карточке. Устройство как у табов v1 (плашка, внутри два таба, радиусы v1),
+   цвета вывернуты под тёмный фон: плашка полупрозрачная, выбранный таб светлый с тёмным текстом.
+   Тёмный выбранный таб (правило v1) на тёмной карточке не виден. Фиолетового нет. */
+.anxiety-page .anxiety-signup_tabs.tabs-bar_component {
+  border-color: transparent;
+  background: var(--anxiety-dark-card);
+}
+.anxiety-page .anxiety-signup_tabs .tabs-bar_tab { color: var(--color-text-on-dark-muted) !important; }
+.anxiety-page .anxiety-signup_tabs .tabs-bar_tab[aria-selected="true"] {
+  background: var(--color-text-on-dark);
+  color: var(--color-surface-dark) !important;
+}
+.anxiety-page .anxiety-signup_tabs .tabs-bar_tab:focus-visible { outline-color: var(--color-text-on-dark); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .anxiety-page .anxiety-signup_tabs .tabs-bar_tab:not([aria-selected="true"]):hover { background: var(--anxiety-dark-card); }
+}
+/* До 1024 px плашка во всю ширину колонки, табы делят её по длине подписей. «Оплатить сразу» и «Оставить заявку» рядом
+   не всегда помещаются (на телефоне и в узкой левой колонке на 768 px), тогда подпись переносится
+   на вторую строку по центру, а не уезжает за край плашки (табы v1 листаются пальцем,
+   для двух табов это выглядит как обрезанный текст). От 1025 px плашка по ширине табов, как в v1. */
+@media (max-width: 64rem) {
+  .anxiety-page .anxiety-signup_tabs.tabs-bar_component { width: 100%; }
+  .anxiety-page .anxiety-signup_tabs .tabs-bar_group { flex: 1 1 auto; }
+  .anxiety-page .anxiety-signup_tabs .tabs-bar_tab {
+    flex: 1 1 auto;        /* от ширины подписи: где обе помещаются в строку, они в строку */
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
+/* Строка ответа под кнопкой «Перейти к оплате»: «Это превью…» или что пошло не так.
+   Цвета — из публичных переменных карточки формы. Пустая строка места не занимает. */
+.anxiety-page .anxiety-pay_status { margin: 0; color: var(--request-form-text); }
+.anxiety-page .anxiety-pay_status:empty { display: none; }
+.anxiety-page .anxiety-pay_status[data-state="error"] { color: var(--request-form-error-text); }
+
+/* Пока скрипт переводит на оплату, окно корзины Тильды не показываем (класс ставит page.js на <html>).
+   Если перехода нет, класс снимается и окно открывается. !important — стили Тильды сильнее. */
+.anxiety-cart-silent .t706__cartwin { display: none !important; }
 
 
 /* ---------- Кнопка записи внизу экрана (только телефон и узкий планшет, до 767 px) ----------
