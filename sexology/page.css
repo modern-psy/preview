@@ -86,15 +86,15 @@
 
 /* ---------- 1. Первый экран ----------
    Как первый экран /teoriya-privyazannosti и /ifs: тёмное поле, текст слева, сцена из точек справа,
-   факты строкой под карточкой. Вместо трёх цифр — два старта таблицей на тонких линиях: трек, дата, часы
-   (правки Дарьи 10.12.2026: крупные плитки с датами 40 px смотрелись гигантскими, подложка лишняя).
+   факты строкой под карточкой. Вместо трёх цифр — два старта: трек, часы и дата (вид — ниже, «Два старта»).
    Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px, плюс 1280 px только для этого блока. */
 .sexo-hero {
   --fld-bg: #2b2334;        /* тёмная карточка */
   --fld-text: #e6e5eb;      /* описание на тёмном */
   --fld-head: #ffffff;      /* заголовок и даты */
-  --fld-muted: #b9b4c4;     /* подписи и часы стартов: на поле около 8:1 */
-  --fld-rule: rgb(255 255 255 / 16%); /* линии таблицы стартов */
+  --fld-muted: #b9b4c4;     /* часы стартов: на поле около 8:1 */
+  --fld-leaf: #3b3344;      /* листок календаря у старта: как белый 8 % поверх поля, но сплошной */
+  --fld-leaf-top: #5a5265;  /* полоса сверху листка, как у отрывного календаря */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
   /* Цвета точек сцены — в scene-dots.js (DOT): светлые #e6e5eb, психолог #a993f0 */
@@ -138,15 +138,21 @@
 .sexo-hero_title { font-size: calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem)); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); }
 .sexo-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
 
-/* Два старта таблицей без подложки: строки на тонких линиях сверху и снизу, как таблица характеристик.
-   Дата 18 px Medium белым, подпись и часы 16 px приглушённым (мельче 16 px текст на лендингах не делаем).
-   На телефоне в строке подпись сверху, под ней дата и часы; если места мало (340 px), часы целиком уходят
-   строкой ниже, а не ломаются посередине. От 521 px всё в одну строку тремя ровными колонками: трек, дата, часы */
-.sexo-hero_tracks { display: grid; border-bottom: 1px solid var(--fld-rule); }
-.sexo-hero_track { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; padding: 0.625rem 0; border-top: 1px solid var(--fld-rule); }
-.sexo-hero_track-label { flex: 1 0 100%; grid-area: label; font-size: 1rem; line-height: 1.3; color: var(--fld-muted); }
-.sexo-hero_track-date { grid-area: date; font-size: 1.125rem; font-weight: 500; line-height: 1.3; color: var(--fld-head); white-space: nowrap; }
-.sexo-hero_track-hours { grid-area: hours; white-space: nowrap; font-size: 1rem; line-height: 1.3; color: var(--fld-muted); }
+/* Два старта. Дата листком отрывного календаря: полоса сверху, крупное число, под ним месяц
+   (сверху вниз читается «16 марта»). Справа от листка название трека и мельче часы.
+   Общей подложки и длинных линий нет: что к чему относится, видно по близости
+   (правка Дарьи 10.12.2026: таблица на линиях читалась тремя длинными полосами без связи; выбран листок).
+   В разметке дата стоит после текста, чтобы скринридер читал «С нуля, 736 часов, 16 марта»;
+   на экран листок выносится вперёд через order. На телефоне и узком планшете старты друг
+   под другом, с 768 px рядом. Подписи 16 px и больше. Листок сплошного цвета, без размытия */
+.sexo-hero_tracks { display: grid; gap: 1rem; }
+.sexo-hero_track { display: flex; align-items: center; gap: 0.875rem; }
+.sexo-hero_track-text { display: grid; gap: 0.125rem; min-width: 0; }
+.sexo-hero_track-label { font-size: 1.125rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+.sexo-hero_track-hours { font-size: 1rem; line-height: 1.3; color: var(--fld-muted); white-space: nowrap; }
+.sexo-hero_track-date { order: -1; flex: none; display: flex; flex-direction: column; width: 5.25rem; padding-bottom: 0.4375rem; overflow: hidden; border-radius: 0.75rem; border-top: 0.375rem solid var(--fld-leaf-top); background: var(--fld-leaf); color: var(--fld-head); text-align: center; white-space: nowrap; }
+.sexo-hero_track-day { padding-top: 0.3125rem; font-size: 1.75rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.sexo-hero_track-month { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
 
 /* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
    Если в ряд не помещаются, встают друг под другом и растягиваются на всю ширину */
@@ -177,7 +183,6 @@
 @media (min-width: 32.5625rem) {
   .sexo-hero_art { padding: 1.75rem 2rem 0; }
   .sexo-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
-  .sexo-hero_track { display: grid; grid-template-columns: 8.75rem 7rem minmax(0, 1fr); grid-template-areas: "label date hours"; gap: 0 0.75rem; padding: 0.75rem 0; }
   .sexo-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
 }
 /* Планшет */
@@ -186,7 +191,7 @@
   .sexo-hero_art { padding: 2.25rem 2.5rem 0.5rem; }
   .sexo-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
   .sexo-hero_lead { font-size: 1.125rem; }
-  .sexo-hero_tracks { max-width: 34rem; }
+  .sexo-hero_tracks { max-width: 34rem; grid-template-columns: repeat(2, max-content); column-gap: 2rem; }
   .sexo-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
 }
 /* Факты под карточкой с 1025 px в один ряд */
