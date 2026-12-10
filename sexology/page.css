@@ -1,0 +1,1172 @@
+/* ==========================================================================
+   Лендинг «Сексология» · профессиональная переподготовка · черновик 10.12.2026
+   Собран из готовых блоков v1: файл стилей /teoriya-privyazannosti (первый экран, строка доверия, боль,
+   «Как устроено обучение», вопросы), программа и бесплатные лекции с /child-psy, преподаватели вкладками
+   с /sportivnaya-psihologiya. Префикс блоков .sexo-*.
+   Новые разделы: 5 (когда клиенту нужен сексолог), 6 (оценки), 7 (чему вы научитесь), 12 (мини-курс и грант).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключения — первый экран (раздел 1, утверждённый блок со своими кеглями), строка доверия (раздел 2),
+   подписи, номера, вкладки и наклейка гранта: у них свой кегль, не мельче 16 px.
+
+   Правила секций начинаются с .sexo-page, у первого экрана — свой префикс .sexo-hero.
+   Ступени ширины секций как в v1: до 520 · от 521 · от 768 · от 1025 px.
+   Порядок разделов — как секции на странице.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /teoriya-privyazannosti. */
+.sexo-page {
+  --sexo-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --sexo-line: #d9d8df;               /* тонкие линии между пунктами, серые линии схем */
+  --sexo-on-dark-muted: #b9b4c4;      /* текст карточек на тёмной плашке: на #2b2334 7,4:1, на карточке около 6:1 */
+  --sexo-dark-card: rgb(255 255 255 / 8%); /* карточка на тёмной плашке, как на /couple-requests */
+  --sexo-line-soft: #e8e7ee;          /* линии между строками на белом. Как --color-line в v1, но своя:
+                                         в custom.css Тильды --color-line нет */
+  --sexo-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
+  --sexo-star: #f5b400;               /* звёзды оценок (иконка, не текст) */
+  --sexo-scheme: #b7b4c0;             /* пунктирная рамка базового блока программы, как на /child-psy */
+  --sexo-gift: #ffe110;               /* жёлтая наклейка гранта, как на /sportivnaya-psihologiya */
+  --sexo-gift-text: #332f41;          /* текст на жёлтой наклейке, 12:1 */
+  --sexo-gift-shadow: rgb(0 0 0 / 35%); /* тень наклейки */
+  --sexo-shine: rgb(255 255 255 / 75%); /* блик по наклейке */
+}
+
+/* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+   (около 78 px) с зазором, как на /teoriya-privyazannosti (6.5rem = 104 px). */
+.sexo-page { --sexo-sticky-top: 6.5rem; }
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couple-requests. */
+.sexo-page { --body-text-color: var(--sexo-muted); --section-subtitle-color: var(--sexo-muted); }
+
+.sexo-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы — как у эталонного блока «Почему выбирают нас» (academy.css, решение Дарьи 25.11.2026):
+   до 767 px 16 px, 768–1024 px 24 px, от 1025 px формула v1 (не меньше 24 px). Так края всех блоков совпадают. */
+.main-wrapper.sexo-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.sexo-page { --page-padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .main-wrapper.sexo-page { --page-padding: clamp(1.5rem, 4.7619vw, 5rem); }
+}
+
+/* Кегли карточек — по эталону «Почему выбирают нас» (25.11.2026):
+   заголовок карточки (content-heading is-prominent) 24 · 28 · 32 · 36 px,
+   текст карточки (body-text is-showcase и --sexo-showcase-size) 16 · 18 · 20 · 24 px.
+   Поля внутри карточек и плашек — --card-padding (16 px), как у карточек эталона. */
+.main-wrapper.sexo-page { --content-prominent-size: 1.5rem; --sexo-showcase-size: 1rem; }
+@media (min-width: 32.5625rem) { .main-wrapper.sexo-page { --content-prominent-size: 1.75rem; --sexo-showcase-size: 1.125rem; } }
+@media (min-width: 48rem) { .main-wrapper.sexo-page { --content-prominent-size: 2rem; --sexo-showcase-size: 1.25rem; } }
+@media (min-width: 64.0625rem) { .main-wrapper.sexo-page { --content-prominent-size: 2.25rem; --sexo-showcase-size: 1.5rem; } }
+/* У эталона тексты короткие и межстрочный 1,1; у нас абзацы длиннее, поэтому 1,3 */
+.sexo-page .body-text_component.is-showcase { line-height: 1.3; }
+.sexo-page .sexo-practice_card .content-heading_component { --content-heading-size: var(--sexo-showcase-size); }
+
+/* Списки в карточках без браузерных точек и отступов */
+.sexo-page :is(.sexo-trust_list, .sexo-ratings_scores, .sexo-program_list, .sexo-program_base-list, .sexo-result_grid, .sexo-result_chips, .sexo-staff_bio, .sexo-free_checks, .sexo-free_lessons, .sexo-grant_facts, .sexo-grant_topics, .sexo-when_text) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.sexo-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: вопросы и ответы (блок цены задаёт ту же ширину сам, layout wa-narrow) */
+.sexo-page .sexo-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+
+
+/* ---------- 1. Первый экран ----------
+   Как первый экран /teoriya-privyazannosti и /ifs: тёмное поле, текст слева, сцена из точек справа,
+   факты строкой под карточкой. Вместо трёх цифр — два старта плитками: «С нуля» и «Для психологов»,
+   дата крупно, часы под ней (по ТЗ даты «покрупнее»).
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px, плюс 1280 px только для этого блока. */
+.sexo-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-head: #ffffff;      /* заголовок и даты */
+  --fld-muted: #b9b4c4;     /* подписи плиток стартов: на плитке около 6:1 */
+  --fld-tile: #3b3344;      /* плитка старта: как белый 8 % поверх поля, но сплошной (см. ниже про Safari) */
+  --fld-tile-line: rgb(255 255 255 / 10%); /* обводка плитки */
+  --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  /* Цвета точек сцены — в scene-dots.js (DOT): светлые #e6e5eb, психолог #a993f0 */
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.sexo-hero *, .sexo-hero *::before, .sexo-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как у первых экранов /child-psy и /teoriya-privyazannosti */
+.sexo-page .sexo-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .sexo-page .sexo-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 64.0625rem) { .sexo-page .sexo-hero_component { padding-top: 1.5rem; } }
+
+.sexo-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.sexo-hero :where(ul) { list-style: none; }
+.sexo-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне и планшете сцена полосой сверху, текст под ней;
+   на компьютере текст слева, сцена справа внизу.
+   Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.sexo-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.sexo-hero_art { position: relative; order: -1; padding: 1.25rem 1rem 0; }
+
+/* Сцена «Консультация пары» из точек (scene-dots.js). Пропорция рамки 2.3457 посчитана при сборке точек
+   (README лендинга, «Сцена первого экрана»): не менять, иначе точки растянутся. Двигать и масштабировать
+   можно только .sexo-hero_scene целиком. Телефон и планшет: сцена по центру полосы над текстом, не шире 40rem. */
+.sexo-hero_scene { position: relative; width: 100%; max-width: 40rem; margin-inline: auto; aspect-ratio: 2.3457; }
+.sexo-hero_dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sexo-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.sexo-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
+   перерисовывается анимация, и Safari пересчитывал бы размытие каждый кадр (правила Safari, раздел 3).
+   Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
+.sexo-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок одно слово. Телефон и планшет: размер как у первого экрана курса в Web Academy
+   (32 px до 420 px, плавно растёт к планшету), межстрочное 1.08, трекинг −0.02em, как на /teoriya-privyazannosti.
+   На компьютере (от 1280 px) по промо-шкале, см. блок «Компьютер» */
+.sexo-hero_title { font-size: calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem)); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); }
+.sexo-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Два старта плитками: подпись, дата крупно, часы. Всегда в две колонки: на телефоне дата 22 px, иначе
+   «7 сентября» на 340–375 px не помещается в плитку; от 521 px 32 px, на планшете 36, на компьютере 40.
+   Плитка сплошного цвета, без размытия — по той же причине, что у чипа */
+.sexo-hero_tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.sexo-hero_track { display: grid; align-content: start; gap: 0.25rem; padding: 0.75rem 0.875rem 0.875rem; border-radius: 1rem; background: var(--fld-tile); box-shadow: inset 0 0 0 1px var(--fld-tile-line); }
+.sexo-hero_track-label { font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-muted); }
+.sexo-hero_track-date { font-size: 1.375rem; font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; color: var(--fld-head); }
+.sexo-hero_track-hours { font-size: 1rem; line-height: 1.3; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
+   Если в ряд не помещаются, встают друг под другом и растягиваются на всю ширину */
+.sexo-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.sexo-hero_button { flex: 1 1 13.75rem; }
+/* У полупрозрачной кнопки v1 есть размытие фона (blur 4px). Под ней на компьютере анимация — размытие убираем
+   по той же причине, что у чипа; фон кнопки остаётся полупрозрачным белым, на тёмном поле вид не меняется */
+.sexo-hero .sexo-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sexo-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Порядок на всех ширинах: заголовок, описание, старты, кнопки. Разметка одна, порядок задаёт order */
+.sexo-hero_head { order: 1; }
+.sexo-hero_lead { order: 2; }
+.sexo-hero_tracks { order: 3; }
+.sexo-hero_buttons { order: 4; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.sexo-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.sexo-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.sexo-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Чип на телефоне: поля 8 px и трекинг −0.01em, чтобы встал в одну строку на 375 px */
+@media (max-width: 32.5rem) {
+  .sexo-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+
+/* Большой телефон и узкий планшет: шире поля и промежутки */
+@media (min-width: 32.5625rem) {
+  .sexo-hero_art { padding: 1.75rem 2rem 0; }
+  .sexo-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .sexo-hero_tracks { gap: 0.75rem; }
+  .sexo-hero_track { padding: 1rem 1.125rem 1.125rem; }
+  .sexo-hero_track-date { font-size: 2rem; }
+  .sexo-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .sexo-hero_card { border-radius: 1.75rem; }
+  .sexo-hero_art { padding: 2.25rem 2.5rem 0.5rem; }
+  .sexo-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .sexo-hero_lead { font-size: 1.125rem; }
+  .sexo-hero_tracks { max-width: 34rem; }
+  .sexo-hero_track-date { font-size: 2.25rem; }
+  .sexo-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Факты под карточкой с 1025 px в один ряд */
+@media (min-width: 64.0625rem) {
+  .sexo-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+/* Компьютер от 1280 px: текст слева, сцена справа внизу, низ фигур на уровне нижнего поля текста.
+   Почему с 1280, а не с 1025: справа от текста сцене нужно место (так же на /teoriya-privyazannosti,
+   отдельный брейкпоинт только для первого экрана согласован с Дарьей 04.12.2026).
+   Колонка текста половина карточки, но не меньше 36rem и не больше 40rem. Сцена занимает всё, что справа,
+   за вычетом воздуха 3,5rem, и не шире 54rem */
+@media (min-width: 80rem) {
+  .sexo-hero_text, .sexo-hero_art { grid-area: 1 / 1; }
+  .sexo-hero_art { position: absolute; inset: 0; padding: 0; pointer-events: none; }
+  .sexo-hero_scene { position: absolute; left: auto; right: 2.5rem; bottom: 2.75rem; width: calc(100% - min(40rem, max(36rem, 50%)) - 3.5rem); max-width: 54rem; margin: 0; }
+  .sexo-hero_text { position: static; min-height: 38rem; max-width: min(40rem, max(36rem, 50%)); padding: 3rem 0 2.75rem 3rem; }
+  .sexo-hero_text > * { position: relative; z-index: 1; order: 0; }
+  /* Заголовок на компьютере по промо-шкале (text-size-hero): до 70 px на 1440, Medium, трекинг −0.04em */
+  .sexo-hero_title { font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); line-height: 0.95; letter-spacing: -0.04em; }
+  .sexo-hero_lead { font-size: 1.25rem; }
+  .sexo-hero_tracks { margin-top: auto; }
+  .sexo-hero_track-date { font-size: 2.5rem; }
+  .sexo-hero_buttons { max-width: 34rem; }
+}
+
+/* ---------- 2. Строка доверия (бегущая) ----------
+   Подход как у бегущих рядов на главной (glavnaya/page.css, .door-ticker_*): лента из одинаковых наборов
+   сдвигается на половину своей ширины и зацикливается без шва; к краям контейнера мягко растворяется.
+   Белые плашки на сером фоне страницы, текст от 16 px обычного начертания, разделение — промежутком.
+   Анимируется только transform. Пауза: наведение мышью (только компьютер), фокус, лента за экраном
+   (класс is-offscreen ставит page.js, правила Safari). «Уменьшить движение» — лента стоит, листается пальцем.
+   Строка стоит близко к первому экрану: у первого экрана снизу короткий отступ. */
+/* +30 px от фактов первого экрана до бегущей строки (правка Дарьи 26.11.2026): 48 / 56 px */
+.sexo-page .sexo-hero_component { padding-bottom: 3rem; }
+@media (min-width: 48rem) { .sexo-page .sexo-hero_component { padding-bottom: 3.5rem; } }
+.sexo-page .sexo-trust_marquee {
+  /* растворение по краям: 12 % ширины, но не меньше 2,5rem и не больше 7rem */
+  --sexo-trust-fade: clamp(2.5rem, 12%, 7rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--sexo-trust-fade), #000 calc(100% - var(--sexo-trust-fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--sexo-trust-fade), #000 calc(100% - var(--sexo-trust-fade)), transparent);
+}
+.sexo-page .sexo-trust_track {
+  display: flex;
+  width: max-content;
+  animation: sexo-trust-move 70s linear infinite;
+}
+.sexo-page .sexo-trust_list { display: flex; margin: 0; padding: 0; list-style: none; }
+/* Промежуток — отступ справа у каждой плашки (а не gap), чтобы половина ленты была ровно двумя наборами */
+.sexo-page .sexo-trust_item { flex: 0 0 auto; padding-right: 0.5rem; }
+.sexo-page .sexo-trust_pill {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .sexo-page .sexo-trust_item { padding-right: 0.75rem; }
+  .sexo-page .sexo-trust_pill { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.125rem; }
+}
+.sexo-page .sexo-trust_marquee:focus-within .sexo-trust_track,
+.sexo-page .sexo-trust_marquee.is-offscreen .sexo-trust_track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .sexo-page .sexo-trust_marquee:hover .sexo-trust_track { animation-play-state: paused; }
+}
+@keyframes sexo-trust-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page .sexo-trust_track { animation: none; }
+  .sexo-page .sexo-trust_marquee { overflow-x: auto; scrollbar-width: none; }
+  .sexo-page .sexo-trust_marquee::-webkit-scrollbar { display: none; }
+}
+
+
+/* ---------- 3. Боль: три причины и общий вывод ----------
+   Как блок боли /teoriya-privyazannosti: белые карточки, сверху рисунок-метафора с номером, причина и пояснение.
+   Четвёртая карточка тёмная #2B2334: вывод крупно, пояснение под ним (от 1025 px справа).
+   На телефоне столбиком, от 768 px по две (вывод рядом с третьей), от 1025 px три в ряд и вывод под ними во всю ширину. */
+.sexo-page .sexo-pain_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.sexo-page .sexo-pain_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.sexo-page .sexo-pain_number {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--sexo-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sexo-page .sexo-pain_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.sexo-page .sexo-pain_card.is-summary {
+  gap: 1rem;
+  background: var(--color-surface-dark);
+  --body-text-color: var(--sexo-on-dark-muted);
+}
+.sexo-page .sexo-pain_card.is-summary .content-heading_component { color: var(--color-text-on-dark); text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-pain_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sexo-page .sexo-pain_card.is-summary { align-content: end; padding: 2rem; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-pain_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sexo-page .sexo-pain_card.is-summary { grid-column: 1 / -1; }
+  .sexo-page .sexo-pain_card { padding: 1.5rem; }
+  .sexo-page .sexo-pain_card.is-summary {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: end;
+    padding: 2.5rem;
+  }
+}
+
+/* Схемы в карточках боли (просьба Дарьи 03.12.2026: аккуратно и лаконично, как первый экран и схемы /narrative-therapy).
+   Серая плитка во всю ширину карточки, в левом верхнем углу номер. Язык схем: человек — тёмная точка,
+   второй человек — пустой кружок, серые линии, пунктир из точек (как кольца первого экрана), фиолетовая линия-акцент.
+   Анимации: линия рисуется (stroke-dashoffset), точки появляются (transform и opacity). Один цикл 7 секунд. Пока блок за экраном, всё стоит (класс is-offscreen
+   из page.js); при «уменьшить движение» схема показывает итоговое состояние без движения. */
+.sexo-page .sexo-pain_visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.5rem;
+  padding: 1.75rem 0.75rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.sexo-page .sexo-pain_visual .sexo-pain_number { position: absolute; top: 0.75rem; left: 0.875rem; }
+.sexo-page .sexo-pain_svg { display: block; width: 100%; max-width: 20rem; height: auto; overflow: visible; }
+.sexo-page .sexo-pain_person { fill: var(--color-text-primary); }
+.sexo-page .sexo-pain_other { fill: var(--color-surface-primary); stroke: var(--color-text-primary); stroke-width: 2; }
+.sexo-page .sexo-pain_line { stroke: var(--sexo-line); stroke-width: 3; stroke-linecap: round; }
+.sexo-page .sexo-pain_dots { stroke: var(--sexo-muted); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 0 7; opacity: 0.55; }
+.sexo-page .sexo-pain_accent { stroke: var(--color-accent-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sexo-page .sexo-pain_dot { fill: var(--color-accent-primary); }
+.sexo-page .sexo-pain_soft { fill: var(--color-accent-soft); opacity: 0.6; }
+.sexo-page .sexo-pain_shield { stroke: var(--color-accent-primary); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 6; }
+
+/* Линия рисуется слева направо, держится и гаснет; цикл 7 секунд */
+.sexo-page .sexo-pain_draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sexo-pain-draw 7s linear infinite; }
+@keyframes sexo-pain-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* 01. Линия пробует путь и сбивается: точки появляются там, где она меняет направление (30, 45 и 60 % цикла),
+   и гаснут вместе с линией. Какая точка какая — переменная --pop в разметке. Проценты сняты с длины линии:
+   меняете линию — пересчитайте. */
+.sexo-page .sexo-pain_pop { transform-box: fill-box; transform-origin: center; opacity: 0; animation: var(--pop) 7s linear infinite; }
+@keyframes sexo-pain-pop-first { 0%, 30% { opacity: 0; transform: scale(0.3); } 33%, 86% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes sexo-pain-pop-second { 0%, 45% { opacity: 0; transform: scale(0.3); } 48%, 86% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes sexo-pain-pop-third { 0%, 60% { opacity: 0; transform: scale(0.3); } 63%, 86% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; transform: scale(1); } }
+/* 02. Специалист подходит к клиенту, вокруг клиента встаёт хрупкое кольцо, специалист отступает */
+.sexo-page .sexo-pain_approach { animation: sexo-pain-approach 7s ease-in-out infinite; }
+@keyframes sexo-pain-approach { 0%, 8% { transform: translateX(0); } 42%, 52% { transform: translateX(92px); } 86%, 100% { transform: translateX(0); } }
+.sexo-page .sexo-pain_shield { transform-box: fill-box; transform-origin: center; opacity: 0; animation: sexo-pain-shield 7s ease-in-out infinite; }
+@keyframes sexo-pain-shield { 0%, 38% { opacity: 0; transform: scale(0.5); } 46%, 78% { opacity: 1; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(1); } }
+
+/* 03. Рядом со специалистом загорается кольцо «готов слышать», и только потом у клиента появляется облачко,
+   в нём по очереди мигают три точки */
+.sexo-page .sexo-pain_ready { fill: var(--color-accent-soft); stroke: var(--color-accent-primary); stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; animation: sexo-pain-ready 7s ease-in-out infinite; }
+@keyframes sexo-pain-ready { 0%, 10% { opacity: 0; transform: scale(0.5); } 24%, 86% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; transform: scale(1); } }
+.sexo-page .sexo-pain_bubble-shape { fill: var(--color-surface-primary); stroke: var(--color-text-primary); stroke-width: 2; stroke-linejoin: round; }
+.sexo-page .sexo-pain_bubble { opacity: 0; animation: sexo-pain-bubble 7s ease-out infinite; }
+@keyframes sexo-pain-bubble { 0%, 36% { opacity: 0; transform: translateY(8px); } 46%, 86% { opacity: 1; transform: translateY(0); } 96%, 100% { opacity: 0; transform: translateY(0); } }
+.sexo-page .sexo-pain_bubble .sexo-pain_dot { animation: sexo-pain-typing 1.2s ease-in-out infinite; }
+.sexo-page .sexo-pain_bubble .sexo-pain_dot:nth-of-type(2) { animation-delay: 0.2s; }
+.sexo-page .sexo-pain_bubble .sexo-pain_dot:nth-of-type(3) { animation-delay: 0.4s; }
+@keyframes sexo-pain-typing { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* Пауза за экраном и «уменьшить движение» */
+.sexo-page [data-pain].is-offscreen :is(.sexo-pain_draw, .sexo-pain_pop, .sexo-pain_approach, .sexo-pain_shield, .sexo-pain_ready, .sexo-pain_bubble, .sexo-pain_dot) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page :is(.sexo-pain_draw, .sexo-pain_pop, .sexo-pain_approach, .sexo-pain_shield, .sexo-pain_ready, .sexo-pain_bubble, .sexo-pain_dot) { animation: none; }
+  .sexo-page .sexo-pain_draw { stroke-dashoffset: 0; }
+  .sexo-page :is(.sexo-pain_pop, .sexo-pain_ready, .sexo-pain_bubble) { opacity: 1; }
+}
+
+
+/* ---------- Средняя ширина: преподаватели ----------
+   Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру, как на /teoriya-privyazannosti. */
+.sexo-page .sexo-staff_plate { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+
+/* ---------- 4. Для кого программа ----------
+   Карточки как «Кому подойдёт курс» на /teoriya-privyazannosti: иконка в сером круге, заголовок и абзац.
+   Третья карточка тёмная #2B2334 — «дверь» для тех, кто без психологического образования: плашка старта,
+   заголовок, текст и белая кнопка к программе.
+   На телефоне столбиком; от 768 px две белые рядом, тёмная под ними во всю ширину; от 1025 px три в ряд. */
+.sexo-page .sexo-audience_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.sexo-page .sexo-audience_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.sexo-page .sexo-audience_icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.sexo-page .sexo-audience_icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.sexo-page .sexo-audience_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.sexo-page .sexo-audience_card .body-text_component { text-wrap: pretty; }
+.sexo-page .sexo-audience_card.is-door {
+  gap: 1rem;
+  background: var(--color-surface-dark);
+  --body-text-color: var(--sexo-on-dark-muted);
+}
+.sexo-page .sexo-audience_card.is-door .content-heading_component { color: var(--color-text-on-dark); }
+/* Плашка старта на тёмном: белая, тёмный текст (серая плашка v1 на тёмном не видна) */
+.sexo-page .sexo-audience_pill { justify-self: start; background: var(--color-surface-primary); color: var(--color-text-primary); }
+.sexo-page .sexo-audience_button { justify-self: start; margin-top: 0.5rem; }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-audience_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sexo-page .sexo-audience_card.is-door { grid-column: 1 / -1; padding: 2rem; }
+  .sexo-page .sexo-audience_card.is-door .body-text_component { max-width: 46rem; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-audience_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sexo-page .sexo-audience_card { padding: 1.5rem; }
+  .sexo-page .sexo-audience_card.is-door { grid-column: auto; padding: 1.5rem; }
+}
+
+
+/* ---------- 5. Когда клиенту нужен сексолог ----------
+   Шесть вкладок-запросов и карточка выбранного. Карточка: серая плитка со схемой (язык схем блока боли),
+   название запроса, «Как это звучит у клиента» и «Чем поможет сексолог».
+   Раскладка: телефон до 520 px — вкладки лентой, листаются пальцем; от 521 px — сеткой по две; от 1025 px —
+   вкладки столбиком слева, карточка справа.
+   Вкладки сами перелистываются: во вкладке выбранного запроса тонкая полоска заполняется за 7 секунд
+   (CSS-анимация, по её окончании page.js выбирает следующую). Наведение, фокус, уход блока с экрана — пауза.
+   После нажатия на вкладку автолистание выключается. При «уменьшить движение» вкладки сами не листаются.
+   Выбранная вкладка тёмная (правило кита: выбранный таб не фиолетовый).
+   Карточки всех запросов лежат в одной клетке сетки, видна выбранная: высота блока не прыгает,
+   смена — плавным появлением. Без скрипта (нет класса is-ready) вкладок нет, карточки идут подряд. */
+.sexo-page .sexo-when_layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-grid-gap); }
+.sexo-page .sexo-when_tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.sexo-page .sexo-when_layout:not(.is-ready) .sexo-when_tabs { display: none; }
+.sexo-page .sexo-when_tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.75rem 0.875rem 0.875rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sexo-page .sexo-when_tab-num { font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--sexo-muted); font-variant-numeric: tabular-nums; }
+.sexo-page .sexo-when_tab-text { font-size: 1rem; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+.sexo-page .sexo-when_tab[aria-selected="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.sexo-page .sexo-when_tab[aria-selected="true"] .sexo-when_tab-num { color: var(--sexo-on-dark-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .sexo-page .sexo-when_tab:not([aria-selected="true"]):hover { background: var(--sexo-line-soft); }
+}
+.sexo-page .sexo-when_tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Полоска времени внизу выбранной вкладки: заполняется слева направо, анимируется только transform */
+.sexo-page .sexo-when_progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.1875rem;
+  background: var(--color-text-on-dark);
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.sexo-page .sexo-when_layout.is-auto .sexo-when_tab[aria-selected="true"] .sexo-when_progress { animation: sexo-when-progress 7s linear forwards; }
+.sexo-page .sexo-when_layout.is-auto:is(.is-paused, .is-offscreen) .sexo-when_progress { animation-play-state: paused; }
+@keyframes sexo-when-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Карточка запроса */
+.sexo-page .sexo-when_panel {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.sexo-page .sexo-when_panel .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+/* Со скриптом карточки в одной клетке, видна выбранная (is-active): плавно появляется, остальные скрыты
+   и для скринридера (visibility) */
+.sexo-page .sexo-when_layout.is-ready .sexo-when_panel { grid-area: 2 / 1; transition: opacity 0.35s ease, visibility 0.35s; }
+.sexo-page .sexo-when_layout.is-ready .sexo-when_panel:not(.is-active) { visibility: hidden; opacity: 0; }
+.sexo-page .sexo-when_visual { display: grid; place-items: center; padding: 1rem 0.75rem; border-radius: 0.75rem; background: var(--color-page-background); }
+.sexo-page .sexo-when_svg { display: block; width: 100%; max-width: 20rem; height: auto; overflow: visible; }
+.sexo-page .sexo-when_text { display: grid; gap: 0.25rem; margin: 0; }
+.sexo-page .sexo-when_label { font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--sexo-muted); }
+.sexo-page .sexo-when_label:not(:first-child) { margin-top: 0.75rem; }
+.sexo-page .sexo-when_text dd { margin: 0; color: var(--color-text-primary); text-wrap: pretty; }
+
+/* Язык схем — как в блоке боли: человек тёмной точкой, второй — пустым кружком, серые линии, фиолетовый акцент */
+.sexo-page .sexo-when_base { stroke: var(--sexo-line); stroke-width: 3; stroke-linecap: round; }
+.sexo-page .sexo-when_person { fill: var(--color-text-primary); }
+.sexo-page .sexo-when_other { fill: var(--color-surface-primary); stroke: var(--color-text-primary); stroke-width: 2; }
+.sexo-page .sexo-when_link { stroke: var(--color-accent-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sexo-page .sexo-when_wave { stroke: var(--sexo-line); stroke-width: 3; stroke-linecap: round; }
+.sexo-page .sexo-when_curve { stroke: var(--sexo-muted); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 0 7; opacity: 0.55; }
+.sexo-page .sexo-when_ring { stroke: var(--sexo-muted); stroke-width: 2; stroke-dasharray: 0 6; stroke-linecap: round; opacity: 0.6; }
+.sexo-page .sexo-when_seek { stroke: var(--color-accent-primary); stroke-width: 2; stroke-dasharray: 0 6; stroke-linecap: round; }
+.sexo-page .sexo-when_safe { fill: var(--color-accent-soft); stroke: var(--color-accent-primary); stroke-width: 2; stroke-dasharray: 0 6; stroke-linecap: round; }
+.sexo-page .sexo-when_pulse { stroke: var(--color-accent-primary); stroke-width: 2; }
+
+/* 01. Связь между двумя гаснет и снова теплеет */
+.sexo-page .sexo-when_link.is-fade { animation: sexo-when-fade 5s ease-in-out infinite; }
+@keyframes sexo-when-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.12; } }
+/* 02. Ломаная линия конфликта гаснет, вместо неё прорисовывается ровная */
+.sexo-page .sexo-when_link.is-zigzag { animation: sexo-when-zigzag 6s ease-in-out infinite; }
+@keyframes sexo-when-zigzag { 0%, 30% { opacity: 1; } 42%, 92% { opacity: 0; } 100% { opacity: 1; } }
+.sexo-page .sexo-when_link.is-calm { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sexo-when-calm 6s ease-in-out infinite; }
+@keyframes sexo-when-calm { 0%, 36% { stroke-dashoffset: 1; opacity: 1; } 58%, 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* 03. Двое сближаются, в точке контакта вспыхивает кольцо, вокруг встаёт спокойный круг безопасности */
+.sexo-page .sexo-when_near.is-left { animation: sexo-when-near-left 6s ease-in-out infinite; }
+.sexo-page .sexo-when_near.is-right { animation: sexo-when-near-right 6s ease-in-out infinite; }
+@keyframes sexo-when-near-left { 0%, 100% { transform: translateX(-22px); } 30%, 80% { transform: translateX(0); } }
+@keyframes sexo-when-near-right { 0%, 100% { transform: translateX(22px); } 30%, 80% { transform: translateX(0); } }
+.sexo-page .sexo-when_pulse { transform-box: fill-box; transform-origin: center; opacity: 0; animation: sexo-when-pulse 6s ease-out infinite; }
+@keyframes sexo-when-pulse { 0%, 28% { opacity: 0; transform: scale(0.6); } 32% { opacity: 0.9; transform: scale(1); } 48%, 100% { opacity: 0; transform: scale(2.6); } }
+.sexo-page .sexo-when_safe { transform-box: fill-box; transform-origin: center; opacity: 0; animation: sexo-when-safe 6s ease-in-out infinite; }
+@keyframes sexo-when-safe { 0%, 44% { opacity: 0; transform: scale(0.85); } 56%, 82% { opacity: 0.7; transform: scale(1); } 94%, 100% { opacity: 0; transform: scale(1); } }
+/* 04. Пунктирный контур обходит человека по кругу и совпадает с ним. Центр вращения — центр человека (160, 70) */
+.sexo-page .sexo-when_orbit { transform-box: view-box; transform-origin: 160px 70px; animation: sexo-when-orbit 8s ease-in-out infinite; }
+@keyframes sexo-when-orbit {
+  0% { transform: rotate(0deg) translate(0, 0); }
+  65% { transform: rotate(360deg) translate(0, 0); }
+  80%, 94% { transform: rotate(360deg) translate(0, 24px); }
+  100% { transform: rotate(360deg) translate(0, 0); }
+}
+/* 05. У серой волны нет середины; фиолетовая линия проходит её заново целиком */
+.sexo-page .sexo-when_link.is-mend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sexo-when-mend 6s ease-in-out infinite; }
+@keyframes sexo-when-mend { 0%, 8% { stroke-dashoffset: 1; opacity: 1; } 58%, 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* 06. Точка едет по кривой «нормы» к её широкому центру — анимация внутри SVG (animateMotion), пауза в page.js */
+
+/* Пауза: схемы невыбранных карточек и всё, пока блок за экраном */
+.sexo-page .sexo-when_layout.is-ready .sexo-when_panel:not(.is-active) :is(.sexo-when_link, .sexo-when_near, .sexo-when_pulse, .sexo-when_safe, .sexo-when_orbit),
+.sexo-page .sexo-when_layout.is-offscreen :is(.sexo-when_link, .sexo-when_near, .sexo-when_pulse, .sexo-when_safe, .sexo-when_orbit) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page :is(.sexo-when_link, .sexo-when_near, .sexo-when_pulse, .sexo-when_safe, .sexo-when_orbit) { animation: none; }
+  .sexo-page :is(.sexo-when_link.is-calm, .sexo-when_link.is-mend) { stroke-dashoffset: 0; }
+  .sexo-page .sexo-when_link.is-zigzag { opacity: 0; }
+  .sexo-page .sexo-when_safe { opacity: 0.7; }
+  .sexo-page .sexo-when_layout.is-ready .sexo-when_panel { transition: none; }
+  .sexo-page .sexo-when_tab { transition: none; }
+}
+/* Телефон до 520 px: вкладки лентой во всю ширину экрана, листаются пальцем; номер над названием */
+@media (max-width: 32.5rem) {
+  .sexo-page .sexo-when_tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: calc(-1 * var(--page-padding));
+    padding: 0 var(--page-padding) 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-padding);
+    scrollbar-width: none;
+  }
+  .sexo-page .sexo-when_tabs::-webkit-scrollbar { display: none; }
+  .sexo-page .sexo-when_tab { flex: 0 0 12.5rem; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; scroll-snap-align: start; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-when_layout.is-ready { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .sexo-page .sexo-when_tabs { grid-template-columns: minmax(0, 1fr); }
+  .sexo-page .sexo-when_tab { padding: 1rem 1.25rem 1.125rem; grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .sexo-page .sexo-when_layout.is-ready .sexo-when_panel { grid-area: 1 / 2; }
+  .sexo-page .sexo-when_panel { padding: 1.5rem; gap: 1.25rem; }
+  .sexo-page .sexo-when_visual { padding: 1.5rem 1rem; }
+  .sexo-page .sexo-when_svg { max-width: 24rem; }
+}
+
+
+/* ---------- 6. Оценки Академии ----------
+   Как строка оценок /teoriya-privyazannosti: подпись и три белые плашки со звездой, всё по центру.
+   От 1025 px плашки крупнее. */
+.sexo-page .sexo-ratings { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.sexo-page .sexo-ratings_title { margin: 0; }
+.sexo-page .sexo-ratings_scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.sexo-page .sexo-ratings_score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.sexo-page .sexo-ratings_score b { font-weight: 600; }
+.sexo-page .sexo-icon_star { display: block; flex: none; width: 1.125rem; height: 1.125rem; color: var(--sexo-star); }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-ratings_score { font-size: 1.125rem; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-ratings_scores { gap: 0.75rem; }
+  .sexo-page .sexo-ratings_score { gap: 0.75rem; padding: 0.875rem 1.5rem; border-radius: 1rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .sexo-page .sexo-icon_star { width: 1.75rem; height: 1.75rem; }
+}
+
+
+/* ---------- 7. Чему вы научитесь ----------
+   Лавандовая плашка (светлый акцент v1), как блок результатов на старой странице. Внутри четыре белые карточки:
+   номер шага в тёмном кружке (вместо месяцев, по ТЗ), заголовок и навыки серыми плашками.
+   Телефон — столбиком, от 768 px по две, от 1025 px четыре в ряд.
+   Карточки появляются по очереди, когда плашка попадает на экран (page.js ставит is-ready, потом is-visible).
+   Без скрипта и при «уменьшить движение» видны сразу. */
+.sexo-page .sexo-result_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem var(--card-padding) var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-accent-soft);
+}
+.sexo-page .sexo-result_plate .section-title_component { color: var(--color-text-primary); }
+.sexo-page .sexo-result_grid { display: grid; gap: var(--card-grid-gap); counter-reset: none; }
+.sexo-page .sexo-result_card {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.sexo-page .sexo-result_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.sexo-page .sexo-result_step {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sexo-page .sexo-result_chips { display: grid; gap: 0.375rem; }
+.sexo-page .sexo-result_chips li { padding: 0.5rem 0.75rem; border-radius: 0.625rem; background: var(--color-page-background); --body-text-color: var(--color-text-primary); text-wrap: pretty; }
+/* Появление по очереди: только со скриптом (is-ready), иначе карточки видны сразу */
+.sexo-page [data-result].is-ready .sexo-result_card { opacity: 0; transform: translateY(1rem); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.sexo-page [data-result].is-ready.is-visible .sexo-result_card { opacity: 1; transform: none; }
+.sexo-page [data-result].is-ready .sexo-result_card:nth-child(2) { transition-delay: 0.12s; }
+.sexo-page [data-result].is-ready .sexo-result_card:nth-child(3) { transition-delay: 0.24s; }
+.sexo-page [data-result].is-ready .sexo-result_card:nth-child(4) { transition-delay: 0.36s; }
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page [data-result].is-ready .sexo-result_card { opacity: 1; transform: none; transition: none; }
+}
+@media (min-width: 48rem) {
+  .sexo-page .sexo-result_plate { gap: 2.5rem; padding: 2rem; }
+  .sexo-page .sexo-result_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-result_plate { padding: 2.5rem; }
+  .sexo-page .sexo-result_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sexo-page .sexo-result_card { padding: 1.25rem; }
+}
+
+
+/* ---------- 8. Как вы будете учиться ----------
+   Блок «Как устроено обучение» /teoriya-privyazannosti: тёмная плашка #2B2334, внутри бенто из пяти карточек с SVG-анимациями.
+   Раскладка: телефон — столбиком; планшет — по две, карточка практикума на всю ширину;
+   от 1025 px два ряда по три, в верхнем средняя карточка шире (сетка из 30 колонок: 9 / 12 / 9 и 10 / 10 / 10).
+   Анимации облегчены под Safari: только transform, opacity и stroke-dashoffset на маленьких SVG,
+   без фильтров и размытия. Класс is-offscreen (page.js) ставит всё на паузу, когда блок не на экране;
+   при «уменьшить движение» анимаций нет.
+   Фиолетовый — только сигнал в анимациях и одна плашка-акцент, как и раньше по минимуму. */
+.sexo-page .sexo-practice_plate {
+  display: grid;
+  gap: 2rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--sexo-on-dark-muted);
+  --section-subtitle-color: var(--sexo-on-dark-muted);
+}
+.sexo-page .sexo-practice_plate .section-title_component { color: var(--color-text-on-dark); }
+/* Поля плашки как у блока мини-курса (24 · 32 · 40 px), заголовок и подзаголовок по центру (правка Дарьи 25.11.2026) */
+.sexo-page .sexo-practice_plate { padding: 1.5rem; }
+.sexo-page .sexo-practice_plate > .section-header_component { justify-items: center; align-items: center; text-align: center; margin-inline: auto; }
+.sexo-page .sexo-practice_plate > .section-header_component :is(.section-title_component, .section-subtitle_component) { text-align: center; margin-inline: auto; }
+.sexo-page .sexo-practice_plate .section-subtitle_component { max-width: 40rem; }
+@media (min-width: 48rem) { .sexo-page .sexo-practice_plate { padding: 2rem; } }
+@media (min-width: 64.0625rem) { .sexo-page .sexo-practice_plate { padding: 2.5rem; } }
+.sexo-page .sexo-practice_bento { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.sexo-page .sexo-practice_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 16rem;
+  padding: var(--card-padding);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--sexo-dark-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+.sexo-page .sexo-practice_card .content-heading_component { color: var(--color-text-on-dark); text-align: center; text-wrap: balance; max-width: 30rem; margin-inline: auto; }
+/* Картинка карточки занимает всё оставшееся место и центрируется */
+.sexo-page .sexo-practice_visual { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 10rem; color: #fff; }
+.sexo-page .sexo-practice_svg { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+.sexo-page .is-workshop .sexo-practice_svg { max-width: 28rem; }
+.sexo-page .is-lecture .sexo-practice_svg { max-width: 24rem; }
+.sexo-page .sexo-practice_svg.is-ring { max-width: 10rem; }
+.sexo-page .sexo-practice_svg text { font-family: var(--font-family-body); }
+/* Окно документа уходит за нижний край карточки, как в референсе */
+.sexo-page .sexo-practice_visual.is-bottom { place-items: end center; margin-bottom: calc(-1 * var(--card-padding)); }
+/* Лента форматов: на всю ширину карточки, без полей, высота фиксирована, лишнее обрезается */
+.sexo-page .sexo-practice_visual.is-belt { margin-inline: calc(-1 * var(--card-padding)); margin-bottom: calc(-1 * var(--card-padding)); min-height: 11rem; }
+.sexo-page .sexo-practice_visual.is-belt .sexo-practice_svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* Список форматов для скринридера: на экране его заменяет лента */
+.sexo-page .sexo-practice_sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Анимации. transform-box: fill-box — чтобы масштаб шёл от центра самой фигуры, а не от угла SVG */
+.sexo-page .sexo-practice_pulse { transform-box: fill-box; transform-origin: center; animation: sexo-practice-pulse 2.4s ease-out infinite; }
+@keyframes sexo-practice-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.sexo-page .sexo-practice_signal path { stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: sexo-practice-signal 2.8s linear infinite; }
+.sexo-page .sexo-practice_signal path:nth-child(2) { animation-delay: 0.35s; }
+.sexo-page .sexo-practice_signal path:nth-child(3) { animation-delay: 0.7s; }
+@keyframes sexo-practice-signal { 0% { stroke-dashoffset: 18; opacity: 1; } 70% { stroke-dashoffset: -100; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+.sexo-page .sexo-practice_spark { transform-box: fill-box; transform-origin: center; animation: sexo-practice-spark 3s ease-in-out infinite; }
+.sexo-page .sexo-practice_spark.is-late { animation-delay: 1.5s; }
+@keyframes sexo-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+.sexo-page .sexo-practice_lines rect { transform-box: fill-box; transform-origin: left center; animation: sexo-practice-line 6s ease-in-out infinite; }
+.sexo-page .sexo-practice_lines rect:nth-child(2) { animation-delay: 0.4s; }
+.sexo-page .sexo-practice_lines rect:nth-child(3) { animation-delay: 0.8s; }
+.sexo-page .sexo-practice_lines rect:nth-child(4) { animation-delay: 1.2s; }
+@keyframes sexo-practice-line { 0% { transform: scaleX(0); } 20%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.sexo-page .sexo-practice_stamp { transform-box: fill-box; transform-origin: center; animation: sexo-practice-stamp 6s ease-in-out infinite; }
+@keyframes sexo-practice-stamp { 0%, 30% { opacity: 0; transform: scale(0.6); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+/* Кольцо 80 %: заполняется один раз, когда карточка попадает на экран (page.js ставит is-visible) */
+.sexo-page .sexo-practice_progress { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.sexo-page [data-practice].is-visible .sexo-practice_progress { stroke-dashoffset: 20; }
+/* Пауза, пока блок за экраном */
+.sexo-page [data-practice].is-offscreen :is(.sexo-practice_pulse, .sexo-practice_signal path, .sexo-practice_spark, .sexo-practice_lines rect, .sexo-practice_stamp) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page :is(.sexo-practice_pulse, .sexo-practice_signal path, .sexo-practice_spark, .sexo-practice_lines rect, .sexo-practice_stamp) { animation: none; }
+  .sexo-page .sexo-practice_signal { display: none; }
+  .sexo-page .sexo-practice_progress { transition: none; stroke-dashoffset: 20; }
+}
+
+@media (min-width: 32.5625rem) {
+}
+@media (min-width: 48rem) {
+  .sexo-page .sexo-practice_plate { gap: 2.5rem; }
+  .sexo-page .sexo-practice_bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Планшет: «Лекции» и «Обратная связь» парой сверху, широкие «Практикумы» под ними во всю ширину,
+     дальше «Супервизии» и «Форматы» парой.
+     Раньше практикумы шли вторыми по порядку в HTML и выталкивали обратную связь вниз:
+     рядом с лекциями оставалась пустая клетка (правка 26.11.2026). */
+  .sexo-page .sexo-practice_card.is-workshop { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-practice_bento { grid-template-columns: repeat(30, minmax(0, 1fr)); }
+  .sexo-page .sexo-practice_card { grid-column: span 10; min-height: 20rem; }
+  .sexo-page .sexo-practice_card:is(.is-lecture, .is-feedback) { grid-column: span 9; }
+  .sexo-page .sexo-practice_card.is-workshop { grid-column: span 12; grid-row: auto; }
+  /* Карточек пять (без «80 %»): во втором ряду «Супервизии» и «Форматы» поровну */
+  .sexo-page .sexo-practice_card:is(.is-project, .is-formats) { grid-column: span 15; }
+}
+
+
+/* Телефон (до 767 px): иллюстрации мельче, чтобы не отвлекали от текста (правка Дарьи 25.11.2026) */
+@media (max-width: 47.9375rem) {
+  .sexo-page .sexo-practice_card { min-height: 0; gap: 0.75rem; }
+  .sexo-page .sexo-practice_visual { min-height: 0; }
+  .sexo-page .sexo-practice_svg { max-width: 12rem; }
+  .sexo-page .is-workshop .sexo-practice_svg { max-width: 15rem; }
+  .sexo-page .is-lecture .sexo-practice_svg { max-width: 12rem; }
+  .sexo-page .sexo-practice_svg.is-ring { max-width: 6.5rem; }
+  .sexo-page .sexo-practice_visual.is-belt { min-height: 7.5rem; }
+  .sexo-page .sexo-practice_visual.is-bottom .sexo-practice_svg { max-width: 14rem; }
+}
+
+
+/* ---------- 9. Программа обучения ----------
+   Как программа /child-psy: слева заголовок и время занятий, справа модули.
+   Модуль — белая карточка: номер и часы серым (is-caption), название (content-heading is-compact).
+   Базовый блок старта с нуля — без заливки, в пунктирной рамке; его модули строками через тонкие линии.
+   Карточка «7 сентября» — точка, где встречаются оба старта: белая с тонкой тёмной обводкой.
+   Последняя карточка «Итоговая аттестация» тёмная. Поля 16 px, на компьютере 24 px.
+   Переключатель «С нуля / Для психологов» (page.js): при «Для психологов» базовый блок скрыт, под заголовком
+   другое расписание. Выбранный вариант тёмный. Без скрипта переключателя нет, видна вся программа.
+   Телефон: номер над названием. От 768 px: номер слева в своей колонке.
+   От 1025 px: заголовок слева и закреплён при прокрутке (is-split v1), модули справа. */
+.sexo-page .sexo-program_layout { --section-layout-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+.sexo-page .sexo-program_list { display: grid; gap: var(--card-grid-gap); }
+.sexo-page .sexo-program_module {
+  display: grid;
+  gap: 0.5rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.sexo-page .sexo-program_number { --body-text-color: var(--sexo-muted); }
+.sexo-page .sexo-program_text { display: grid; gap: 0.375rem; }
+.sexo-page .sexo-program_text .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.sexo-page .sexo-program_module.is-start { box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+.sexo-page .sexo-program_module.is-start .sexo-program_number { --body-text-color: var(--color-text-primary); font-weight: 500; }
+.sexo-page .sexo-program_module.is-final { background: var(--color-surface-dark); --body-text-color: var(--sexo-on-dark-muted); }
+.sexo-page .sexo-program_module.is-final .content-heading_component { color: var(--color-text-on-dark); }
+.sexo-page .sexo-program_module.is-base { background: transparent; border: 1px dashed var(--sexo-scheme); }
+.sexo-page .sexo-program_pill { justify-self: start; margin: 0 0 0.375rem; background: var(--color-surface-primary); white-space: normal; }
+.sexo-page .sexo-program_base-list { display: grid; margin: 0.375rem 0; }
+.sexo-page .sexo-program_base-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.625rem;
+  border-top: 1px solid var(--sexo-line);
+  --body-text-color: var(--color-text-primary);
+}
+.sexo-page .sexo-program_base-item:last-child { border-bottom: 1px solid var(--sexo-line); }
+.sexo-page .sexo-program_hours { white-space: nowrap; --body-text-color: var(--sexo-muted); }
+/* Подзаголовок с расписанием: виден тот, что относится к выбранному старту */
+.sexo-page .sexo-program_layout[data-track="zero"] .sexo-program_note.is-psy,
+.sexo-page .sexo-program_layout[data-track="psy"] .sexo-program_note.is-zero,
+.sexo-page .sexo-program_layout[data-track="psy"] .sexo-program_module.is-base { display: none; }
+/* Переключатель: белая подложка, выбранный вариант тёмный. Высота вариантов 44 px — под палец */
+.sexo-page .sexo-program_switch { display: inline-flex; justify-self: start; gap: 0.25rem; padding: 0.25rem; border-radius: 0.875rem; background: var(--color-surface-primary); }
+.sexo-page .sexo-program_switch[hidden] { display: none; }
+.sexo-page .sexo-program_option {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sexo-page .sexo-program_option[aria-pressed="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+@media (hover: hover) and (pointer: fine) {
+  .sexo-page .sexo-program_option:not([aria-pressed="true"]):hover { background: var(--color-page-background); }
+}
+.sexo-page .sexo-program_option:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sexo-page .sexo-program_option { transition: none; } }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-program_module { grid-template-columns: 7rem minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; }
+  .sexo-page .sexo-program_module.is-final .sexo-program_text { grid-column: 2; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-program_module { padding: 1.5rem; }
+  .sexo-page .sexo-program_layout .section-header_component { position: sticky; top: var(--sexo-sticky-top); }
+}
+
+
+/* ---------- 10. Преподаватели: вкладки на светлой плашке ----------
+   Блок /sportivnaya-psihologiya: белая плашка, вкладки и панель серые #f5f5f5.
+   Выбранная вкладка тёмная, как в общих «Табах» v1; фиолетовый только в должности и точке на орбите.
+   Сверху четыре вкладки (на телефоне две колонки), под ними панель: фото в «орбите» и текст.
+   Без скрипта панели идут подряд, скрипт прячет невыбранные (hidden).
+   Пока нет фото, вместо него круг с инициалами (is-placeholder).
+   Анимация орбиты — SVG (animateMotion), на паузе за экраном и при «уменьшить движение» (page.js). */
+.sexo-page .sexo-staff_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+}
+.sexo-page .sexo-staff_plate .section-title_component { color: var(--color-text-primary); }
+.sexo-page .sexo-staff_layout { display: grid; gap: var(--card-grid-gap); }
+.sexo-page .sexo-staff_tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-grid-gap); }
+.sexo-page .sexo-staff_tab {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.625rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.sexo-page .sexo-staff_tab[aria-selected="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.sexo-page .sexo-staff_tab[aria-selected="true"] .sexo-staff_tab-band { color: var(--sexo-on-dark-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .sexo-page .sexo-staff_tab:not([aria-selected="true"]):hover { background: var(--sexo-line-soft); }
+}
+.sexo-page .sexo-staff_tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sexo-page .sexo-staff_thumb { display: block; width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; }
+.sexo-page .sexo-staff_tab-text { display: grid; gap: 0.125rem; min-width: 0; }
+.sexo-page .sexo-staff_tab-name { font-size: 1rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+.sexo-page .sexo-staff_tab-band { display: none; font-size: 1rem; line-height: 1.3; color: var(--sexo-muted); }
+/* Круг с инициалами вместо фото: сиреневый, как кружки на /child-psy */
+.sexo-page .is-placeholder { display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent-text); font-size: 1rem; font-weight: 500; letter-spacing: 0.02em; }
+/* До 520 px в вкладке фото над именем: в две колонки имя рядом с фото не помещается */
+@media (max-width: 32.5rem) {
+  .sexo-page .sexo-staff_tab { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.75rem 0.5rem; }
+}
+.sexo-page .sexo-staff_panel {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--color-page-background);
+}
+.sexo-page .sexo-staff_panel[hidden] { display: none; }
+.sexo-page .sexo-staff_visual { position: relative; display: grid; place-items: center; min-height: 13rem; color: var(--color-text-primary); }
+.sexo-page .sexo-staff_orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sexo-page .sexo-staff_photo { position: relative; width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; }
+.sexo-page .sexo-staff_photo.is-placeholder { font-size: 2rem; }
+.sexo-page .sexo-staff_info { display: grid; gap: 0.5rem; align-content: center; }
+.sexo-page .sexo-staff_band { margin: 0; font-size: 1rem; font-weight: 500; color: var(--color-accent-text); }
+.sexo-page .sexo-staff_name { margin: 0 0 0.5rem; font-size: var(--content-prominent-size); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.sexo-page .sexo-staff_bio { display: grid; gap: 0.625rem; max-width: 40rem; }
+@media (prefers-reduced-motion: reduce) { .sexo-page .sexo-staff_tab { transition: none; } }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-staff_plate { gap: 2.5rem; padding: 2rem; }
+  .sexo-page .sexo-staff_panel { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 2rem; }
+  .sexo-page .sexo-staff_visual { min-height: 16rem; }
+  .sexo-page .sexo-staff_photo { width: 11rem; height: 11rem; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-staff_tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sexo-page .sexo-staff_tab { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .sexo-page .sexo-staff_plate { padding: 2.5rem; }
+  .sexo-page .sexo-staff_thumb { width: 3.5rem; height: 3.5rem; }
+  .sexo-page .sexo-staff_tab-band { display: block; }
+  .sexo-page .sexo-staff_panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; min-height: 22rem; }
+  .sexo-page .sexo-staff_photo { width: 13rem; height: 13rem; }
+}
+
+
+/* ---------- 11. Бесплатные лекции ----------
+   Как на /child-psy: тёмная плашка #2B2334, слева заголовок, описание, три условия и белая кнопка
+   (button_component is-light), справа белая карточка «Вы получите» с двумя лекциями и пометкой.
+   Телефон и планшет: карточка под текстом. Компьютер (от 1025 px): текст и карточка в две колонки. */
+.sexo-page .sexo-free_plate {
+  display: grid;
+  gap: 2rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--sexo-on-dark-muted);
+}
+.sexo-page .sexo-free_text { display: grid; gap: 1.5rem; align-content: start; }
+.sexo-page .sexo-free_text .section-title_component { color: var(--color-text-on-dark); max-width: 22ch; }
+.sexo-page .sexo-free_copy { display: grid; gap: 0.5rem; }
+.sexo-page .sexo-free_copy .content-heading_component { color: var(--color-text-on-dark); }
+.sexo-page .sexo-free_copy .body-text_component { max-width: 40ch; }
+.sexo-page .sexo-free_checks { display: grid; gap: 0.5rem; }
+.sexo-page .sexo-free_checks li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; align-items: start; }
+.sexo-page .sexo-free_checks svg { width: 1.25rem; height: 1.25rem; color: var(--color-text-on-dark); }
+.sexo-page .sexo-free_actions { display: grid; }
+.sexo-page .sexo-free_card {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  --body-text-color: var(--sexo-muted);
+}
+.sexo-page .sexo-free_lessons { display: grid; }
+.sexo-page .sexo-free_lesson {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-block: 1rem;
+  border-top: 1px solid var(--sexo-line);
+}
+.sexo-page .sexo-free_lesson:first-child { padding-top: 0; border-top: 0; }
+/* кружок «играть»: единственное сиреневое пятно блока */
+.sexo-page .sexo-free_play { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-text); }
+.sexo-page .sexo-free_play svg { width: 1rem; height: 1rem; margin-left: 0.125rem; }
+.sexo-page .sexo-free_lesson-text { display: grid; gap: 0.25rem; }
+.sexo-page .sexo-free_lesson-text .content-heading_component { color: var(--color-text-primary); }
+.sexo-page .sexo-free_note { padding: 0.75rem 1rem; border-radius: 0.625rem; background: var(--color-page-background); }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-free_actions { display: flex; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-free_plate { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; padding: 1.5rem; }
+  .sexo-page .sexo-free_card { padding: 1.5rem; }
+}
+
+
+/* ---------- 16. Мини-курс и грант ----------
+   По образцу мини-курса /sportivnaya-psihologiya: тёмная плашка, слева заголовок с грантом-наклейкой
+   (жёлтая, чуть наклонена, с бликом), абзац и белая кнопка к попапу; справа две карточки (белый 8 %):
+   темы мини-курса с номерами и что получите. Поля плашки 24 · 32 · 40 px. До 1024 px всё в столбик. */
+.sexo-page .sexo-grant_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--sexo-on-dark-muted);
+}
+.sexo-page .sexo-grant_text { display: grid; align-content: start; gap: 1.25rem; }
+.sexo-page .sexo-grant_title { color: var(--color-text-on-dark); text-wrap: balance; }
+.sexo-page .sexo-grant_text .body-text_component { max-width: 40rem; }
+.sexo-page .sexo-grant_actions { display: grid; margin-top: 0.5rem; }
+/* Наклейка: квадратные углы 6 px, тёмный текст (правило жёлтых плашек сайта). На переносе строки подложка
+   повторяется у каждой части (box-decoration-break) */
+.sexo-page .sexo-grant_sticker {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.18em 0.04em 0.14em;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--sexo-gift);
+  color: var(--sexo-gift-text);
+  white-space: nowrap;
+  vertical-align: baseline;
+  transform: rotate(-1.5deg);
+  box-shadow: 0.08em 0.1em 0 var(--sexo-gift-shadow);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Блик: светлая полоса проходит слева направо примерно за секунду, раз в 5 секунд. Двигается только transform;
+   за экраном пауза (is-offscreen из page.js), при «уменьшить движение» блика нет */
+.sexo-page .sexo-grant_sticker::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(105deg, transparent 0%, var(--sexo-shine) 50%, transparent 100%);
+  transform: translateX(-120%);
+  animation: sexo-grant-shine 5s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes sexo-grant-shine {
+  0% { transform: translateX(-120%); }
+  20%, 100% { transform: translateX(240%); }
+}
+.sexo-page [data-grant].is-offscreen .sexo-grant_sticker::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page .sexo-grant_sticker::after { display: none; }
+}
+.sexo-page .sexo-grant_facts { display: grid; gap: 0.75rem; align-content: start; }
+.sexo-page .sexo-grant_fact { display: grid; gap: 0.5rem; padding: var(--card-padding); border-radius: 0.875rem; background: var(--sexo-dark-card); }
+.sexo-page .sexo-grant_label { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--sexo-on-dark-muted); }
+.sexo-page .sexo-grant_topic { margin: 0; font-size: var(--sexo-showcase-size); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: var(--color-text-on-dark); text-wrap: balance; }
+/* Темы с номером в полупрозрачном кружке, тонкая линия между темами */
+.sexo-page .sexo-grant_topics { display: grid; counter-reset: sexo-grant-topic; }
+.sexo-page .sexo-grant_topics li {
+  position: relative;
+  min-height: 2rem;
+  padding: 0.875rem 0 0.75rem 2.75rem;
+  border-top: 1px solid var(--sexo-dark-line);
+  counter-increment: sexo-grant-topic;
+}
+.sexo-page .sexo-grant_topics li:first-child { border-top: 0; padding-top: 0.25rem; }
+.sexo-page .sexo-grant_topics li::before {
+  content: counter(sexo-grant-topic);
+  position: absolute;
+  left: 0;
+  top: 0.625rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sexo-dark-line);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-text-on-dark);
+}
+.sexo-page .sexo-grant_topics li:first-child::before { top: 0; }
+@media (min-width: 48rem) {
+  .sexo-page .sexo-grant_plate { padding: 2rem; }
+  .sexo-page .sexo-grant_actions { display: flex; }
+}
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-grant_plate { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; padding: 2.5rem; }
+}
+
+
+/* ---------- 12–17. Общие блоки: диплом, «Почему выбирают нас», цена, форма, вопросы ----------
+   Диплом — diploma.css (копия общего блока, не править), «Почему выбирают нас» — academy.css (копия),
+   форма — request-form.css (копия общего компонента, кладёт request-form-sync.mjs), цена — стили внутри блока генератора.
+   Здесь только шрифт и отступы блока цены и вопросы-ответы на ролях v1 — как на /teoriya-privyazannosti. */
+
+/* Блок цены приходит со своим шрифтом: Google Fonts price-sync.mjs убирает, а здесь блок переключается на шрифт v1 */
+.sexo-page .price-auto_component { font-family: var(--font-family-body); }
+/* Отступы блока цены — как у секций v1: сверху 0, снизу --section-space.
+   [data-layout] в селекторе — чтобы перебить стили блока, которые идут ниже по странице. */
+.sexo-page .price-auto_component[data-layout] { --pa-space-top: 0; --pa-space-bottom: var(--section-space); }
+
+/* Вопросы и ответы: белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа. */
+.sexo-page .sexo-faq_list { display: grid; gap: 0.5rem; }
+.sexo-page .sexo-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.sexo-page .sexo-faq_question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.sexo-page .sexo-faq_question::-webkit-details-marker { display: none; }
+.sexo-page .sexo-faq_question .content-heading_component { color: var(--color-text-primary); text-wrap: pretty; }
+.sexo-page .sexo-faq_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.sexo-page .sexo-faq_icon::before,
+.sexo-page .sexo-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.sexo-page .sexo-faq_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.sexo-page .sexo-faq_item[open] .sexo-faq_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .sexo-page .sexo-faq_question:hover .sexo-faq_icon { background: var(--sexo-line); }
+}
+.sexo-page .sexo-faq_answer { padding: 0 var(--card-padding) 1.25rem; }
+.sexo-page .sexo-faq_answer .body-text_component { max-width: 62ch; }
+.sexo-page .sexo-faq_answer a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 64.0625rem) {
+  .sexo-page .sexo-faq_question { padding: 1.25rem 1.5rem; }
+  .sexo-page .sexo-faq_answer { padding: 0 1.5rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sexo-page :is(.sexo-faq_icon, .sexo-faq_icon::before, .sexo-faq_icon::after) { transition: none; }
+}
+
+
+
+/* ---------- 18. Отступы от края карточек и плашек: 16 px ----------
+   Как на /couples-therapy (правки Дарьи 18.11.2026): у карточек страницы и у общего компонента
+   «Почему выбирают нас» поля 16 px. Файл academy.css — копия утверждённого блока и не правится,
+   поэтому отступ переопределён здесь через его собственную переменную. */
+.sexo-page .sexo-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
