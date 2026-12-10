@@ -1,13 +1,14 @@
 // Сборка блоков T123 для Тильды: один T123 = одна секция, стили и скрипты отдельными блоками.
 // Копия terapevticheskiy-alyans/build-tilda.mjs (09.12.2026). Отличия этой страницы:
-// - блока цены пока нет: курс не заведён в CMS. Заглушка #price на превью в пакет не идёт. Когда курс появится,
-//   блок цены собирается генератором /pricing и встаёт отдельным T123 перед формой (так сделано на /terapevticheskiy-alyans);
+// - блок цены из CMS (генератор /pricing, курс teoriya-privyazannosti, добавлен 10.12.2026) идёт отдельным T123
+//   перед финальной формой #signup, как на /terapevticheskiy-alyans. Его и микроразметку курса вшивает price-sync.mjs;
 // - форм две (общий компонент request-form): промежуточная #result-signup после «Итоговой работы» и финальная #signup.
 //   Стили формы идут в блок первой формы, скрипт формы один на обе;
 // - page.css больше лимита T123, поэтому общие стили разбиты на несколько блоков по границам разделов;
 // - данные точек первого экрана тоже больше лимита: набор для компьютера (lg) отдельным блоком,
 //   набор для телефона (sm) вместе с движком scene-dots.js во втором.
 // Запуск из apps/preview: node teoriya-privyazannosti/build-tilda.mjs
+// Перед сборкой обновить цены: node teoriya-privyazannosti/price-sync.mjs (снимок цен вшивается в блок цены).
 // Вход: index.html, page.css, page.js (их и правим), academy.css, diploma.css, request-form.css и request-form.js
 // (копии общих компонентов), scene-dots.js и scene-dots-data.js (сцена первого экрана, данные собирает скрипт из README).
 // Выход: tilda/*.html, tilda/preview.html, tilda/manifest.json.
@@ -52,14 +53,15 @@ new Function(requestFormJsTilda);
 const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|academy|diploma|request-form|scene-dots|scene-dots-data)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
 if (local.length) throw new Error(`Локальные файлы: ${local.map(m => m[1] || m[0]).join(', ')}. Нужны ссылки на CDN (S3).`);
 
-// Содержимое <main>. Заглушка цены (секция price) — только для превью, в пакет не идёт.
+// Содержимое <main>. Блок цены (между метками price) — готовый блок генератора, идёт отдельным T123 как есть.
 const main = source.match(/<main class="main-wrapper academy-page attach-page"[^>]*>([\s\S]*)<\/main>/);
 if (!main) throw new Error('index.html: не найден <main class="main-wrapper academy-page attach-page">');
-if (/<section\b[^>]*\bdata-price-auto\b/.test(main[1].replace(/<!--[\s\S]*?-->/g, ''))) throw new Error('В index.html появился блок цены из CMS: добавить его в сборку отдельным T123 перед формой, как на /terapevticheskiy-alyans');
-const allSections = [...main[1].matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m => m[0]);
+const priceMatch = main[1].match(/<!-- price:start[^>]*-->([\s\S]*?)<!-- price:end -->/);
+if (!priceMatch || !priceMatch[1].includes('data-price-auto')) throw new Error('index.html: нет блока цены, сначала запустить price-sync.mjs');
+const priceBlock = priceMatch[1].trim();
+const body = main[1].replace(priceMatch[0], '');
+const sections = [...body.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m => m[0]);
 const sectionId = markup => markup.match(/<section\b[^>]*\bid="([a-z-]+)"/)[1];
-const sections = allSections.filter(markup => sectionId(markup) !== 'price');
-if (sections.length !== allSections.length - 1) throw new Error('index.html: не найдена заглушка цены #price');
 const titles = {
   hero: 'Первый экран (сцену из точек рисуют блоки scene)',
   trust: 'Строка доверия (бегущая)',
@@ -77,7 +79,6 @@ const titles = {
 };
 if (sections.length !== Object.keys(titles).length) throw new Error(`Ожидалось ${Object.keys(titles).length} секций, найдено ${sections.length}`);
 for (const markup of sections) if ((markup.match(/<section\b/g) || []).length !== 1) throw new Error('Вложенные <section> не поддерживаются');
-const body = sections.join('\n');
 
 await fs.mkdir(out, {recursive: true});
 for (const name of await fs.readdir(out)) if (/^\d\d-.*\.html$|^preview\.html$|^manifest\.json$/.test(name)) await fs.rm(new URL(name, out));
@@ -111,12 +112,16 @@ for (const [i, chunk] of cssChunks.entries()) {
 }
 
 // 2. Секции: каждая в своей обёртке main-wrapper academy-page attach-page с data-academy="1", как <main> на превью
-//    (каркас v1 и токены страницы держатся на этой обёртке).
+//    (каркас v1 и токены страницы держатся на этой обёртке). Перед финальной формой — блок цены.
 const wrap = (id, inner) => `<div class="main-wrapper academy-page attach-page" data-academy="1" data-attach-part="${id}">${inner}</div>\n`;
 for (const markup of sections) {
   const id = sectionId(markup);
   const title = titles[id];
   if (!title) throw new Error(`Нет названия для секции ${id}`);
+  if (id === 'signup') {
+    // Блок цены из генератора: свои стили и скрипт внутри, цены из CMS. Обёртка .attach-page переключает его на шрифт v1.
+    await write('price', `<!-- БЛОК ЦЕНЫ ИЗ CMS (генератор apps/preview/pricing, курс teoriya-privyazannosti). Отдельный T123 перед формой.\n     Собирает price-sync.mjs, руками не править. Скрипт сам берёт свежие цены и обновляет микроразметку курса. -->\n${wrap('price', `\n${priceBlock}\n`)}`, 'Стоимость обучения (блок цены из CMS)', 'BODY');
+  }
   const style = id === 'academy' ? academyCss : id === 'certificate' ? diplomaCss : id === 'result-signup' ? requestFormCss : '';
   await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${style ? `<style>\n${style.trim()}\n</style>\n` : ''}${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
 }
@@ -133,21 +138,22 @@ await write('request-form', `<!-- СКРИПТ ФОРМЫ ЗАЯВКИ (общи
 await write('scene-data', `<!-- СЦЕНА ИЗ ТОЧЕК, часть 1 из 2: точки для компьютера и планшета. Сразу перед блоком «часть 2 из 2». -->\n<script>\nwindow.attachSceneDots = Object.assign(window.attachSceneDots || {}, {lg: ${JSON.stringify(sceneData.lg)}});\n</script>\n`, 'Сцена первого экрана: точки для компьютера', 'FOOTER');
 await write('scene', `<!-- СЦЕНА ИЗ ТОЧЕК, часть 2 из 2: точки для телефона и движок сцены «Прошлое за спиной». После части 1. -->\n<script>\nwindow.attachSceneDots = Object.assign(window.attachSceneDots || {}, {sm: ${JSON.stringify(sceneData.sm)}});\n</script>\n${onReady(sceneJs)}`, 'Сцена первого экрана: точки для телефона и движок', 'FOOTER');
 
-// 6. Микроразметка: курс и FAQ, как в index.html. Организация размечена внутри курса (provider).
-const ld = [...source.matchAll(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g)].map(m => m[0]);
-const courseLd = ld.filter(block => block.includes('"@type": "Course"'));
-const faqLd = ld.filter(block => block.includes('"FAQPage"'));
-if (courseLd.length !== 1 || faqLd.length !== 1) throw new Error('В index.html нужна ровно одна микроразметка Course и одна FAQPage');
-for (const block of [...courseLd, ...faqLd]) JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/g, ''));
-await write('seo', `<!-- МИКРОРАЗМЕТКА: курс и FAQ. Отдельный T123 в конце страницы. Тексты FAQ совпадают с секцией faq.\n     Цен в разметке нет: они появятся вместе с блоком цены из CMS. Если на странице уже есть разметка курса (Course), её убрать. -->\n${courseLd[0]}\n${faqLd[0]}\n`, 'Микроразметка курса и FAQ', 'FOOTER');
+// 6. Микроразметка: курс (из генератора цен, блок цены переписывает в ней потоки и цены) и FAQ.
+//    Организация размечена внутри курса (provider), отдельный блок организации в пакет не идёт.
+const courseLd = source.match(/<!-- price-ld:start[^>]*-->([\s\S]*?)<!-- price-ld:end -->/);
+if (!courseLd || !courseLd[1].includes('data-price-auto-ld="teoriya-privyazannosti"')) throw new Error('index.html: нет микроразметки курса, сначала запустить price-sync.mjs');
+const faqLd = [...source.matchAll(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g)].map(m => m[0]).filter(block => block.includes('"FAQPage"'));
+if (faqLd.length !== 1) throw new Error('В index.html не найдена микроразметка FAQPage');
+for (const block of [courseLd[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], faqLd[0].replace(/^<script[^>]*>|<\/script>$/g, '')]) JSON.parse(block);
+await write('seo', `<!-- МИКРОРАЗМЕТКА: курс и FAQ. Отдельный T123 в конце страницы. Потоки и цены курса блок цены обновляет сам;\n     тексты FAQ совпадают с секцией faq. Если на странице уже есть разметка курса (Course), её убрать. -->\n${courseLd[1].trim()}\n${faqLd[0]}\n`, 'Микроразметка курса и FAQ', 'FOOTER');
 
 // Проверки: локальные ссылки, сохранность и уникальность id, целостность якорей.
 const all = blocks.join('\n');
 if (/(?:src|href)="\.\/|url\((['"]?)\.\/|localhost|127\.0\.0\.1/.test(all)) throw new Error('В блоках остались локальные ссылки');
 if (/fonts\.googleapis/.test(all)) throw new Error('В блоках осталась ссылка на Google Fonts');
 const ids = text => [...text.matchAll(/(?<![\w-])id="([^"]+)"/g)].map(m => m[1]);
-const sourceIds = ids(body).sort().join();
-const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ')).join(''));
+const sourceIds = [...ids(body), ...ids(priceBlock)].sort().join();
+const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ') || b.startsWith('<!-- БЛОК ЦЕНЫ')).join(''));
 if (sourceIds !== [...exportIds].sort().join()) throw new Error('Набор id в блоках не совпадает с index.html');
 if (new Set(exportIds).size !== exportIds.length) throw new Error('Повторяющиеся id в блоках');
 for (const link of all.matchAll(/href="#([a-z][a-z0-9-]*)"/g)) if (!exportIds.includes(link[1]) && !POPUPS.includes(link[1])) throw new Error(`Якорь без цели: #${link[1]}`);
@@ -157,5 +163,5 @@ const preview = `<!doctype html>\n<html lang="ru"><head><meta charset="UTF-8"><m
 <style>/* как в custom.css на modern-psy.ru */ a { color: inherit !important; } body { margin: 0; background: #f5f5f5; }</style></head><body><div id="allrecords">\n${blocks.map(block => `<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">\n${block}</div></div></div></div>\n`).join('')}</div></body></html>\n`;
 await fs.writeFile(new URL('preview.html', out), preview);
 await fs.writeFile(new URL('manifest.json', out), JSON.stringify(files, null, 2) + '\n');
-console.log(`Готово: ${sections.length} секций, ${files.length} блоков T123, каждый меньше ${LIMIT} символов. Блока цены нет: курс не в CMS.`);
+console.log(`Готово: ${sections.length} секций и блок цены, ${files.length} блоков T123, каждый меньше ${LIMIT} символов.`);
 for (const file of files) console.log(`  ${file.file}  ${file.characters}`);
