@@ -134,7 +134,8 @@
    Как на /student-conference (оплата билета с записями). Своей отправки у формы нет. По кнопке скрипт:
      1) проверяет имя, почту и телефон;
      2) кладёт курс в корзину Тильды: «нажимает» скрытую ссылку #order:… (раздел 14 в index.html);
-     3) заполняет форму корзины именем, почтой, телефоном, способом оплаты и служебными полями;
+     3) заполняет форму корзины именем, почтой, телефоном, способом оплаты и служебными полями
+        («Долями» на этой странице не предлагаем, по умолчанию карта: HIDDEN_METHODS ниже);
      4) отправляет её, и Тильда открывает страницу оплаты. Окно корзины при этом не показывается.
    Если в корзине уже лежат другие товары или через 8 секунд перехода нет, окно корзины показывается
    как есть: человек увидит заказ и подсказку Тильды и закончит оплату там.
@@ -150,6 +151,11 @@
   const SILENT = 'anxiety-cart-silent'; /* класс на <html>: прячет окно корзины, пока идёт переход (page.css) */
   const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
   const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  /* 🟢 Способы оплаты из корзины, которые на этой странице не предлагаем (часть кода способа в Тильде).
+     «Долями» в Тильде — custom.dolyame-tilda. Без него остаётся одна карта: выбора над кнопкой нет,
+     карта отмечена по умолчанию. Вернуть «Долями» — оставить список пустым [] и удалить правило
+     «Долями не показываем» в page.css. */
+  const HIDDEN_METHODS = ['dolyame'];
 
   /* 🟢 Тексты под полями и над кнопкой: менять можно */
   const TEXT = {
@@ -289,9 +295,24 @@
   const findCartForm = () =>
     document.querySelector('form.t-form[data-formcart="y"]') || document.querySelector('.t706 form');
 
-  /* Способы оплаты — из корзины. Выбор показываем, только если их два и больше. */
+  /* Способы оплаты — из корзины, кроме скрытых (HIDDEN_METHODS). Первый из оставшихся — способ по умолчанию */
+  const isHiddenMethod = radio => HIDDEN_METHODS.some(code => radio.value.includes(code));
+  const allowedRadios = cartForm =>
+    [...cartForm.querySelectorAll('input[name="paymentsystem"]')].filter(radio => !isHiddenMethod(radio));
+  /* Отмечаем способ в корзине: выбранный в нашей форме, а если его нет или он скрыт — первый разрешённый */
+  const checkCartMethod = (cartForm, value) => {
+    const allowed = allowedRadios(cartForm);
+    const radio = allowed.find(item => item.value === value) || allowed[0];
+    if (!radio || radio.checked) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  /* Выбор над кнопкой показываем, только если разрешённых способов два и больше */
   const syncMethods = cartForm => {
-    const radios = [...cartForm.querySelectorAll('input[name="paymentsystem"]')];
+    const current = cartForm.querySelector('input[name="paymentsystem"]:checked');
+    if (current && isHiddenMethod(current)) checkCartMethod(cartForm, '');
+    const radios = allowedRadios(cartForm);
     if (radios.length < 2) { methods.hidden = true; return; }
     methodsOptions.textContent = '';
     radios.forEach((radio, i) => {
@@ -449,11 +470,7 @@
       setCartField(cartForm, 'Name', values.name);
       setCartField(cartForm, 'Email', values.email);
       setCartPhone(cartForm, values.phone);
-      const radio = [...cartForm.querySelectorAll('input[name="paymentsystem"]')].find(item => item.value === values.method);
-      if (radio) {
-        radio.checked = true;
-        radio.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      checkCartMethod(cartForm, values.method);
 
       /* Служебное для отдела продаж: откуда заявка, номер посетителя Метрики, UTM-метки */
       setCartField(cartForm, 'form_source', form.dataset.source || '');
