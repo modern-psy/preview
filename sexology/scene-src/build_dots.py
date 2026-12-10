@@ -1,14 +1,20 @@
 """Два кадра (пара отвернулась / пара вместе) -> точки для scene-dots.js лендинга «Сексология».
 usage: python3 build_dots.py OUT.js apart.png together.png
-room  — белые линии, которые есть в обоих кадрах (диван, столик, пол, совпадающие куски пары): стоят;
-you   — сиреневая психолог с креслом из первого кадра: стоит;
-pair  — белые линии, которые есть только в одном из кадров: точки сопоставлены и перетекают."""
+room  — белые линии, которые есть в обоих кадрах (диван, столик, пол), и всё белое левее дивана из первого кадра: стоят;
+you   — сиреневая психолог с креслом из первого кадра: стоит. Светлые блики на ней, которые не прошли
+        проверку на сиреневый, тоже идут к ней (левее SOFA_X белое ни во что не превращается);
+pair  — белые линии на диване, которые есть только в одном из кадров. Мужчина и женщина сопоставлены
+        каждый отдельно (граница SPLIT_A / SPLIT_B), у каждой точки самый короткий путь; затем доля MIX точек
+        меняется целями с соседями (не дальше NEAR ближайших), чтобы по дороге пара перемешивалась,
+        но не улетала через всю сцену.
+Правка Дарьи 10.12.2026: точки не должны лететь к психологу."""
 import sys, json, random
 import numpy as np
 from PIL import Image
 from skimage.morphology import skeletonize
 from scipy.optimize import linear_sum_assignment
 from scipy.ndimage import distance_transform_edt
+from scipy.spatial import cKDTree
 
 out, fa, fb = sys.argv[1], sys.argv[2], sys.argv[3]
 
@@ -42,19 +48,36 @@ skA, skB, skL = skeletonize(wA), skeletonize(wB), skeletonize(lA)
 distB = distance_transform_edt(~wB)   # до ближайшей белой линии кадра B
 distA = distance_transform_edt(~wA)
 TOL = 2.5
+SOFA_X = 440            # левее — психолог, кресло и столик: стоят, берутся из первого кадра
+THERAPIST_X = 305       # левее — психолог: светлые блики на ней идут в слой you, правее до SOFA_X — столик (room)
+SPLIT_A, SPLIT_B = 720, 692   # граница мужчина | женщина в кадре «отвернулись» и в кадре «вместе»
+MIX, NEAR = 0.45, 8      # доля точек, которые меняются целями, и среди скольких ближайших соседей
 
 def build(d, seed):
     pA = sample(skA, d, seed); pB = sample(skB, d, seed + 1); pL = sample(skL, d, seed + 2)
+    leftA = pA[:, 0] < SOFA_X
     stayA = np.array([distB[int(y), int(x)] <= TOL for x, y in pA])
     stayB = np.array([distA[int(y), int(x)] <= TOL for x, y in pB])
-    room, movA, movB = pA[stayA], pA[~stayA], pB[~stayB]
-    n = max(len(movA), len(movB)); rng = np.random.default_rng(seed)
-    def fill(s): return np.vstack([s, s[rng.integers(0, len(s), n - len(s))]]) if n > len(s) else s
-    movA, movB = fill(movA), fill(movB)
-    cost = ((movA[:, None, :] - movB[None, :, :]) ** 2).sum(-1)
-    r, c = linear_sum_assignment(cost)
-    movB2 = np.zeros_like(movB); movB2[r] = movB[c]
-    return room, pL, movA, movB2
+    glint = leftA & (pA[:, 0] < THERAPIST_X) & ~stayA          # блики психолога
+    room = pA[(leftA & ~glint) | (~leftA & stayA)]
+    you = np.vstack([pL, pA[glint]])
+    movA, movB = pA[~leftA & ~stayA], pB[(pB[:, 0] >= SOFA_X) & ~stayB]
+    rng = np.random.default_rng(seed)
+    def fill(s, n): return np.vstack([s, s[rng.integers(0, len(s), n - len(s))]]) if n > len(s) else s
+    outA, outB = [], []
+    for ga, gb in ((movA[movA[:, 0] < SPLIT_A], movB[movB[:, 0] < SPLIT_B]),
+                   (movA[movA[:, 0] >= SPLIT_A], movB[movB[:, 0] >= SPLIT_B])):
+        n = max(len(ga), len(gb)); ga, gb = fill(ga, n), fill(gb, n)
+        r, c = linear_sum_assignment(((ga[:, None, :] - gb[None, :, :]) ** 2).sum(-1))
+        gb2 = np.zeros_like(gb); gb2[r] = gb[c]
+        # перемешивание с соседями: точка меняется целью с одной из NEAR ближайших (по цели) точек своей фигуры
+        _, nb = cKDTree(gb2).query(gb2, k=min(NEAR + 1, n))
+        for i in range(n):
+            if rng.random() < MIX:
+                j = nb[i][rng.integers(1, nb.shape[1])]
+                gb2[[i, j]] = gb2[[j, i]]
+        outA.append(ga); outB.append(gb2)
+    return room, you, np.vstack(outA), np.vstack(outB)
 
 sets = {'lg': build(6.0, 7), 'sm': build(8.5, 11)}
 allp = np.vstack([np.vstack(s) for s in sets['lg']])
