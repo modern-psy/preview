@@ -35,6 +35,8 @@
   --sexo-gift-text: #332f41;          /* текст на жёлтой наклейке, 12:1 */
   --sexo-gift-shadow: rgb(0 0 0 / 35%); /* тень наклейки */
   --sexo-shine: rgb(255 255 255 / 75%); /* блик по наклейке */
+  --sexo-veil: rgb(245 245 245 / 60%); /* светлая дымка под окном 18+: цвет фона страницы #f5f5f5, 60 % */
+  --sexo-overlay-shadow: 0 0.5rem 1.75rem rgb(29 21 53 / 14%); /* тень окна, как --shadow-overlay в UI-ките */
 }
 
 /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
@@ -1173,3 +1175,81 @@
    «Почему выбирают нас» поля 16 px. Файл academy.css — копия утверждённого блока и не правится,
    поэтому отступ переопределён здесь через его собственную переменную. */
 .sexo-page .sexo-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+
+/* ---------- 19. Окно 18+ ----------
+   Просьба юристов (11.12.2026): страница помечена 18+. Пока посетитель не ответил, страница под окном размыта
+   светлой дымкой и стоит, светлое окно в центре (решение Дарьи 11.12.2026: окно и размытие светлые). «Да, продолжить просмотр» закрывает окно и запоминает ответ в браузере, как окно про
+   cookie: второй раз окно не показывается. «Нет, уйти со страницы» ведёт в каталог.
+   Разметка и скрипт — в начале index.html (метки age-gate), скрипт работает сразу, до первой отрисовки страницы.
+   Safari: размытие большой области поверх движения дорогое (rules/engineering/safari.md, раздел 3), поэтому
+   пока окно открыто, все анимации страницы на паузе (класс is-age-gate у <html>), сцена первого экрана тоже.
+   Размытие тогда считается один раз. МОЖНО МЕНЯТЬ: силу размытия, ширину окна. Текст — только с юристами. */
+html.is-age-gate { overflow: hidden; }
+html.is-age-gate .sexo-page *,
+html.is-age-gate .sexo-page *::before,
+html.is-age-gate .sexo-page *::after { animation-play-state: paused !important; }
+
+/* Окно на весь экран: полупрозрачное затемнение с размытием, карточка по центру. Если окно выше экрана
+   (телефон боком), карточка прокручивается внутри окна и не обрезается сверху (margin: auto, а не центровка сеткой). */
+.sexo-age_component[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000; /* для старых браузеров без showModal: окно поверх шапки Тильды */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sexo-veil);
+  -webkit-backdrop-filter: blur(0.75rem);
+  backdrop-filter: blur(0.75rem);
+  color: var(--color-text-primary);
+}
+.sexo-age_component::backdrop { background: transparent; }
+
+/* Карточка: белая, с мягкой тенью, чтобы отделиться от светлой дымки */
+.sexo-age_card {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 36rem;
+  margin: auto;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--color-surface-primary);
+  box-shadow: var(--sexo-overlay-shadow);
+  color: var(--color-text-primary);
+}
+/* При открытии фокус встаёт на карточку (tabindex="-1" autofocus): экранный диктор читает окно целиком,
+   а на кнопке «Да» нет рамки фокуса, будто она уже нажата. Tab ведёт на «Да». Рамка у карточки не нужна: это не кнопка */
+.sexo-age_card:focus { outline: none; }
+.sexo-age_card > * { margin: 0; }
+.sexo-age_mark {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sexo-line);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.sexo-age_text { color: var(--sexo-muted); }
+.sexo-age_question { color: var(--color-text-primary); }
+
+/* Кнопки: размер и цвета из v1. «Да» — основная кнопка на светлом фоне (is-accent), «Нет» — белая is-light
+   с тонкой серой рамкой, иначе на белой карточке её не видно. Не помещаются в ряд — встают друг под другом. */
+.sexo-age_actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.5rem !important; }
+.sexo-age_actions .button_component { flex: 1 1 13.75rem; }
+.sexo-age_actions .button_component.is-light { border-color: var(--sexo-line); }
+
+@media (min-width: 48rem) {
+  .sexo-age_card { gap: 1.25rem; padding: 2.5rem; border-radius: 1.75rem; }
+}

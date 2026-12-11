@@ -137,7 +137,8 @@
     draw();
     raf = requestAnimationFrame(frame);
   };
-  const start = () => { if (reduce || running || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
+  /* Пока открыто окно 18+ (класс is-age-gate у <html>), сцена стоит: под размытием движение дорого в Safari */
+  const start = () => { if (reduce || running || !visible || document.hidden || document.documentElement.classList.contains('is-age-gate')) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
 
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
@@ -147,5 +148,6 @@
   }, { threshold: 0.05 }).observe(card);
   else { visible = true; start(); }
   document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+  document.addEventListener('sexo:age-confirmed', start);
   resize();
 })();
