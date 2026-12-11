@@ -1,0 +1,47 @@
+<!-- ОКНО 18+ (просьба юристов). Отдельный T123 с нулевыми отступами ПЕРВЫМ среди секций, до первого экрана:
+     скрипт внутри открывает окно до отрисовки страницы. Ответ «да» хранится в браузере, второй раз окно не показывается.
+     Текст окна — от юристов, без них не править. Стили окна — в блоках общих стилей. -->
+<div class="main-wrapper academy-page sexo-page" data-academy="1" data-sexo-part="age-gate">
+<dialog class="sexo-age_component" id="age-gate" aria-labelledby="age-gate-question" aria-describedby="age-gate-text" data-age-gate>
+        <div class="sexo-age_card" tabindex="-1" autofocus>
+          <p class="sexo-age_mark" aria-hidden="true">18+</p>
+          <p class="body-text_component is-showcase sexo-age_text" id="age-gate-text">Материалы данной страницы предназначены для аудитории старше 18&nbsp;лет.</p>
+          <p class="content-heading_component is-card sexo-age_question" id="age-gate-question">Вы подтверждаете своё совершеннолетие?</p>
+          <div class="sexo-age_actions">
+            <button class="button_component is-accent" type="button" data-age-yes>Да, продолжить просмотр</button>
+            <a class="button_component is-light" href="https://modern-psy.ru/courses">Нет, уйти со&nbsp;страницы</a>
+          </div>
+        </div>
+      </dialog>
+      <script>
+      (function () {
+        // Окно 18+: показать, если посетитель ещё не отвечал «да». Пока окно открыто, у <html> класс is-age-gate:
+        // прокрутка и анимации страницы стоят (page.css, раздел 19), сцена первого экрана ждёт событие sexo:age-confirmed.
+        var KEY = 'asp-age-18-confirmed';
+        var dialog = document.querySelector('[data-age-gate]');
+        if (!dialog) return;
+        var confirmed = false;
+        try { confirmed = !!localStorage.getItem(KEY); } catch (e) {}
+        if (confirmed) return;
+        var root = document.documentElement;
+        var open = function () {
+          if (dialog.open) return;
+          if (typeof dialog.showModal === 'function') dialog.showModal();
+          else dialog.setAttribute('open', '');
+        };
+        root.classList.add('is-age-gate');
+        open();
+        // Esc не отвечает на вопрос: окно не закрывается, а если браузер всё же закрыл его — открываем снова
+        dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
+        dialog.addEventListener('close', function () { if (!confirmed) open(); });
+        dialog.querySelector('[data-age-yes]').addEventListener('click', function () {
+          confirmed = true;
+          try { localStorage.setItem(KEY, String(Math.floor(Date.now() / 1000))); } catch (e) {}
+          if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+          else dialog.removeAttribute('open');
+          root.classList.remove('is-age-gate');
+          document.dispatchEvent(new CustomEvent('sexo:age-confirmed'));
+        });
+      })();
+      </script>
+</div>
