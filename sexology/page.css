@@ -98,6 +98,7 @@
   --fld-leaf: #3b3344;      /* листок календаря у старта: как белый 8 % поверх поля, но сплошной */
   --fld-leaf-top: #5a5265;  /* полоса сверху листка, как у отрывного календаря */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной */
+  --fld-line: #6b6571;      /* обводка значка 18+ рядом с чипом: как белый 30 % поверх поля, но сплошной */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
   /* Цвета точек сцены — в scene-dots.js (DOT): светлые #e6e5eb, психолог #a993f0 */
   --ink: #332f41;           /* текст фактов на фоне страницы */
@@ -133,6 +134,12 @@
 /* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
    перерисовывается анимация, и Safari пересчитывал бы размытие каждый кадр (правила Safari, раздел 3).
    Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
+/* Чип и значок 18+ в одну строку, выровнены по центру. Не помещаются — значок уходит под чип */
+.sexo-hero_tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.sexo-hero_tags > * { margin: 0; }
+/* Значок 18+ как в окне 18+ (раздел 19): тонкая рамка, радиус 8 px, 16 px Medium, высота как у чипа (34 px).
+   На тёмном поле рамка светлее, текст белый */
+.sexo-hero_age { flex: none; padding: 0.375rem 0.75rem; border: 1px solid var(--fld-line); border-radius: 0.5rem; font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
 .sexo-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
 /* Заголовок одно слово. Телефон и планшет: размер как у первого экрана курса в Web Academy
    (32 px до 420 px, плавно растёт к планшету), межстрочное 1.08, трекинг −0.02em, как на /teoriya-privyazannosti.
@@ -180,6 +187,16 @@
 /* Чип на телефоне: поля 8 px и трекинг −0.01em, чтобы встал в одну строку на 375 px */
 @media (max-width: 32.5rem) {
   .sexo-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+/* Значок 18+ на телефоне: max-width, потому что тут другая композиция. Рядом с чипом он не помещается
+   и падал бы отдельной строкой, поэтому встаёт в строку заголовка справа от «Сексология».
+   Разметка та же: обёртка .sexo-hero_tags «прозрачная» (display: contents), места задаёт сетка заголовка */
+@media (max-width: 32.5rem) {
+  .sexo-hero_head { grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
+  .sexo-hero_tags { display: contents; }
+  .sexo-hero_kicker { grid-column: 1 / -1; }
+  .sexo-hero_title { grid-row: 2; grid-column: 1; }
+  .sexo-hero_age { grid-row: 2; grid-column: 2; justify-self: start; }
 }
 
 /* Большой телефон и узкий планшет: шире поля и промежутки */
@@ -1232,9 +1249,10 @@ html.is-age-gate .sexo-page *::after { animation-play-state: paused !important; 
    а на кнопке «Да» нет рамки фокуса, будто она уже нажата. Tab ведёт на «Да». Рамка у карточки не нужна: это не кнопка */
 .sexo-age_card:focus { outline: none; }
 .sexo-age_card > * { margin: 0; }
+/* Значок 18+. Такой же стоит в первом экране рядом с чипом (.sexo-hero_age): менять оба вместе */
 .sexo-age_mark {
   justify-self: start;
-  padding: 0.25rem 0.75rem;
+  padding: 0.375rem 0.75rem;
   border: 1px solid var(--sexo-line);
   border-radius: 0.5rem;
   font-size: 1rem;
