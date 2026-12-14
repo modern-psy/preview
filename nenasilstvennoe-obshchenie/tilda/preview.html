@@ -107,6 +107,17 @@
    меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
    Исключение — первый экран (раздел 1): он по образцу /teoriya-privyazannosti со своими кеглями, светлый вариант.
 
+   Шкала текста страницы (сведена 14.12.2026, одна ступень v1 на одну роль; размеры телефон → компьютер):
+     заголовок секции ........ section-title_component            32 → 52, межстрочный 1,0
+     подзаголовок ............ section-subtitle_component         18 → 22, 1,2 (под заголовком секции и под именем эксперта)
+     заголовок карточки ...... content-heading_component is-card  22 → 24, 1,1
+     заголовок пункта ........ content-heading_component is-compact 18 → 20, 1,1
+     имя эксперта ............ content-heading_component is-profile 22 → 32
+     основной текст .......... body-text_component                16 → 20, 1,2 (абзацы, карточки, фразы в схеме)
+     мелкий текст ............ body-text_component is-compact is-reading  16, 1,4 (подписи, даты, ситуации)
+   Блоки из общих компонентов (оценки, «Почему выбирают нас», удостоверение, цена, форма заявки) остаются
+   со своими стилями один в один, их шкала здесь не меняется.
+
    Все правила начинаются с .nvc-page, у первого экрана свой префикс .nvc-hero.
    Ступени ширины как в v1: до 520, от 521, от 768, от 1025 px.
    ========================================================================== */
@@ -400,8 +411,7 @@
   padding: 0.75rem 1rem;
   border-radius: 0.25rem var(--radius-card) var(--radius-card) var(--radius-card);
   background: var(--color-page-background);
-  --body-text-color: var(--color-text-primary);
-  --body-text-max: 1.125rem;   /* не крупнее 18 px, чтобы фраза не спорила с названием шага */
+  --body-text-color: var(--color-text-primary);   /* размер как у основного текста; от названия шага отличается начертанием и облачком */
 }
 
 /* Последний шаг, к нему ведёт дорожка: фиолетовый номер и название, сиреневое облачко */
@@ -511,7 +521,7 @@
 }
 
 
-/* ---------- 5. Что вы отработаете ----------
+/* ---------- 5. Чему вы научитесь на тренинге ----------
    Шесть карточек: галочка слева от заголовка пункта, пояснение под ним во всю ширину.
    Столбиком, от 768 px по два, от 1025 px по три в ряд. */
 .nvc-page .nvc-results_grid { display: grid; gap: var(--card-grid-gap); }
@@ -545,7 +555,7 @@
   color: var(--color-text-on-dark);
 }
 .nvc-page .nvc-statement_head { display: grid; gap: var(--space-heading-copy, 1rem); }
-.nvc-page .nvc-statement_text { --body-text-color: var(--color-text-on-dark-muted); max-width: 36rem; }
+.nvc-page .nvc-statement_text { --section-subtitle-color: var(--color-text-on-dark-muted); max-width: 36rem; }
 .nvc-page .nvc-statement_roles { display: grid; gap: 0.75rem; }
 .nvc-page .nvc-statement_role {
   display: grid;
@@ -626,9 +636,8 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--color-page-background);
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: 500;
+  --body-text-color: var(--color-text-primary);   /* кегль и начертание из body-text is-compact, как у номера шага в схеме */
+  line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .nvc-page .nvc-accordion_icon {
@@ -706,7 +715,6 @@
 .nvc-page .nvc-author_text { display: grid; gap: 1rem; align-content: start; }
 .nvc-page .nvc-author_head { display: grid; gap: 0.375rem; }
 .nvc-page .nvc-author_head .content-heading_component { color: var(--color-text-primary); }
-.nvc-page .nvc-author_role { --body-text-color: var(--color-text-primary); }
 @media (min-width: 48rem) {
   .nvc-page .nvc-author_card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
   .nvc-page .nvc-author_photo { aspect-ratio: 4 / 5; }
@@ -749,10 +757,90 @@
 
 
 /* ---------- 12. Об Академии ----------
-   Слева заголовок, справа подводка, лицензия и ссылка. Без карточки: рядом витрина Академии из карточек. */
-.nvc-page .nvc-academy_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
-.nvc-page .nvc-academy_text { display: grid; gap: 1rem; max-width: 44rem; }
-.nvc-page .nvc-academy_lead { --body-text-color: var(--color-text-primary); }
+   Белая карточка с теми же полями и радиусом, что карточка цены ниже (.nvc-price_card).
+   Телефон и планшет: заголовок, рисунок, текст. Компьютер (от 1025 px): слева заголовок и текст, справа рисунок.
+   Рисунок «Документы» лежит на серой плашке, как схемы /teoriya-privyazannosti (решение Дарьи 14.12.2026). */
+.nvc-page .nvc-academy_card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.nvc-page .nvc-academy_title { padding: 0.5rem 0.25rem 0; }
+.nvc-page .nvc-academy_text { display: grid; gap: 1.5rem; max-width: 40rem; padding: 0.25rem 0.25rem 0.5rem; }
+/* Плашка под рисунок. Пропорция задана заранее, поэтому страница не прыгает */
+.nvc-page .nvc-academy_art { overflow: hidden; aspect-ratio: 3 / 2; border-radius: 0.75rem; background: var(--color-page-background); }
+@media (min-width: 48rem) {
+  .nvc-page .nvc-academy_card { padding: 1.5rem; }
+  .nvc-page .nvc-academy_title { padding: 0.5rem 0.5rem 0; }
+  .nvc-page .nvc-academy_text { padding: 0 0.5rem 0.5rem; }
+  .nvc-page .nvc-academy_art { aspect-ratio: 2 / 1; }   /* планшет: рисунок во всю ширину, но ниже */
+}
+@media (min-width: 64.0625rem) {
+  .nvc-page .nvc-academy_card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title art" "text art";
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    row-gap: 1.5rem;
+  }
+  .nvc-page .nvc-academy_title { grid-area: title; padding: 1rem 1rem 0; }
+  .nvc-page .nvc-academy_text { grid-area: text; padding: 0 1rem 1rem; }
+  .nvc-page .nvc-academy_art { grid-area: art; align-self: start; aspect-ratio: 3 / 2; }
+}
+
+/* Лицензия и распоряжение: две пары «подпись — номер» над тонкой линией. Слова те же, что были одной строкой.
+   Кегль из v1: подпись — body-text is-compact (16 px), номер — body-text is-callout (16–20 px, Medium) */
+.nvc-page .nvc-academy_facts { display: grid; gap: 1rem; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--color-line); }
+.nvc-page .nvc-academy_fact { display: grid; gap: 0.25rem; margin: 0; }
+.nvc-page .nvc-academy_fact dd { --body-text-color: var(--color-text-primary); margin: 0; }
+@media (min-width: 32.5625rem) {
+  .nvc-page .nvc-academy_facts { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 3rem; }
+}
+
+/* Рисунок «Документы»: два листа раскрываются веером из-за переднего, на переднем пишутся строки,
+   потом ставится фиолетовая печать. Цикл 8 секунд: в конце всё гаснет и начинается заново.
+   Фиолетовый только у печати и у дальнего листа (светлый сиреневый).
+   Двигаются только transform, opacity и stroke-dashoffset (правила Safari).
+   Ушёл с экрана — пауза (класс is-offscreen ставит page.js). «Уменьшить движение» — сразу конечный кадр.
+   ✏️ Можно править: время в @keyframes (проценты от 8 секунд), углы веера (−9° и 7°, они же в style листов в index.html). */
+.nvc-page .nvc-academy_doc { display: block; width: 100%; height: 100%; }
+.nvc-page .nvc-academy_sheet { fill: var(--color-surface-primary); stroke-width: 1.25; }
+.nvc-page .nvc-academy_sheet.is-front { stroke: var(--color-text-primary); }
+.nvc-page .nvc-academy_sheet.is-back { stroke: var(--nvc-line); }
+.nvc-page .nvc-academy_sheet.is-soft { fill: var(--color-accent-soft); fill-opacity: 0.55; stroke: none; }
+.nvc-page .nvc-academy_fold { fill: var(--color-page-background); stroke: var(--color-text-primary); stroke-width: 1.25; stroke-linejoin: round; }
+.nvc-page .nvc-academy_line { stroke: var(--nvc-line); stroke-width: 2.5; stroke-linecap: round; }
+.nvc-page .nvc-academy_line.is-title { stroke: var(--color-text-primary); stroke-width: 3.5; }
+.nvc-page .nvc-academy_line.is-sign { stroke: var(--color-text-primary); stroke-width: 0.75; stroke-opacity: 0.6; }
+.nvc-page .nvc-academy_seal { stroke: var(--color-accent-primary); }
+.nvc-page .nvc-academy_seal.is-edge { fill: var(--color-surface-primary); stroke-width: 1.5; stroke-linejoin: round; }
+.nvc-page .nvc-academy_seal.is-ring { stroke-width: 1; }
+.nvc-page .nvc-academy_seal.is-dots { stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 4; }   /* 12 точек: pathLength 48 в разметке */
+.nvc-page .nvc-academy_seal.is-center { fill: var(--color-accent-primary); stroke: none; }
+
+.nvc-page .nvc-academy_sheet.is-fan { transform-origin: 240px 300px; animation: var(--a) 8s ease-in-out infinite; }
+.nvc-page .nvc-academy_line.is-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: var(--a) 8s linear infinite; }
+.nvc-page .nvc-academy_stamp { opacity: 0; transform-box: fill-box; transform-origin: center; animation: nvc-academy-stamp 8s linear infinite; }
+.nvc-page .nvc-academy_doc.is-offscreen :is(.is-fan, .is-draw, .nvc-academy_stamp) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .nvc-page .nvc-academy_doc :is(.is-fan, .is-draw, .nvc-academy_stamp) { animation: none; }
+  .nvc-page .nvc-academy_line.is-draw { stroke-dashoffset: 0; }
+  .nvc-page .nvc-academy_stamp { opacity: 1; }
+}
+@keyframes nvc-academy-fan-left { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(-9deg); } 88% { opacity: 1; transform: rotate(-9deg); } 95%, 100% { opacity: 0; transform: rotate(-9deg); } }
+@keyframes nvc-academy-fan-right { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(7deg); } 88% { opacity: 1; transform: rotate(7deg); } 95%, 100% { opacity: 0; transform: rotate(7deg); } }
+@keyframes nvc-academy-title { 0%, 16% { stroke-dashoffset: 1; opacity: 1; } 22% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-1 { 0%, 22% { stroke-dashoffset: 1; opacity: 1; } 26% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-2 { 0%, 26% { stroke-dashoffset: 1; opacity: 1; } 30% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-3 { 0%, 30% { stroke-dashoffset: 1; opacity: 1; } 34% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-4 { 0%, 34% { stroke-dashoffset: 1; opacity: 1; } 38% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-5 { 0%, 38% { stroke-dashoffset: 1; opacity: 1; } 42% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-sign { 0%, 44% { stroke-dashoffset: 1; opacity: 1; } 48% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* Печать: падает чуть крупнее, на миг вдавливается и встаёт на место */
+@keyframes nvc-academy-stamp { 0%, 50% { opacity: 0; transform: scale(1.4); } 54% { opacity: 1; transform: scale(0.93); } 57% { transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
 
 
 /* ---------- 13. Стоимость обучения ----------
@@ -787,26 +875,18 @@
 .nvc-page .nvc-price_checks .body-text_component { --body-text-color: var(--color-text-primary); }
 .nvc-page .nvc-price_check { color: var(--color-text-primary); padding-top: 0.125em; }
 .nvc-page .nvc-price_check svg { display: block; width: 1.25rem; height: 1.25rem; }
-/* Строка о повышении: заметная, но без тревожного цвета — серая плашка с иконкой роста */
-.nvc-page .nvc-price_increase {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.625rem;
-  align-items: start;
-  margin: 0;
-  padding: 0.875rem var(--card-padding);
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
-}
-.nvc-page .nvc-price_increase .body-text_component { --body-text-color: var(--color-text-primary); }
-.nvc-page .nvc-price_increase b { font-weight: 500; white-space: nowrap; }
-.nvc-page .nvc-price_increase-icon { color: var(--color-text-primary); padding-top: 0.125em; }
-.nvc-page .nvc-price_increase-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Строка о повышении под ценой (вариант Дарьи 14.12.2026): тонкая линия сверху, значок роста в сером кружке,
+   «С 13 января: 7 000 ₽» тёмным Medium, ниже серым цена встречи. Без тревожного цвета. Значок как в блоке цены из CMS */
+.nvc-page .nvc-price_money { justify-self: stretch; }   /* во всю ширину колонки, чтобы линия над строкой о повышении шла до края */
+.nvc-page .nvc-price_rise { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-line); }
+.nvc-page .nvc-price_rise-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.nvc-page .nvc-price_rise-icon svg { display: block; width: 1.125rem; height: 1.125rem; }
+.nvc-page .nvc-price_rise-text { display: grid; gap: 0.125rem; min-width: 0; }
+.nvc-page .nvc-price_rise-title { --body-text-color: var(--color-text-primary); }
 @media (min-width: 48rem) {
   .nvc-page .nvc-price_card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
   .nvc-page .nvc-price_main { padding: 0.5rem; }
   .nvc-page .nvc-price_side { padding: 1.5rem; }
-  .nvc-page .nvc-price_increase { grid-column: 1 / -1; padding-inline: 1.25rem; }
 }
 
 
@@ -901,7 +981,18 @@
   }
 }
 
-/* Строка ответа под кнопкой «Перейти к оплате»: «Это превью…» или что пошло не так.
+/* Шапка формы оплаты: под заголовком фиолетовая плашка «Старт 25 января» с календарём (цвета как у meta-pill v1
+   is-accent, но текст 16 px: у meta-pill на телефоне 14), под ней расписание: дни и часы каждые с новой строки.
+   Под кнопкой «Оплатить 5 500 ₽» строка «Откроется страница оплаты» (16 px). */
+.nvc-page .nvc-pay_meta { display: grid; gap: 0.75rem; justify-items: start; }
+.nvc-page .nvc-pay_meta > * { margin: 0; }
+.nvc-page .nvc-pay_start { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem 0.375rem 0.625rem; border-radius: 999px; background: var(--color-accent-primary); color: var(--color-text-on-dark); }
+.nvc-page .nvc-pay_start svg { display: block; flex: none; width: 1.125rem; height: 1.125rem; }
+.nvc-page .nvc-pay_start .body-text_component { --body-text-color: var(--color-text-on-dark); margin: 0; }
+.nvc-page .nvc-pay_when span { display: block; }
+.nvc-page .nvc-pay_next { margin: 0; color: var(--request-form-text); }
+
+/* Строка ответа под кнопкой «Оплатить»: «Это превью…» или что пошло не так.
    Цвета — из публичных переменных карточки формы. Пустая строка места не занимает. */
 .nvc-page .nvc-pay_status { margin: 0; color: var(--request-form-text); }
 .nvc-page .nvc-pay_status:empty { display: none; }
@@ -1935,8 +2026,8 @@
             <div class="nvc-about_layout section-layout_component is-responsive is-split">
               <div class="nvc-about_intro">
                 <h2 class="section-title_component is-left is-responsive" id="about-heading">Как говорить без&nbsp;оценок и&nbsp;давления</h2>
-                <p class="body-text_component is-reading">Клиент спорит с&nbsp;рекомендациями, коллега перекладывает задачи, руководитель давит сроками. Оправдания, уступки и&nbsp;резкие ответы редко помогают. Со&nbsp;временем они выматывают.</p>
-                <p class="body-text_component is-reading">Мы адаптировали тренинг для&nbsp;практикующих психологов. Метод пригодится в&nbsp;разговорах с&nbsp;клиентами, коллегами и&nbsp;близкими.</p>
+                <p class="body-text_component">Клиент спорит с&nbsp;рекомендациями, коллега перекладывает задачи, руководитель давит сроками. Оправдания, уступки и&nbsp;резкие ответы редко помогают. Со&nbsp;временем они выматывают.</p>
+                <p class="body-text_component">Мы адаптировали тренинг для&nbsp;практикующих психологов. Метод пригодится в&nbsp;разговорах с&nbsp;клиентами, коллегами и&nbsp;близкими.</p>
               </div>
 
               <!-- Схема: четыре шага как дорожка. Номер шага на линии, название шага (заголовок),
@@ -1952,22 +2043,22 @@
                   <li class="nvc-about_step">
                     <span class="nvc-about_num body-text_component is-compact" aria-hidden="true">1</span>
                     <h4 class="nvc-about_name content-heading_component is-compact">Наблюдение без&nbsp;оценки</h4>
-                    <p class="nvc-about_say body-text_component is-reading">Сегодня в&nbsp;моём списке задач появились два пункта из&nbsp;твоей части отчёта</p>
+                    <p class="nvc-about_say body-text_component">Сегодня в&nbsp;моём списке задач появились два пункта из&nbsp;твоей части отчёта</p>
                   </li>
                   <li class="nvc-about_step">
                     <span class="nvc-about_num body-text_component is-compact" aria-hidden="true">2</span>
                     <h4 class="nvc-about_name content-heading_component is-compact">Признание чувств</h4>
-                    <p class="nvc-about_say body-text_component is-reading">Я переживаю, что не&nbsp;успею к&nbsp;сроку</p>
+                    <p class="nvc-about_say body-text_component">Я переживаю, что не&nbsp;успею к&nbsp;сроку</p>
                   </li>
                   <li class="nvc-about_step">
                     <span class="nvc-about_num body-text_component is-compact" aria-hidden="true">3</span>
                     <h4 class="nvc-about_name content-heading_component is-compact">Понимание потребностей</h4>
-                    <p class="nvc-about_say body-text_component is-reading">Мне важно заранее понимать, сколько работы на&nbsp;мне</p>
+                    <p class="nvc-about_say body-text_component">Мне важно заранее понимать, сколько работы на&nbsp;мне</p>
                   </li>
                   <li class="nvc-about_step is-goal">
                     <span class="nvc-about_num body-text_component is-compact" aria-hidden="true">4</span>
                     <h4 class="nvc-about_name content-heading_component is-compact">Ясная просьба</h4>
-                    <p class="nvc-about_say body-text_component is-reading">Можем до&nbsp;обеда договориться, кто берёт эти два пункта?</p>
+                    <p class="nvc-about_say body-text_component">Можем до&nbsp;обеда договориться, кто берёт эти два пункта?</p>
                   </li>
                 </ol>
                 <p class="nvc-about_note body-text_component is-compact is-reading">На&nbsp;тренинге вы разберёте каждый шаг на&nbsp;своих ситуациях. Отдельно потренируетесь применять метод в&nbsp;консультациях и&nbsp;сложных разговорах на&nbsp;работе.</p>
@@ -2020,14 +2111,14 @@
 </div>
 </div></div></div></div>
 <div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
-<!-- СЕКЦИЯ results: Что вы отработаете. Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<!-- СЕКЦИЯ results: Чему вы научитесь на тренинге. Вставить целиком в отдельный T123 с нулевыми отступами. -->
 <div class="main-wrapper academy-page nvc-page" data-academy="1" data-nvc-part="results">
 <section class="nvc-results_component section-spacing_component" id="results" aria-labelledby="results-heading">
         <div class="padding-global">
           <div class="container-xlarge">
             <div class="section-layout_component is-responsive">
               <div class="section-header_component is-left is-responsive">
-                <h2 class="section-title_component is-left is-responsive" id="results-heading">Что вы&nbsp;отработаете</h2>
+                <h2 class="section-title_component is-left is-responsive" id="results-heading">Чему вы&nbsp;научитесь на&nbsp;тренинге</h2>
               </div>
               <ul class="nvc-results_grid">
                 <li class="nvc-card is-check">
@@ -2076,8 +2167,8 @@
             <div class="nvc-statement_plate">
               <!-- Заголовок и подзаголовок плашки (выбрала Дарья 14.12). Текст можно править здесь -->
               <div class="nvc-statement_head">
-                <h2 class="section-title_component is-left is-responsive" id="statement-heading">Две роли на&nbsp;одном тренинге</h2>
-                <p class="body-text_component is-reading nvc-statement_text">Метод осваивается на&nbsp;собственном опыте: сначала вы&nbsp;проходите шаги ННО как&nbsp;участник, затем разбираете, как&nbsp;применять их&nbsp;в&nbsp;работе с&nbsp;клиентами.</p>
+                <h2 class="section-title_component is-left is-responsive" id="statement-heading">Попробуйте себя в&nbsp;двух ролях</h2>
+                <p class="section-subtitle_component nvc-statement_text">Метод осваивается на&nbsp;собственном опыте: сначала вы&nbsp;проходите шаги ННО как&nbsp;участник, затем разбираете, как&nbsp;применять их&nbsp;в&nbsp;работе с&nbsp;клиентами.</p>
               </div>
               <ul class="nvc-statement_roles" role="list">
                 <li class="nvc-statement_role">
@@ -2130,42 +2221,42 @@
                 <ol class="nvc-accordion" role="list">
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">1</span><h3 class="content-heading_component is-compact">Вводная встреча, обзор метода ННО</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-01-25">25&nbsp;января</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">1</span><h3 class="content-heading_component is-compact">Вводная встреча, обзор метода ННО</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-01-25">25&nbsp;января</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Познакомимся, согласуем правила группы и&nbsp;разберём логику метода ННО и&nbsp;его этапы.</p></div>
                     </details>
                   </li>
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">2</span><h3 class="content-heading_component is-compact">Первый этап. Наблюдение без&nbsp;оценивания</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-02-01">1&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">2</span><h3 class="content-heading_component is-compact">Первый этап. Наблюдение без&nbsp;оценивания</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-02-01">1&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Разберём, чем наблюдение отличается от&nbsp;оценки и&nbsp;интерпретации. Потренируемся описывать ситуации фактами, без&nbsp;обобщений и&nbsp;ярлыков.</p></div>
                     </details>
                   </li>
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">3</span><h3 class="content-heading_component is-compact">Второй и&nbsp;третий этапы. Чувства и&nbsp;ответственность</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-02-08">8&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">3</span><h3 class="content-heading_component is-compact">Второй и&nbsp;третий этапы. Чувства и&nbsp;ответственность</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-02-08">8&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Научимся замечать и&nbsp;называть чувства, связывать их&nbsp;с&nbsp;потребностями и&nbsp;отделять ответственность за&nbsp;свои чувства от&nbsp;чужих оценок.</p></div>
                     </details>
                   </li>
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">4</span><h3 class="content-heading_component is-compact">Четвёртый этап. Просьбы, которые делают нашу жизнь лучше</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-02-15">15&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">4</span><h3 class="content-heading_component is-compact">Четвёртый этап. Просьбы, которые делают нашу жизнь лучше</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-02-15">15&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Научимся формулировать ясные, конкретные и&nbsp;выполнимые просьбы вместо требований. Разберём, как&nbsp;отказывать, сохраняя контакт.</p></div>
                     </details>
                   </li>
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">5</span><h3 class="content-heading_component is-compact">Эмпатия и&nbsp;самоэмпатия в&nbsp;работе психолога</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-02-22">22&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">5</span><h3 class="content-heading_component is-compact">Эмпатия и&nbsp;самоэмпатия в&nbsp;работе психолога</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-02-22">22&nbsp;февраля</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Потренируемся слышать чувства и&nbsp;потребности собеседника, даже когда он&nbsp;говорит в&nbsp;оценках и&nbsp;обвинениях. Самоэмпатия как&nbsp;ресурс специалиста.</p></div>
                     </details>
                   </li>
                   <li>
                     <details class="nvc-accordion_item">
-                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number" aria-hidden="true">6</span><h3 class="content-heading_component is-compact">Выдерживание гнева и&nbsp;конфликтов в&nbsp;ННО</h3><time class="body-text_component is-compact nvc-accordion_date" datetime="2027-03-01">1&nbsp;марта</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
+                      <summary class="nvc-accordion_question"><span class="nvc-accordion_number body-text_component is-compact" aria-hidden="true">6</span><h3 class="content-heading_component is-compact">Выдерживание гнева и&nbsp;конфликтов в&nbsp;ННО</h3><time class="body-text_component is-compact is-reading nvc-accordion_date" datetime="2027-03-01">1&nbsp;марта</time><span class="nvc-accordion_icon" aria-hidden="true"></span></summary>
                       <div class="nvc-accordion_answer"><p class="body-text_component">Соберём все этапы метода в&nbsp;работе с&nbsp;гневом, конфликтом и&nbsp;напряжёнными разговорами. Подведём итоги и&nbsp;составим план применения метода в&nbsp;практике.</p></div>
                     </details>
                   </li>
                 </ol>
-                <p class="body-text_component is-compact nvc-program_note">Академия оставляет за&nbsp;собой право вносить небольшие корректировки в&nbsp;расписание или&nbsp;программу, сохраняя часы обучения.</p>
+                <p class="body-text_component is-compact is-reading nvc-program_note">Академия оставляет за&nbsp;собой право вносить небольшие корректировки в&nbsp;расписание или&nbsp;программу, сохраняя часы обучения.</p>
               </div>
             </div>
           </div>
@@ -2188,10 +2279,10 @@
                 <div class="nvc-author_text">
                   <div class="nvc-author_head">
                     <h3 class="content-heading_component is-profile">Екатерина Круглова</h3>
-                    <p class="body-text_component is-summary nvc-author_role">Клинический психолог, КПТ- и&nbsp;ACT-терапевт</p>
+                    <p class="section-subtitle_component nvc-author_role">Клинический психолог, КПТ- и&nbsp;ACT-терапевт</p>
                   </div>
-                  <p class="body-text_component is-reading">Консультирует более пяти лет. В&nbsp;практике работает со&nbsp;сложными случаями, в&nbsp;том числе с&nbsp;тревожными и&nbsp;депрессивными расстройствами. Проводит тренинги и&nbsp;группы для&nbsp;коллег. Выступала на&nbsp;мероприятиях «Чистые Когниции» и&nbsp;«Сад».</p>
-                  <p class="body-text_component is-reading">Екатерина ведёт встречи, разбирает упражнения и&nbsp;даёт обратную связь по&nbsp;применению метода в&nbsp;профессиональных ситуациях.</p>
+                  <p class="body-text_component">Консультирует более пяти лет. В&nbsp;практике работает со&nbsp;сложными случаями, в&nbsp;том числе с&nbsp;тревожными и&nbsp;депрессивными расстройствами. Проводит тренинги и&nbsp;группы для&nbsp;коллег. Выступала на&nbsp;мероприятиях «Чистые Когниции» и&nbsp;«Сад».</p>
+                  <p class="body-text_component">Екатерина ведёт встречи, разбирает упражнения и&nbsp;даёт обратную связь по&nbsp;применению метода в&nbsp;профессиональных ситуациях.</p>
                 </div>
               </article>
             </div>
@@ -2254,7 +2345,7 @@
           <div class="section-header_component is-left is-responsive"><h2 class="section-title_component is-left is-responsive diploma_title" id="credential-heading">Документы об&nbsp;обучении</h2></div>
           <div class="diploma_requirements"><h3 class="body-text_component is-emphasis" id="credential-requirements">По&nbsp;итогам обучения выдаём:</h3><ul class="diploma_list" aria-labelledby="credential-requirements"><li class="diploma_item"><img class="diploma_icon" src="https://s3.twcstorage.ru/asp-media/program_zap_ee483eb69d.svg" width="18" height="18" alt="" draggable="false" loading="lazy"><span class="body-text_component diploma_item-text">Удостоверение о&nbsp;повышении квалификации на&nbsp;18&nbsp;академических часов</span></li><li class="diploma_item"><img class="diploma_icon" src="https://s3.twcstorage.ru/asp-media/program_zap_ee483eb69d.svg" width="18" height="18" alt="" draggable="false" loading="lazy"><span class="body-text_component diploma_item-text">Сертификат Академии</span></li></ul></div>
           <p class="body-text_component">Сертификат выдаётся всем участникам без&nbsp;дополнительных условий. Удостоверение о&nbsp;повышении квалификации выдаётся при&nbsp;посещении более 80&nbsp;% занятий (минимум 5&nbsp;из&nbsp;6&nbsp;встреч) с&nbsp;включённой камерой и&nbsp;активным участием.</p>
-          <p class="body-text_component is-compact nvc-diploma_link"><a href="https://modern-psy.ru/documents" target="_blank" rel="noopener">Лицензия и&nbsp;документы Академии</a></p>
+          <p class="body-text_component is-compact is-reading nvc-diploma_link"><a href="https://modern-psy.ru/documents" target="_blank" rel="noopener">Лицензия и&nbsp;документы Академии</a></p>
         </div></div>
         <p class="body-text_component is-fine-print diploma_license">Выдаётся на&nbsp;основании государственной лицензии об&nbsp;образовании<br>Л035–01271–78/00176689, Распоряжение от&nbsp;31.03.2022 №&nbsp;631-р</p></div>
         <div class="diploma_media"><img class="diploma_image" src="https://s3.twcstorage.ru/asp-media/udost_1_floating_1600_cbdd66df33.webp" width="1600" height="1600" alt="Образец удостоверения о повышении квалификации Академии Современной Психологии по другой программе" draggable="false" loading="lazy"></div></div>
@@ -2301,13 +2392,41 @@
 <section class="nvc-academy_component section-spacing_component" id="academy" aria-labelledby="about-academy-heading">
         <div class="padding-global">
           <div class="container-xlarge">
-            <div class="nvc-academy_layout section-layout_component is-responsive is-split">
-              <div class="section-header_component is-left is-responsive">
-                <h2 class="section-title_component is-left is-responsive" id="about-academy-heading">Об&nbsp;Академии</h2>
+            <!-- Белая карточка: на компьютере слева заголовок и текст, справа рисунок; на телефоне рисунок между ними -->
+            <div class="nvc-academy_card">
+              <h2 class="section-title_component is-left is-responsive nvc-academy_title" id="about-academy-heading">Об&nbsp;Академии</h2>
+              <!-- Рисунок «Документы»: веер листов и печать. Только украшение, скринридер его пропускает. Анимация — page.css, раздел 12 -->
+              <div class="nvc-academy_art">
+                <svg class="nvc-academy_doc" data-nvc-academy-doc viewBox="0 0 480 320" fill="none" aria-hidden="true" focusable="false">
+                  <!-- Два листа за передним: раскрываются веером из стопки -->
+                  <rect class="nvc-academy_sheet is-soft is-fan" style="--a: nvc-academy-fan-left; transform: rotate(-9deg)" x="145" y="40" width="190" height="250" rx="4"/>
+                  <rect class="nvc-academy_sheet is-back is-fan" style="--a: nvc-academy-fan-right; transform: rotate(7deg)" x="145" y="40" width="190" height="250" rx="4"/>
+                  <!-- Передний лист с загнутым углом -->
+                  <path class="nvc-academy_sheet is-front" d="M149 40H305L335 70V286Q335 290 331 290H149Q145 290 145 286V44Q145 40 149 40Z"/>
+                  <path class="nvc-academy_fold" d="M305 40V66Q305 70 309 70H335"/>
+                  <!-- Строки пишутся слева направо: заголовок, пять строк, подпись -->
+                  <path class="nvc-academy_line is-title is-draw" style="--a: nvc-academy-title" pathLength="1" d="M167 84H251"/>
+                  <path class="nvc-academy_line is-draw" style="--a: nvc-academy-row-1" pathLength="1" d="M167 110H303"/>
+                  <path class="nvc-academy_line is-draw" style="--a: nvc-academy-row-2" pathLength="1" d="M167 125H287"/>
+                  <path class="nvc-academy_line is-draw" style="--a: nvc-academy-row-3" pathLength="1" d="M167 140H303"/>
+                  <path class="nvc-academy_line is-draw" style="--a: nvc-academy-row-4" pathLength="1" d="M167 155H259"/>
+                  <path class="nvc-academy_line is-draw" style="--a: nvc-academy-row-5" pathLength="1" d="M167 170H279"/>
+                  <path class="nvc-academy_line is-sign is-draw" style="--a: nvc-academy-sign" pathLength="1" d="M167 252H226"/>
+                  <!-- Печать: волнистый край, кольцо, кольцо из точек, центр -->
+                  <g class="nvc-academy_stamp">
+                    <path class="nvc-academy_seal is-edge" d="M317.6 244.5Q323.9 251.6 314.5 253Q318 261.9 308.7 259.9Q309 269.4 300.9 264.4Q297.9 273.5 292 266Q286.1 273.5 283.1 264.4Q275 269.4 275.3 259.9Q266 261.9 269.5 253Q260.1 251.6 266.4 244.5Q258 240 266.4 235.5Q260.1 228.4 269.5 227Q266 218.1 275.3 220.1Q275 210.6 283.1 215.6Q286.1 206.5 292 214Q297.9 206.5 300.9 215.6Q309 210.6 308.7 220.1Q318 218.1 314.5 227Q323.9 228.4 317.6 235.5Q326 240 317.6 244.5Z"/>
+                    <circle class="nvc-academy_seal is-ring" cx="292" cy="240" r="17"/>
+                    <circle class="nvc-academy_seal is-dots" cx="292" cy="240" r="12" pathLength="48"/>
+                    <circle class="nvc-academy_seal is-center" cx="292" cy="240" r="3.5"/>
+                  </g>
+                </svg>
               </div>
               <div class="nvc-academy_text">
-                <p class="body-text_component is-summary nvc-academy_lead">Академия Современной Психологии проводит профессиональное обучение современным методам психотерапии и&nbsp;развивает сообщество психологов.</p>
-                <p class="body-text_component">Образовательная лицензия <span class="nvc-nowrap">Л035–01271–78/00176689</span>. Распоряжение от <span class="nvc-nowrap">31.03.2022 №&nbsp;631-р</span>.</p>
+                <p class="section-subtitle_component nvc-academy_lead">Академия Современной Психологии проводит профессиональное обучение современным методам психотерапии и&nbsp;развивает сообщество психологов.</p>
+                <dl class="nvc-academy_facts">
+                  <div class="nvc-academy_fact"><dt class="body-text_component is-compact">Образовательная лицензия</dt><dd class="body-text_component is-callout"><span class="nvc-nowrap">Л035–01271–78/00176689</span></dd></div>
+                  <div class="nvc-academy_fact"><dt class="body-text_component is-compact">Распоряжение</dt><dd class="body-text_component is-callout">от <span class="nvc-nowrap">31.03.2022 №&nbsp;631-р</span></dd></div>
+                </dl>
                 <p class="body-text_component nvc-academy_link"><a href="https://modern-psy.ru/documents" target="_blank" rel="noopener">Сведения об&nbsp;Академии и&nbsp;документы</a></p>
               </div>
             </div>
@@ -2335,6 +2454,14 @@
                     <p class="section-title_component nvc-price_value" data-price-value="7000" data-price-phase="late" hidden>7&#8239;000&nbsp;₽</p>
                     <p class="body-text_component is-caption" data-price-phase="start">917&nbsp;₽ за&nbsp;встречу при&nbsp;оплате всей программы по&nbsp;стартовой цене</p>
                     <p class="body-text_component is-caption" data-price-phase="late" hidden>1&#8239;167&nbsp;₽ за&nbsp;встречу при&nbsp;оплате всей программы</p>
+                    <!-- Когда подорожает: значок роста в сером кружке, дата с новой ценой и цена встречи. После 13 января строка прячется -->
+                    <p class="nvc-price_rise" data-price-phase="start">
+                      <span class="nvc-price_rise-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+                      <span class="nvc-price_rise-text">
+                        <span class="body-text_component is-callout nvc-price_rise-title">С&nbsp;13&nbsp;января: <span class="nvc-nowrap">7&#8239;000&nbsp;₽</span></span>
+                        <span class="body-text_component is-compact"><span class="nvc-nowrap">1&#8239;167&nbsp;₽</span> за&nbsp;встречу</span>
+                      </span>
+                    </p>
                   </div>
                 </div>
                 <div class="nvc-price_side">
@@ -2345,10 +2472,6 @@
                     <li><span class="nvc-price_check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="body-text_component">Чат группы</span></li>
                   </ul>
                 </div>
-                <p class="nvc-price_increase" data-price-phase="start">
-                  <span class="nvc-price_increase-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
-                  <span class="body-text_component">С&nbsp;13&nbsp;января 2027&nbsp;года стоимость составит <b>7&#8239;000&nbsp;₽</b> (1&#8239;167&nbsp;₽ за&nbsp;встречу)</span>
-                </p>
               </div>
             </div>
           </div>
@@ -2373,9 +2496,12 @@
               <div class="nvc-signup_panel" id="signup-pay" role="tabpanel" aria-labelledby="signup-tab-pay">
                 <form class="request-form_component nvc-pay_component" data-pay-form data-source="Тренинг «Ненасильственное общение», оплата онлайн" aria-labelledby="pay-heading" novalidate>
                   <div class="request-form_intro section-header_component is-left is-responsive">
-                    <h2 class="section-title_component is-left is-responsive" id="pay-heading">Оплата участия в&nbsp;тренинге</h2>
-                    <p class="section-subtitle_component">«Ненасильственное общение: метод Маршалла Розенберга в&nbsp;практике психолога». Старт 25&nbsp;января 2027&nbsp;года, 6&nbsp;онлайн-встреч по&nbsp;понедельникам.</p>
-                    <p class="section-subtitle_component nvc-pay_sum">К&nbsp;оплате <span class="nvc-nowrap" data-pay-price>5&#8239;500&nbsp;₽</span>. Заполните поля, и&nbsp;откроется страница оплаты.</p>
+                    <h2 class="section-title_component is-left is-responsive" id="pay-heading">Оплатить участие</h2>
+                    <!-- Старт фиолетовой плашкой с календарём, под ней расписание в две строки. Сумма к оплате — на кнопке -->
+                    <div class="nvc-pay_meta">
+                      <p class="nvc-pay_start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span class="body-text_component is-compact is-callout">Старт 25&nbsp;января</span></p>
+                      <p class="section-subtitle_component nvc-pay_when"><span>6&nbsp;онлайн-встреч по&nbsp;понедельникам,</span> <span class="nvc-nowrap">17:00–19:00&nbsp;мск</span></p>
+                    </div>
                   </div>
                   <div class="request-form_body">
                     <div class="request-form_fields">
@@ -2402,9 +2528,10 @@
                       <div class="request-form_choice-options" data-pay-methods-options></div>
                     </div>
                     <div class="request-form_actions">
-                      <button class="request-form_submit" type="submit" aria-busy="false" data-pay-submit><span class="request-form_submit-label">Перейти к&nbsp;оплате</span><span class="request-form_submit-busy" aria-hidden="true"><span class="request-form_spinner"></span>Переходим к&nbsp;оплате…</span></button>
+                      <button class="request-form_submit" type="submit" aria-busy="false" data-pay-submit><span class="request-form_submit-label">Оплатить <span class="nvc-nowrap" data-pay-price>5&#8239;500&nbsp;₽</span></span><span class="request-form_submit-busy" aria-hidden="true"><span class="request-form_spinner"></span>Переходим к&nbsp;оплате…</span></button>
+                      <p class="body-text_component is-compact nvc-pay_next">Откроется страница оплаты</p>
                       <p class="nvc-pay_status" role="status" aria-live="polite" data-pay-status data-state="idle"></p>
-                      <p class="request-form_legal">Нажимая на кнопку «Перейти к оплате», я принимаю условия <a href="https://modern-psy.ru/oferta" target="_blank" rel="noopener noreferrer">оферты</a> и даю <a href="https://modern-psy.ru/agreement" target="_blank" rel="noopener noreferrer">согласие</a> на обработку моих персональных данных в соответствии с <a href="https://modern-psy.ru/privacy" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a></p>
+                      <p class="request-form_legal">Нажимая на кнопку «Оплатить», я принимаю условия <a href="https://modern-psy.ru/oferta" target="_blank" rel="noopener noreferrer">оферты</a> и даю <a href="https://modern-psy.ru/agreement" target="_blank" rel="noopener noreferrer">согласие</a> на обработку моих персональных данных в соответствии с <a href="https://modern-psy.ru/privacy" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a></p>
                     </div>
                   </div>
                 </form>
@@ -2505,6 +2632,19 @@ const init = () => {
   });
 })();
 
+/* ---------- Рисунок «Документы» в блоке «Об Академии»: ушёл с экрана — анимация на паузе ----------
+   Ставит класс is-offscreen, стили паузы в page.css, раздел 12. Без IntersectionObserver анимация просто идёт. */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(list => list.forEach(entry => entry.target.classList.toggle('is-offscreen', !entry.isIntersecting)));
+  document.querySelectorAll('[data-nvc-academy-doc]').forEach(svg => {
+    if (svg.dataset.docReady) return;
+    svg.dataset.docReady = '1';
+    svg.classList.add('is-offscreen');
+    io.observe(svg);
+  });
+})();
+
 /* ---------- Кнопка «Записаться» внизу экрана (телефон и узкий планшет, до 767 px) ----------
    Появляется, только когда кнопки первого экрана ушли вверх за край, и прячется,
    как только на экране показалась карточка оплаты и заявки
@@ -2600,9 +2740,9 @@ const init = () => {
 
 /* ---------- Оплата и заявка: цена в форме оплаты и в корзине ----------
    Цена берётся из видимой цены блока цены: число в data-price-value (раздел 13 в index.html; цен две,
-   скрытая с hidden не считается). Скрипт ставит её в строку «К оплате 5 500 ₽» формы оплаты и в скрытую ссылку
+   скрытая с hidden не считается). Скрипт ставит её в кнопку «Оплатить 5 500 ₽» формы оплаты и в скрытую ссылку
    корзины #order:…=5500, чтобы
-   в форме и в заказе Тильды была та же сумма, что в блоке цены. Числа в подводке и ссылке — запасные, без скрипта.
+   в форме и в заказе Тильды была та же сумма, что в блоке цены. С 13 января это 7 000 ₽. Числа в кнопке и ссылке — запасные, без скрипта.
    Когда курс заведут в CMS и блок цены станет блоком генератора /pricing, цену для оплаты брать из API
    (как даты на /couples-therapy), а не со страницы: ⛔ блок цены из CMS скриптами не трогаем. */
 (() => {

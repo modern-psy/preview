@@ -12,6 +12,17 @@
    меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
    Исключение — первый экран (раздел 1): он по образцу /teoriya-privyazannosti со своими кеглями, светлый вариант.
 
+   Шкала текста страницы (сведена 14.12.2026, одна ступень v1 на одну роль; размеры телефон → компьютер):
+     заголовок секции ........ section-title_component            32 → 52, межстрочный 1,0
+     подзаголовок ............ section-subtitle_component         18 → 22, 1,2 (под заголовком секции и под именем эксперта)
+     заголовок карточки ...... content-heading_component is-card  22 → 24, 1,1
+     заголовок пункта ........ content-heading_component is-compact 18 → 20, 1,1
+     имя эксперта ............ content-heading_component is-profile 22 → 32
+     основной текст .......... body-text_component                16 → 20, 1,2 (абзацы, карточки, фразы в схеме)
+     мелкий текст ............ body-text_component is-compact is-reading  16, 1,4 (подписи, даты, ситуации)
+   Блоки из общих компонентов (оценки, «Почему выбирают нас», удостоверение, цена, форма заявки) остаются
+   со своими стилями один в один, их шкала здесь не меняется.
+
    Все правила начинаются с .nvc-page, у первого экрана свой префикс .nvc-hero.
    Ступени ширины как в v1: до 520, от 521, от 768, от 1025 px.
    ========================================================================== */
@@ -305,8 +316,7 @@
   padding: 0.75rem 1rem;
   border-radius: 0.25rem var(--radius-card) var(--radius-card) var(--radius-card);
   background: var(--color-page-background);
-  --body-text-color: var(--color-text-primary);
-  --body-text-max: 1.125rem;   /* не крупнее 18 px, чтобы фраза не спорила с названием шага */
+  --body-text-color: var(--color-text-primary);   /* размер как у основного текста; от названия шага отличается начертанием и облачком */
 }
 
 /* Последний шаг, к нему ведёт дорожка: фиолетовый номер и название, сиреневое облачко */
@@ -416,7 +426,7 @@
 }
 
 
-/* ---------- 5. Что вы отработаете ----------
+/* ---------- 5. Чему вы научитесь на тренинге ----------
    Шесть карточек: галочка слева от заголовка пункта, пояснение под ним во всю ширину.
    Столбиком, от 768 px по два, от 1025 px по три в ряд. */
 .nvc-page .nvc-results_grid { display: grid; gap: var(--card-grid-gap); }
@@ -450,7 +460,7 @@
   color: var(--color-text-on-dark);
 }
 .nvc-page .nvc-statement_head { display: grid; gap: var(--space-heading-copy, 1rem); }
-.nvc-page .nvc-statement_text { --body-text-color: var(--color-text-on-dark-muted); max-width: 36rem; }
+.nvc-page .nvc-statement_text { --section-subtitle-color: var(--color-text-on-dark-muted); max-width: 36rem; }
 .nvc-page .nvc-statement_roles { display: grid; gap: 0.75rem; }
 .nvc-page .nvc-statement_role {
   display: grid;
@@ -531,9 +541,8 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--color-page-background);
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: 500;
+  --body-text-color: var(--color-text-primary);   /* кегль и начертание из body-text is-compact, как у номера шага в схеме */
+  line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .nvc-page .nvc-accordion_icon {
@@ -611,7 +620,6 @@
 .nvc-page .nvc-author_text { display: grid; gap: 1rem; align-content: start; }
 .nvc-page .nvc-author_head { display: grid; gap: 0.375rem; }
 .nvc-page .nvc-author_head .content-heading_component { color: var(--color-text-primary); }
-.nvc-page .nvc-author_role { --body-text-color: var(--color-text-primary); }
 @media (min-width: 48rem) {
   .nvc-page .nvc-author_card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
   .nvc-page .nvc-author_photo { aspect-ratio: 4 / 5; }
@@ -654,10 +662,90 @@
 
 
 /* ---------- 12. Об Академии ----------
-   Слева заголовок, справа подводка, лицензия и ссылка. Без карточки: рядом витрина Академии из карточек. */
-.nvc-page .nvc-academy_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
-.nvc-page .nvc-academy_text { display: grid; gap: 1rem; max-width: 44rem; }
-.nvc-page .nvc-academy_lead { --body-text-color: var(--color-text-primary); }
+   Белая карточка с теми же полями и радиусом, что карточка цены ниже (.nvc-price_card).
+   Телефон и планшет: заголовок, рисунок, текст. Компьютер (от 1025 px): слева заголовок и текст, справа рисунок.
+   Рисунок «Документы» лежит на серой плашке, как схемы /teoriya-privyazannosti (решение Дарьи 14.12.2026). */
+.nvc-page .nvc-academy_card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.nvc-page .nvc-academy_title { padding: 0.5rem 0.25rem 0; }
+.nvc-page .nvc-academy_text { display: grid; gap: 1.5rem; max-width: 40rem; padding: 0.25rem 0.25rem 0.5rem; }
+/* Плашка под рисунок. Пропорция задана заранее, поэтому страница не прыгает */
+.nvc-page .nvc-academy_art { overflow: hidden; aspect-ratio: 3 / 2; border-radius: 0.75rem; background: var(--color-page-background); }
+@media (min-width: 48rem) {
+  .nvc-page .nvc-academy_card { padding: 1.5rem; }
+  .nvc-page .nvc-academy_title { padding: 0.5rem 0.5rem 0; }
+  .nvc-page .nvc-academy_text { padding: 0 0.5rem 0.5rem; }
+  .nvc-page .nvc-academy_art { aspect-ratio: 2 / 1; }   /* планшет: рисунок во всю ширину, но ниже */
+}
+@media (min-width: 64.0625rem) {
+  .nvc-page .nvc-academy_card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title art" "text art";
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    row-gap: 1.5rem;
+  }
+  .nvc-page .nvc-academy_title { grid-area: title; padding: 1rem 1rem 0; }
+  .nvc-page .nvc-academy_text { grid-area: text; padding: 0 1rem 1rem; }
+  .nvc-page .nvc-academy_art { grid-area: art; align-self: start; aspect-ratio: 3 / 2; }
+}
+
+/* Лицензия и распоряжение: две пары «подпись — номер» над тонкой линией. Слова те же, что были одной строкой.
+   Кегль из v1: подпись — body-text is-compact (16 px), номер — body-text is-callout (16–20 px, Medium) */
+.nvc-page .nvc-academy_facts { display: grid; gap: 1rem; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--color-line); }
+.nvc-page .nvc-academy_fact { display: grid; gap: 0.25rem; margin: 0; }
+.nvc-page .nvc-academy_fact dd { --body-text-color: var(--color-text-primary); margin: 0; }
+@media (min-width: 32.5625rem) {
+  .nvc-page .nvc-academy_facts { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 3rem; }
+}
+
+/* Рисунок «Документы»: два листа раскрываются веером из-за переднего, на переднем пишутся строки,
+   потом ставится фиолетовая печать. Цикл 8 секунд: в конце всё гаснет и начинается заново.
+   Фиолетовый только у печати и у дальнего листа (светлый сиреневый).
+   Двигаются только transform, opacity и stroke-dashoffset (правила Safari).
+   Ушёл с экрана — пауза (класс is-offscreen ставит page.js). «Уменьшить движение» — сразу конечный кадр.
+   ✏️ Можно править: время в @keyframes (проценты от 8 секунд), углы веера (−9° и 7°, они же в style листов в index.html). */
+.nvc-page .nvc-academy_doc { display: block; width: 100%; height: 100%; }
+.nvc-page .nvc-academy_sheet { fill: var(--color-surface-primary); stroke-width: 1.25; }
+.nvc-page .nvc-academy_sheet.is-front { stroke: var(--color-text-primary); }
+.nvc-page .nvc-academy_sheet.is-back { stroke: var(--nvc-line); }
+.nvc-page .nvc-academy_sheet.is-soft { fill: var(--color-accent-soft); fill-opacity: 0.55; stroke: none; }
+.nvc-page .nvc-academy_fold { fill: var(--color-page-background); stroke: var(--color-text-primary); stroke-width: 1.25; stroke-linejoin: round; }
+.nvc-page .nvc-academy_line { stroke: var(--nvc-line); stroke-width: 2.5; stroke-linecap: round; }
+.nvc-page .nvc-academy_line.is-title { stroke: var(--color-text-primary); stroke-width: 3.5; }
+.nvc-page .nvc-academy_line.is-sign { stroke: var(--color-text-primary); stroke-width: 0.75; stroke-opacity: 0.6; }
+.nvc-page .nvc-academy_seal { stroke: var(--color-accent-primary); }
+.nvc-page .nvc-academy_seal.is-edge { fill: var(--color-surface-primary); stroke-width: 1.5; stroke-linejoin: round; }
+.nvc-page .nvc-academy_seal.is-ring { stroke-width: 1; }
+.nvc-page .nvc-academy_seal.is-dots { stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 4; }   /* 12 точек: pathLength 48 в разметке */
+.nvc-page .nvc-academy_seal.is-center { fill: var(--color-accent-primary); stroke: none; }
+
+.nvc-page .nvc-academy_sheet.is-fan { transform-origin: 240px 300px; animation: var(--a) 8s ease-in-out infinite; }
+.nvc-page .nvc-academy_line.is-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: var(--a) 8s linear infinite; }
+.nvc-page .nvc-academy_stamp { opacity: 0; transform-box: fill-box; transform-origin: center; animation: nvc-academy-stamp 8s linear infinite; }
+.nvc-page .nvc-academy_doc.is-offscreen :is(.is-fan, .is-draw, .nvc-academy_stamp) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .nvc-page .nvc-academy_doc :is(.is-fan, .is-draw, .nvc-academy_stamp) { animation: none; }
+  .nvc-page .nvc-academy_line.is-draw { stroke-dashoffset: 0; }
+  .nvc-page .nvc-academy_stamp { opacity: 1; }
+}
+@keyframes nvc-academy-fan-left { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(-9deg); } 88% { opacity: 1; transform: rotate(-9deg); } 95%, 100% { opacity: 0; transform: rotate(-9deg); } }
+@keyframes nvc-academy-fan-right { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(7deg); } 88% { opacity: 1; transform: rotate(7deg); } 95%, 100% { opacity: 0; transform: rotate(7deg); } }
+@keyframes nvc-academy-title { 0%, 16% { stroke-dashoffset: 1; opacity: 1; } 22% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-1 { 0%, 22% { stroke-dashoffset: 1; opacity: 1; } 26% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-2 { 0%, 26% { stroke-dashoffset: 1; opacity: 1; } 30% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-3 { 0%, 30% { stroke-dashoffset: 1; opacity: 1; } 34% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-4 { 0%, 34% { stroke-dashoffset: 1; opacity: 1; } 38% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-row-5 { 0%, 38% { stroke-dashoffset: 1; opacity: 1; } 42% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nvc-academy-sign { 0%, 44% { stroke-dashoffset: 1; opacity: 1; } 48% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* Печать: падает чуть крупнее, на миг вдавливается и встаёт на место */
+@keyframes nvc-academy-stamp { 0%, 50% { opacity: 0; transform: scale(1.4); } 54% { opacity: 1; transform: scale(0.93); } 57% { transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
 
 
 /* ---------- 13. Стоимость обучения ----------
@@ -692,26 +780,18 @@
 .nvc-page .nvc-price_checks .body-text_component { --body-text-color: var(--color-text-primary); }
 .nvc-page .nvc-price_check { color: var(--color-text-primary); padding-top: 0.125em; }
 .nvc-page .nvc-price_check svg { display: block; width: 1.25rem; height: 1.25rem; }
-/* Строка о повышении: заметная, но без тревожного цвета — серая плашка с иконкой роста */
-.nvc-page .nvc-price_increase {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.625rem;
-  align-items: start;
-  margin: 0;
-  padding: 0.875rem var(--card-padding);
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
-}
-.nvc-page .nvc-price_increase .body-text_component { --body-text-color: var(--color-text-primary); }
-.nvc-page .nvc-price_increase b { font-weight: 500; white-space: nowrap; }
-.nvc-page .nvc-price_increase-icon { color: var(--color-text-primary); padding-top: 0.125em; }
-.nvc-page .nvc-price_increase-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Строка о повышении под ценой (вариант Дарьи 14.12.2026): тонкая линия сверху, значок роста в сером кружке,
+   «С 13 января: 7 000 ₽» тёмным Medium, ниже серым цена встречи. Без тревожного цвета. Значок как в блоке цены из CMS */
+.nvc-page .nvc-price_money { justify-self: stretch; }   /* во всю ширину колонки, чтобы линия над строкой о повышении шла до края */
+.nvc-page .nvc-price_rise { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-line); }
+.nvc-page .nvc-price_rise-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.nvc-page .nvc-price_rise-icon svg { display: block; width: 1.125rem; height: 1.125rem; }
+.nvc-page .nvc-price_rise-text { display: grid; gap: 0.125rem; min-width: 0; }
+.nvc-page .nvc-price_rise-title { --body-text-color: var(--color-text-primary); }
 @media (min-width: 48rem) {
   .nvc-page .nvc-price_card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
   .nvc-page .nvc-price_main { padding: 0.5rem; }
   .nvc-page .nvc-price_side { padding: 1.5rem; }
-  .nvc-page .nvc-price_increase { grid-column: 1 / -1; padding-inline: 1.25rem; }
 }
 
 
@@ -806,7 +886,18 @@
   }
 }
 
-/* Строка ответа под кнопкой «Перейти к оплате»: «Это превью…» или что пошло не так.
+/* Шапка формы оплаты: под заголовком фиолетовая плашка «Старт 25 января» с календарём (цвета как у meta-pill v1
+   is-accent, но текст 16 px: у meta-pill на телефоне 14), под ней расписание: дни и часы каждые с новой строки.
+   Под кнопкой «Оплатить 5 500 ₽» строка «Откроется страница оплаты» (16 px). */
+.nvc-page .nvc-pay_meta { display: grid; gap: 0.75rem; justify-items: start; }
+.nvc-page .nvc-pay_meta > * { margin: 0; }
+.nvc-page .nvc-pay_start { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem 0.375rem 0.625rem; border-radius: 999px; background: var(--color-accent-primary); color: var(--color-text-on-dark); }
+.nvc-page .nvc-pay_start svg { display: block; flex: none; width: 1.125rem; height: 1.125rem; }
+.nvc-page .nvc-pay_start .body-text_component { --body-text-color: var(--color-text-on-dark); margin: 0; }
+.nvc-page .nvc-pay_when span { display: block; }
+.nvc-page .nvc-pay_next { margin: 0; color: var(--request-form-text); }
+
+/* Строка ответа под кнопкой «Оплатить»: «Это превью…» или что пошло не так.
    Цвета — из публичных переменных карточки формы. Пустая строка места не занимает. */
 .nvc-page .nvc-pay_status { margin: 0; color: var(--request-form-text); }
 .nvc-page .nvc-pay_status:empty { display: none; }
