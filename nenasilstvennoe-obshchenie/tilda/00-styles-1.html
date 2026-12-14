@@ -440,11 +440,69 @@
 }
 
 /* ---------- 4. Кому подойдёт программа ----------
-   Три карточки: столбиком, от 768 px в ряд. */
+   Три карточки: на телефоне и планшете друг под другом, от 1025 px в ряд. В карточке иконка, кому, ситуация в серой плашке,
+   стрелка вниз и что даст тренинг тёмным текстом. Иерархия: заголовок 22–24 px, ситуация 16 px
+   серым, результат 16–20 px тёмным. */
 .nvc-page .nvc-audience_grid { display: grid; gap: var(--card-grid-gap); }
 .nvc-page .nvc-audience_grid .nvc-icon { margin-bottom: 0.25rem; }
-@media (min-width: 48rem) {
+
+.nvc-page .nvc-audience_pain {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem 1.25rem;   /* снизу больше: туда заходит кружок со стрелкой */
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+/* Кружок со стрелкой наполовину заходит на плашку, у левого края текста */
+.nvc-page .nvc-audience_arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -1.75rem 0 0 1rem;
+  border: 1px solid var(--nvc-line);
+  border-radius: 50%;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+}
+.nvc-page .nvc-audience_arrow svg { display: block; width: 1rem; height: 1rem; }
+.nvc-page .nvc-audience_gain { --body-text-color: var(--color-text-primary); }
+
+/* Планшет, 768–1024 px: в три колонки текст рассыпается по одному-два слова в строке. Поэтому здесь
+   карточки идут друг под другом, а внутри карточки слева иконка и кому, справа ситуация и результат.
+   Это другая композиция, а не сжатая копия, поэтому медиазапрос ограничен сверху (max-width). */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .nvc-page .nvc-audience_card {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    grid-template-areas:
+      "left pain"
+      "left arrow"
+      "left gain";
+    grid-template-rows: auto auto 1fr;
+    gap: 0.75rem 2rem;
+    align-items: start;
+  }
+  /* Иконка и заголовок делят левую колонку: заголовок отступает вниз на высоту иконки (2.5rem) и зазор.
+     Так правая колонка не зависит от длины заголовка и стрелка всегда стоит на краю плашки. */
+  .nvc-page .nvc-audience_card .nvc-icon { grid-area: left; margin-bottom: 0; }
+  .nvc-page .nvc-audience_card .content-heading_component { grid-area: left; margin-top: 3.25rem; }
+  .nvc-page .nvc-audience_pain { grid-area: pain; margin-top: 0; }
+  .nvc-page .nvc-audience_arrow { grid-area: arrow; }
+  .nvc-page .nvc-audience_gain { grid-area: gain; }
+}
+
+/* Компьютер, от 1025 px: три карточки в ряд. Строки карточек общие (subgrid), поэтому заголовки,
+   плашки и стрелки стоят на одной высоте, даже если у соседей текст длиннее. */
+@media (min-width: 64.0625rem) {
   .nvc-page .nvc-audience_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nvc-page .nvc-audience_card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+    align-content: start;
+  }
+  .nvc-page .nvc-audience_card .content-heading_component { align-self: start; }
 }
 
 

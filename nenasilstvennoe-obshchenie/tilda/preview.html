@@ -445,11 +445,69 @@
 }
 
 /* ---------- 4. Кому подойдёт программа ----------
-   Три карточки: столбиком, от 768 px в ряд. */
+   Три карточки: на телефоне и планшете друг под другом, от 1025 px в ряд. В карточке иконка, кому, ситуация в серой плашке,
+   стрелка вниз и что даст тренинг тёмным текстом. Иерархия: заголовок 22–24 px, ситуация 16 px
+   серым, результат 16–20 px тёмным. */
 .nvc-page .nvc-audience_grid { display: grid; gap: var(--card-grid-gap); }
 .nvc-page .nvc-audience_grid .nvc-icon { margin-bottom: 0.25rem; }
-@media (min-width: 48rem) {
+
+.nvc-page .nvc-audience_pain {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem 1.25rem;   /* снизу больше: туда заходит кружок со стрелкой */
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+/* Кружок со стрелкой наполовину заходит на плашку, у левого края текста */
+.nvc-page .nvc-audience_arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -1.75rem 0 0 1rem;
+  border: 1px solid var(--nvc-line);
+  border-radius: 50%;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+}
+.nvc-page .nvc-audience_arrow svg { display: block; width: 1rem; height: 1rem; }
+.nvc-page .nvc-audience_gain { --body-text-color: var(--color-text-primary); }
+
+/* Планшет, 768–1024 px: в три колонки текст рассыпается по одному-два слова в строке. Поэтому здесь
+   карточки идут друг под другом, а внутри карточки слева иконка и кому, справа ситуация и результат.
+   Это другая композиция, а не сжатая копия, поэтому медиазапрос ограничен сверху (max-width). */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .nvc-page .nvc-audience_card {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    grid-template-areas:
+      "left pain"
+      "left arrow"
+      "left gain";
+    grid-template-rows: auto auto 1fr;
+    gap: 0.75rem 2rem;
+    align-items: start;
+  }
+  /* Иконка и заголовок делят левую колонку: заголовок отступает вниз на высоту иконки (2.5rem) и зазор.
+     Так правая колонка не зависит от длины заголовка и стрелка всегда стоит на краю плашки. */
+  .nvc-page .nvc-audience_card .nvc-icon { grid-area: left; margin-bottom: 0; }
+  .nvc-page .nvc-audience_card .content-heading_component { grid-area: left; margin-top: 3.25rem; }
+  .nvc-page .nvc-audience_pain { grid-area: pain; margin-top: 0; }
+  .nvc-page .nvc-audience_arrow { grid-area: arrow; }
+  .nvc-page .nvc-audience_gain { grid-area: gain; }
+}
+
+/* Компьютер, от 1025 px: три карточки в ряд. Строки карточек общие (subgrid), поэтому заголовки,
+   плашки и стрелки стоят на одной высоте, даже если у соседей текст длиннее. */
+@media (min-width: 64.0625rem) {
   .nvc-page .nvc-audience_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nvc-page .nvc-audience_card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+    align-content: start;
+  }
+  .nvc-page .nvc-audience_card .content-heading_component { align-self: start; }
 }
 
 
@@ -1929,21 +1987,29 @@
               <div class="section-header_component is-left is-responsive">
                 <h2 class="section-title_component is-left is-responsive" id="audience-heading">Кому подойдёт программа</h2>
               </div>
+              <!-- В каждой карточке сначала ситуация (серая плашка), стрелка, потом что даст тренинг (тёмный текст).
+                   Слов «проблема» и «решение» на странице нет: их показывает сама раскладка. Тексты можно править здесь. -->
               <ul class="nvc-audience_grid">
-                <li class="nvc-card">
+                <li class="nvc-card nvc-audience_card">
                   <span class="nvc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span>
                   <h3 class="content-heading_component is-card">Практикующим психологам</h3>
-                  <p class="body-text_component">Если в&nbsp;работе встречаются сложные разговоры (сопротивление клиента, конфликт с&nbsp;коллегой, необходимость отказать), вы&nbsp;освоите последовательность ННО и&nbsp;отработаете её&nbsp;на&nbsp;своих ситуациях.</p>
+                  <p class="nvc-audience_pain body-text_component is-compact is-reading">Сложные разговоры: сопротивление клиента, конфликт с&nbsp;коллегой, отказ.</p>
+                  <span class="nvc-audience_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+                  <p class="nvc-audience_gain body-text_component">Освоите четыре шага ННО и&nbsp;пройдёте их&nbsp;на&nbsp;своих ситуациях.</p>
                 </li>
-                <li class="nvc-card">
+                <li class="nvc-card nvc-audience_card">
                   <span class="nvc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                   <h3 class="content-heading_component is-card">Психологам, которые ведут группы</h3>
-                  <p class="body-text_component">Вы&nbsp;потренируете эмпатическое слушание и&nbsp;научитесь формулировать ясные просьбы и&nbsp;правила, не&nbsp;переходя в&nbsp;давление и&nbsp;контроль.</p>
+                  <p class="nvc-audience_pain body-text_component is-compact is-reading">Правила и&nbsp;просьбы к&nbsp;группе легко начинают звучать как&nbsp;давление и&nbsp;контроль.</p>
+                  <span class="nvc-audience_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+                  <p class="nvc-audience_gain body-text_component">Потренируете эмпатическое слушание и&nbsp;научитесь говорить о&nbsp;правилах и&nbsp;просьбах ясно, без&nbsp;нажима.</p>
                 </li>
-                <li class="nvc-card">
+                <li class="nvc-card nvc-audience_card">
                   <span class="nvc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
                   <h3 class="content-heading_component is-card">Студентам старших курсов психологических программ</h3>
-                  <p class="body-text_component">Вы&nbsp;разберёте, как&nbsp;отличать факты от&nbsp;оценок и&nbsp;связывать чувства с&nbsp;потребностями. Это&nbsp;база и&nbsp;для&nbsp;личной экологии, и&nbsp;для&nbsp;будущей работы с&nbsp;клиентами.</p>
+                  <p class="nvc-audience_pain body-text_component is-compact is-reading">Факты, оценки, чувства и&nbsp;потребности в&nbsp;разговоре сливаются в&nbsp;одно.</p>
+                  <span class="nvc-audience_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+                  <p class="nvc-audience_gain body-text_component">Научитесь отличать факты от&nbsp;оценок и&nbsp;связывать чувства с&nbsp;потребностями. Это&nbsp;база и&nbsp;для&nbsp;личной экологии, и&nbsp;для&nbsp;будущей работы с&nbsp;клиентами.</p>
                 </li>
               </ul>
             </div>
