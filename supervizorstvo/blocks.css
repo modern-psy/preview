@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Лендинг «Супервизорство» · блоки, которых нет на странице-образце «Спортивная психология»
+   15.12.2026
+
+   Здесь: длинный заголовок первого экрана, «Расширьте оптику», рамка-ограничение в «Кому подходит»,
+   «Новая роль», лист-резюме (перенесён с /child-psy), дополнения к блоку обучения, карточка одного
+   преподавателя, экспертная надстройка в программе и два тарифа.
+   Остальное (первый экран, строка доверия, карточки аудитории, программа, вопросы) — в page.css,
+   блок обучения — practice.css, «Почему выбирают нас» — academy.css, документ — diploma.css.
+
+   Правила те же, что в page.css: цвета только из переменных v1 (--color-*) и страницы (--supv-*),
+   размеры в rem, кегли текста секций приходят из общих стилей v1 (классы section-title, content-heading,
+   body-text). Свой кегль задан только там, где так же сделано в page.css у соседних блоков:
+   заголовки карточек max(1.25rem, var(--supv-showcase-size)) — это 20 · 20 · 20 · 24 px.
+   Текста мельче 16 px на странице нет. Переломы системные: 521, 768 и 1025 px.
+   ========================================================================== */
+
+/* ---------- 0. Свои цвета блоков ---------- */
+.supv-page {
+  --supv-sheet: #ececf0;               /* серая колонка листа-резюме, как на /child-psy */
+  --supv-sheet-line: #dcdbe2;          /* строки-заглушки на серой колонке */
+  --supv-scheme: #b7b4c0;              /* кружок фото в резюме */
+}
+
+/* ---------- 1. Первый экран: заголовок в две ступени и две цифры ----------
+   Заголовок h1 один, в нём полное название курса. «Супервизорство» набрано крупно, размером заголовка
+   первого экрана. Вторая часть названия стоит отдельной строкой размером с заголовок секции. */
+.supv-hero_title.is-split { max-width: none; overflow-wrap: normal; }
+.supv-hero_title-main { display: block; font-size: clamp(2.375rem, 1.69rem + 2.94vw, 4.375rem); }
+.supv-hero_title-sub { display: block; max-width: 15em; margin-top: 0.75rem; font-size: clamp(1.375rem, 1.16rem + 0.94vw, 2rem); line-height: 1.1; letter-spacing: -0.025em; color: var(--fld-head); }
+.supv-hero_lead b { font-weight: 500; color: var(--fld-head); }
+.supv-hero_keys.is-two { grid-template-columns: repeat(2, auto); }
+@media (min-width: 64.0625rem) {
+  .supv-hero_text:has(.supv-hero_title.is-split) { max-width: 42rem; }
+}
+
+/* ---------- 3. Расширьте оптику работы ----------
+   Белая плашка. Телефон и планшет: заголовок, рисунок «Линза», тезисы (на планшете по два).
+   Компьютер: слева заголовок с рисунком (закреплены при прокрутке), справа четыре тезиса через линии. */
+.supv-page .supv-optic_card {
+  display: grid;
+  gap: 2rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-optic_intro { display: grid; gap: 1.5rem; align-content: start; }
+.supv-page .supv-optic_intro .section-title_component { color: var(--color-text-primary); text-wrap: balance; }
+/* Холст рисунка: пропорция 5:3, шире 26rem не растёт */
+.supv-page .supv-optic_visual { position: relative; width: 100%; max-width: 26rem; aspect-ratio: 5 / 3; margin-inline: auto; }
+.supv-page .supv-optic_visual canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Тезисы */
+.supv-page .supv-optic_list { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.supv-page .supv-optic_item { display: grid; gap: 0.5rem; align-content: start; }
+.supv-page .supv-optic_number { font-size: 1rem; font-weight: 500; line-height: 1; color: var(--color-accent-text); font-variant-numeric: tabular-nums lining-nums; }
+.supv-page .supv-optic_item .content-heading_component { font-size: max(1.25rem, var(--supv-showcase-size)); line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-optic_item .body-text_component { --body-text-color: var(--color-text-secondary); font-size: 1rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .supv-page .supv-optic_card { padding: 2rem; gap: 2.5rem; }
+  .supv-page .supv-optic_list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .supv-page .supv-optic_item .body-text_component { font-size: 1.125rem; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-optic_card { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 4rem; padding: 2.5rem; align-items: start; }
+  .supv-page .supv-optic_intro { position: sticky; top: var(--supv-sticky-top); row-gap: 2rem; }
+  .supv-page .supv-optic_visual { margin-inline: 0; }
+  .supv-page .supv-optic_list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .supv-page .supv-optic_item { grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1.75rem; border-top: 1px solid var(--supv-line-soft); }
+  .supv-page .supv-optic_item:first-child { padding-top: 0; border-top: 0; }
+  .supv-page .supv-optic_item:last-child { padding-bottom: 0; }
+  .supv-page .supv-optic_number { grid-row: 1 / 3; padding-top: 0.375rem; }
+  .supv-page .supv-optic_item .body-text_component { max-width: 36rem; }
+}
+
+/* ---------- 4. Кому подходит: три карточки и рамка-ограничение ---------- */
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-audience_grid.is-three .supv-audience_card { grid-column: span 2; }
+}
+/* Рамка: без заливки, с обводкой, чтобы отличалась от белых карточек над ней */
+.supv-page .supv-audience_limit {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border: 1px solid var(--supv-line);
+  border-radius: var(--radius-card, 1rem);
+}
+.supv-page .supv-audience_limit-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--color-surface-primary); color: var(--color-text-primary); }
+.supv-page .supv-audience_limit-icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.supv-page .supv-audience_limit-text { display: grid; gap: 0.5rem; }
+.supv-page .supv-audience_limit .content-heading_component { font-size: max(1.25rem, var(--supv-showcase-size)); line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-audience_limit .body-text_component { font-size: 1rem; max-width: 52rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .supv-page .supv-audience_limit { grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1.25rem; align-items: start; padding: 1.5rem; }
+  .supv-page .supv-audience_limit .body-text_component { font-size: 1.125rem; }
+}
+
+/* ---------- 5. Новая роль в вашей практике ----------
+   Тёмная плашка, как «Как будет проходить обучение». Четыре карточки: иконка, тезис, пояснение. */
+.supv-page .supv-role_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--supv-on-dark-muted);
+}
+.supv-page .supv-role_plate .section-title_component { max-width: 62rem; color: var(--color-text-on-dark); text-wrap: balance; }
+.supv-page .supv-role_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.supv-page .supv-role_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--supv-dark-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+.supv-page .supv-role_icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--color-text-on-dark); color: var(--color-surface-dark); }
+.supv-page .supv-role_icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.supv-page .supv-role_card .content-heading_component { font-size: max(1.25rem, var(--supv-showcase-size)); line-height: 1.15; color: var(--color-text-on-dark); text-wrap: balance; }
+.supv-page .supv-role_card .body-text_component { font-size: 1rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .supv-page .supv-role_plate { padding: 2rem; gap: 2.5rem; }
+  .supv-page .supv-role_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .supv-page .supv-role_card { padding: 1.5rem; }
+  .supv-page .supv-role_card .body-text_component { font-size: 1.125rem; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-role_plate { padding: 2.5rem; }
+  .supv-page .supv-role_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- 6. Включите новые навыки в своё резюме ----------
+   Перенесено с /child-psy (page.css, раздел 7) без изменений вида: лист из двух колонок, как шаблон резюме.
+   Слева серая колонка: кружок фото, полоса имени, «Психолог», контакты серыми строками, специализация
+   с тёмной меткой. Справа раздел «Навыки»: название навыка и текст, без маркеров и линий. Лист не шире 50rem.
+   Телефон: серая колонка становится шапкой. От 768 px: колонка слева шириной 13rem.
+   От 1025 px: заголовок слева (закреплён при прокрутке), лист справа. */
+.supv-page .supv-skills_layout { --section-layout-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+.supv-page .supv-skills_doc {
+  display: grid;
+  width: 100%;
+  max-width: 50rem;
+  overflow: hidden;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-skills_side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+  align-items: center;
+  align-content: start;
+  padding: var(--card-padding);
+  background: var(--supv-sheet);
+}
+/* Фото в резюме: демо-портрет, сгенерирован нейросетью, не реальный человек */
+.supv-page .supv-skills_avatar { grid-row: 1 / 3; width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; background: var(--supv-scheme); }
+/* Имя заметно крупнее должности: 24 px против 16, и стоят они вплотную, как одна подпись */
+.supv-page .supv-skills_name { align-self: end; margin-bottom: -0.5rem; font-size: 1.5rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-skills_role { align-self: start; --body-text-color: var(--color-text-primary); }
+/* Биография: подпись и строки «от руки» (SVG-линия, текста в ней нет) */
+.supv-page .supv-skills_bio { grid-column: 1 / -1; display: grid; gap: 0.375rem; margin-block: 0.5rem; }
+.supv-page .supv-skills_script { display: block; width: 100%; max-width: 16rem; height: auto; }
+.supv-page .supv-skills_script path { stroke: var(--supv-muted); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.supv-page .supv-skills_spec { grid-column: 1 / -1; display: grid; justify-items: start; gap: 0.375rem; }
+.supv-page .supv-skills_muted { --body-text-color: var(--supv-muted); }
+.supv-page .supv-skills_tag {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--color-surface-dark);
+  white-space: nowrap;
+  --body-text-color: var(--color-text-on-dark);
+}
+.supv-page .supv-skills_main { display: grid; align-content: start; gap: 1.25rem; padding: var(--card-padding); }
+/* «Навыки» — подпись раздела документа, серым */
+.supv-page .supv-skills_doc-label { color: var(--supv-muted); }
+.supv-page .supv-skills_entries { display: grid; gap: 1.25rem; }
+.supv-page .supv-skills_entry { display: grid; gap: 0.375rem; }
+.supv-page .supv-skills_entry .content-heading_component { color: var(--color-text-primary); }
+.supv-page .supv-skills_entry .body-text_component { max-width: 38rem; }
+/* Подписи листа не мельче 16 px (правило страницы) */
+.supv-page .supv-skills_doc .body-text_component { font-size: max(1rem, 1em); }
+@media (min-width: 48rem) {
+  .supv-page .supv-skills_doc { grid-template-columns: 13rem minmax(0, 1fr); }
+  .supv-page .supv-skills_side { grid-template-columns: minmax(0, 1fr); align-items: start; padding-block: 1.5rem; }
+  .supv-page .supv-skills_avatar { grid-row: auto; }
+  .supv-page :is(.supv-skills_name, .supv-skills_role) { align-self: auto; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-skills_doc { justify-self: end; }
+  .supv-page .supv-skills_main { padding: 1.5rem; }
+  .supv-page .supv-skills_layout .section-header_component { position: sticky; top: var(--supv-sticky-top); }
+}
+
+/* ---------- 7. Как будет проходить обучение: дополнения к practice.css ----------
+   Ширина карточек на компьютере зигзагом: 7 + 5 и 5 + 7 колонок. */
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-practice_card.is-wide { grid-column: span 7; }
+  .supv-page .supv-practice_card.is-narrow { grid-column: span 5; }
+}
+/* Заголовок плашки слева, как у остальных секций, но в пределах читаемой ширины */
+.supv-page .supv-practice_plate .section-title_component { max-width: 46rem; }
+/* Акцент из ТЗ: «Академия предоставляет супервизантов» — единственная фиолетовая плашка блока */
+.supv-page .supv-practice_card.is-lab .supv-practice_badge { background: var(--color-accent-primary); color: var(--color-text-on-dark); }
+.supv-page .supv-practice_card.is-lab { box-shadow: inset 0 0 0 2px var(--color-accent-primary); }
+/* У шагов итоговой работы только название, без пояснения: ставим его по центру картинки */
+.supv-page .supv-practice_tool-title:last-child { align-self: center; }
+
+/* ---------- 8. Преподаватель: одна карточка ----------
+   Плашка и панель — из page.css (раздел 9). Здесь только место под фото, пока фото нет. */
+.supv-page .supv-staff_photo.is-empty {
+  display: grid;
+  place-items: center;
+  background: var(--supv-sheet);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--supv-muted);
+}
+.supv-page .supv-staff_name { margin-bottom: 0.5rem; }
+
+/* ---------- 9. Программа: итоговая работа, экспертная надстройка, кнопка ---------- */
+.supv-page .supv-program_body { display: grid; gap: 1.5rem; }
+.supv-page .supv-program_topics li b { font-weight: 500; color: var(--color-text-primary); }
+/* Строка «Сдача итоговой работы» после пяти модулей: без раскрытия, с галочкой */
+.supv-page .supv-program_final {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-program_final .content-heading_component { color: var(--color-text-primary); }
+.supv-page .supv-program_final-icon { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.supv-page .supv-program_final-icon svg { display: block; width: 1.125rem; height: 1.125rem; }
+/* Экспертная надстройка: тёмная плашка, как карточка тарифа «Эксперт» */
+.supv-page .supv-program_expert {
+  display: grid;
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  --body-text-color: var(--supv-on-dark-muted);
+}
+.supv-page .supv-program_expert-head { display: grid; gap: 0.5rem; justify-items: start; }
+.supv-page .supv-program_expert-head .content-heading_component { color: var(--color-text-on-dark); }
+.supv-page .supv-program_expert-tag { margin: 0 0 0.25rem; padding: 0.375rem 0.75rem; border-radius: 1.0625rem; background: var(--supv-dark-card); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--color-text-on-dark); }
+.supv-page .supv-program_extras { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.supv-page .supv-program_extra { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1rem; align-items: start; padding: var(--card-padding); border-radius: 1rem; background: var(--supv-dark-card); }
+.supv-page .supv-program_extra .supv-program_number { color: var(--supv-on-dark-muted); }
+.supv-page .supv-program_extra .content-heading_component { color: var(--color-text-on-dark); text-wrap: balance; }
+.supv-page .supv-program_pending { --body-text-color: var(--supv-on-dark-muted); font-style: italic; }
+.supv-page .supv-program_cta { display: flex; }
+.supv-page .supv-program_button { flex: 0 1 22rem; }
+@media (max-width: 32.5rem) {
+  .supv-page .supv-program_extra { grid-template-columns: minmax(0, 1fr); }
+  .supv-page .supv-program_button { flex: 1 1 100%; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-program_final { padding: 1.25rem 1.5rem; }
+  .supv-page .supv-program_expert { padding: 1.5rem; }
+  .supv-page .supv-program_extra { padding: 1.25rem 1.5rem; }
+}
+
+/* ---------- 12. Стоимость: два тарифа ----------
+   Своих стилей нет: блок оформлен общими стилями блока цены, файл price-auto.css. */
