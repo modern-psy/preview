@@ -1,0 +1,1002 @@
+<!-- ОБЩИЕ СТИЛИ, часть 1 (diploma.css и page.css). Первый T123 страницы, до всех секций. Отступы T123 сверху и снизу: 0. -->
+<link rel="preconnect" href="https://static.tildacdn.com" crossorigin>
+<link rel="preconnect" href="https://s3.twcstorage.ru" crossorigin>
+<style>
+/* Блок «Диплом» — общий компонент Academy, копия один в один из web-academy/shared/academy/diploma.css
+   (как на «Клинической психологии» и «Психологе-консультанте»; просьба Дарьи 05.11.2026).
+   Не править здесь: стили утверждены, меняются только в общем компоненте. */
+/* Complete credential section; copy, image and optional inserts come from data. */
+.diploma_component { --diploma-media-height: 18.75rem; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 1rem; }
+.diploma_content { display: flex; min-width: 0; flex-direction: column; gap: 0.75rem; }
+.diploma_body { display: flex; min-width: 0; flex-direction: column; gap: 1.25rem; }
+.diploma_details { display: flex; min-width: 0; flex-direction: column; gap: 0.75rem; }
+.diploma_title { max-width: 37.5rem; }
+.diploma_requirements { --body-text-color: var(--color-text-primary); display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
+.diploma_list { display: flex; min-width: 0; flex-direction: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.diploma_item { display: flex; min-width: 0; align-items: start; gap: 0.5rem; }
+.diploma_item-text { min-width: 0; overflow-wrap: anywhere; }
+.diploma_icon { display: block; flex: none; width: 1rem; height: 1rem; margin-top: 0.0625rem; }
+.diploma_note { --body-text-color: var(--color-text-on-dark); padding: 0.75rem; border-radius: 0.5rem; background: var(--color-text-primary); text-align: center; }
+.diploma_license { overflow-wrap: anywhere; }
+.diploma_media { position: relative; min-width: 0; min-height: var(--diploma-media-height); overflow: hidden; border-radius: var(--radius-card, 1rem); }
+.diploma_image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: var(--diploma-image-fit, cover); object-position: var(--diploma-image-position, center); }
+@media (min-width: 32.5625rem) {
+  .diploma_component { --diploma-media-height: 21.875rem; row-gap: 1.5rem; }
+  .diploma_body { gap: 1.5rem; }
+  .diploma_details { gap: 1rem; }
+  .diploma_list { gap: 0.5rem; }
+  .diploma_icon { width: 1.125rem; height: 1.125rem; }
+  .diploma_note { padding-inline: 1rem; }
+}
+@media (min-width: 48rem) {
+  .diploma_component { --diploma-media-height: 25rem; row-gap: 2rem; }
+  .diploma_content { gap: 1rem; }
+}
+@media (min-width: 64.0625rem) {
+  .diploma_component { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diploma_content { gap: 2rem; padding-right: 1rem; }
+}
+/* ==========================================================================
+   Лендинг «Супервизорство» · modern-psy.ru/supervizorstvo. Основа стилей взята с /sportivnaya-psihologiya; новые блоки лежат в blocks.css
+   Пересобран 23.11.2026 на общих стилях v1 по «Стандарту структуры лендинга АСП» (раньше страница была
+   на Zero-блоках и T123 Тильды). Образец вёрстки — /couples-therapy (он сам по образцу /orkt).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключения — первый экран (раздел 1) и блок бесплатного мини-курса (раздел 8): это утверждённые
+   блоки /orkt и /couples-therapy со своими кеглями, их стили перенесены один в один; и строка доверия
+   (раздел 2), строка фактов первого экрана: у них свой короткий кегль (не мельче 16 px).
+
+   Правила секций начинаются с .supv-page, у первого экрана — свой префикс .supv-hero.
+   Ступени ширины секций как в v1: до 520 · от 521 · от 768 · от 1025 px. У первого экрана и мини-курса переломы
+   по ширине их карточки (@container), как в утверждённых блоках.
+   Порядок разделов — как секции на странице.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.supv-page {
+  --supv-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --supv-line: #d9d8df;               /* тонкие линии между пунктами, маркеры списков */
+  --supv-on-dark-muted: #b9b4c4;      /* текст карточек на тёмной плашке: на #2b2334 7,4:1, на карточке около 6:1 */
+  --supv-dark-card: rgb(255 255 255 / 8%); /* карточка на тёмной плашке, как на /couple-requests */
+  --supv-line-soft: #e8e7ee;            /* линии между строками на белом. Как --color-line в v1, но своя:
+                                          в custom.css Тильды --color-line нет */
+  --supv-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
+  --supv-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
+  --supv-after-soft: #e8f5ef;           /* фон метки «Стало» */
+  --supv-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
+}
+
+/* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+   (около 78 px) с зазором, как на /couple-requests (6.5rem = 104 px). */
+.supv-page { --supv-sticky-top: 6.5rem; }
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couple-requests. */
+.supv-page { --body-text-color: var(--supv-muted); --section-subtitle-color: var(--supv-muted); }
+
+.supv-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы — как у эталонного блока «Почему выбирают нас» (academy.css, решение Дарьи 25.11.2026):
+   до 767 px 16 px, 768–1024 px 24 px, от 1025 px формула v1 (не меньше 24 px). Так края всех блоков совпадают. */
+.main-wrapper.supv-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.supv-page { --page-padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .main-wrapper.supv-page { --page-padding: clamp(1.5rem, 4.7619vw, 5rem); }
+}
+
+/* Кегли карточек — по эталону «Почему выбирают нас» (25.11.2026):
+   заголовок карточки (content-heading is-prominent) 24 · 28 · 32 · 36 px,
+   текст карточки (body-text is-showcase и --supv-showcase-size) 16 · 18 · 20 · 24 px.
+   Поля внутри карточек и плашек — --card-padding (16 px), как у карточек эталона. */
+.main-wrapper.supv-page { --content-prominent-size: 1.5rem; --supv-showcase-size: 1rem; }
+@media (min-width: 32.5625rem) { .main-wrapper.supv-page { --content-prominent-size: 1.75rem; --supv-showcase-size: 1.125rem; } }
+@media (min-width: 48rem) { .main-wrapper.supv-page { --content-prominent-size: 2rem; --supv-showcase-size: 1.25rem; } }
+@media (min-width: 64.0625rem) { .main-wrapper.supv-page { --content-prominent-size: 2.25rem; --supv-showcase-size: 1.5rem; } }
+/* У эталона тексты короткие и межстрочный 1,1; у нас абзацы длиннее, поэтому 1,3 */
+.supv-page .body-text_component.is-showcase { line-height: 1.3; }
+.supv-page .supv-practice_card .content-heading_component { --content-heading-size: var(--supv-showcase-size); }
+
+/* Списки в карточках без браузерных точек и отступов */
+.supv-page :is(.supv-trust_list, .supv-niche_list, .supv-audience_scores, .supv-teachers_grid, .supv-program_list, .supv-program_topics, .supv-program_facts) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.supv-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: вопросы и ответы (блок цены задаёт ту же ширину сам, layout wa-narrow) */
+.supv-page .supv-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+
+/* ---------- 1. Первый экран ----------
+   С 26.11.2026 по образцу первого экрана /psychiatry-for-psy: тёмное поле, текст слева, анимация из точек справа,
+   факты строкой под карточкой. Старт, часы и месяцы — тремя крупными цифрами над кнопками (выбор Дарьи «крупно»).
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px. */
+.supv-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-head: #ffffff;      /* заголовок и цифры */
+  --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
+  --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  --dot: 230, 229, 235;     /* точки анимации (r, g, b) */
+  --dot-accent: #a993f0;    /* фиолетовый бегун, как акцент анимации на /psychiatry-for-psy */
+  --promo: #644ab2;         /* фиолетовая плашка мини-курса */
+  --promo-hover: #5a42a2;
+  --promo-text: #e6e5eb;
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.supv-hero *, .supv-hero *::before, .supv-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как у первых экранов /child-psy, /rodbt-lvl2, /couple-requests.
+   Правка Дарьи 18.11.2026: на опубликованной странице карточка прилипала к шапке. */
+.supv-page .supv-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .supv-page .supv-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 64.0625rem) { .supv-page .supv-hero_component { padding-top: 1.5rem; } }
+
+.supv-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.supv-hero :where(ul) { list-style: none; }
+.supv-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне и планшете анимация полосой сверху, текст под ней;
+   на компьютере текст слева, анимация на всё поле за ним (справа от текста) */
+/* Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.supv-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.supv-hero_art { position: relative; order: -1; height: 11rem; }
+.supv-hero_art canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.supv-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.supv-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
+   перерисовывается анимация, и Safari пересчитывал бы размытие каждый кадр (правила Safari, раздел 3).
+   Поле под чипом сплошное тёмное, поэтому на вид то же самое.
+   Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
+.supv-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок по промо-шкале (text-size-hero): от 40 px на 375 до 70 px на 1440, Medium, трекинг −0.04em.
+   Ширина 6.5em — короткое название в две строки; заголовку этой страницы вид задаёт is-split в blocks.css */
+.supv-hero_title { max-width: 6.5em; font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.04em; color: var(--fld-head); overflow-wrap: break-word; }
+.supv-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, академические часы, месяцы. Между ними тонкие линии */
+.supv-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+/* На 375 px три цифры с подписями едва помещаются в карточку, поэтому поля между ними на телефоне уже, от 521 px шире */
+.supv-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.5rem; border-left: 1px solid var(--fld-line); }
+.supv-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.supv-hero_keys li:last-child { padding-right: 0; }
+.supv-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.supv-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
+   Если в ряд не помещаются, встают друг под другом и растягиваются на всю ширину */
+.supv-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.supv-hero_button { flex: 1 1 13.75rem; }
+/* У полупрозрачной кнопки v1 есть размытие фона (blur 4px). Под ней на компьютере анимация — размытие убираем
+   по той же причине, что у чипа; фон кнопки остаётся полупрозрачным белым, на тёмном поле вид не меняется */
+.supv-hero .supv-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.supv-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Плашка мини-курса — единственное фиолетовое пятно экрана.
+   Цвет ссылки задан с !important: custom.css сайта красит ссылки по-своему */
+.supv-hero .supv-hero_promo { align-self: flex-start; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.625rem 1.125rem 0.625rem 0.625rem; border-radius: 1rem; background: var(--promo); color: #fff !important; text-decoration: none !important; transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) { .supv-hero .supv-hero_promo:hover { background: var(--promo-hover); } }
+.supv-hero_promo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.supv-hero_play { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: var(--promo); display: grid; place-items: center; }
+.supv-hero_play .supv-hero_icon { width: 1.125rem; height: 1.125rem; margin-left: 0.125rem; }
+.supv-hero_promo-text { display: grid; gap: 0.125rem; font-size: 1rem; line-height: 1.25; color: var(--promo-text); }
+.supv-hero_promo-text b { font-size: 1.125rem; font-weight: 500; color: #fff; }
+
+/* Телефон, сверху вниз (решение Дарьи 15.12.2026): иллюстрация, плашка и заголовок, абзац,
+   дата и часы, кнопки — тот же порядок, что на планшете и десктопе. Разметка одна, порядок задаёт order.
+   Кнопки при этом уходят ниже первого экрана телефона: так решено осознанно. */
+.supv-hero_head { order: 1; }
+.supv-hero_lead { order: 2; }
+.supv-hero_keys { order: 3; }
+.supv-hero_buttons { order: 4; }
+.supv-hero_promo { order: 5; }
+/* Воздух между группами (просьба Дарьи 15.12.2026): без него заголовок, абзац и цифры слипались.
+   Под иллюстрацией 16 px, чтобы плашка не наезжала на узелок; перед абзацем и перед датой ещё по 12 px к общему зазору. */
+.supv-hero_art { margin-bottom: 1rem; }
+.supv-hero_lead { margin-top: 0.75rem; }
+.supv-hero_keys { margin-top: 0.75rem; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.supv-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.supv-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.supv-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Узкий телефон (до 368 px): цифры в две строки, чтобы не вылезали за карточку */
+@media (max-width: 23rem) {
+  .supv-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .supv-hero_keys li:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+/* Чип на телефоне: поля 8 px и трекинг −0.01em, чтобы встал в одну строку на 375 px */
+@media (max-width: 32.5rem) {
+  .supv-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+
+/* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
+@media (min-width: 32.5625rem) {
+  .supv-hero_art { height: 18rem; }
+  .supv-hero_keys li { padding: 0 0.875rem; }
+  .supv-hero_keys li:first-child { padding-left: 0; }
+  .supv-hero_keys li:last-child { padding-right: 0; }
+  .supv-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .supv-hero_lead { order: 2; }
+  .supv-hero_keys { order: 3; }
+  .supv-hero_buttons { order: 4; }
+  .supv-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .supv-hero_card { border-radius: 1.75rem; }
+  .supv-hero_art { height: 22rem; }
+  .supv-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .supv-hero_lead { font-size: 1.125rem; }
+  .supv-hero_keys b { font-size: 2.25rem; }
+  .supv-hero_keys li { padding: 0 1.75rem; }
+  .supv-hero_keys li:first-child { padding-left: 0; }
+  .supv-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер: текст слева, анимация на всё поле карточки за ним; плашка мини-курса в правом нижнем углу */
+@media (min-width: 64.0625rem) {
+  .supv-hero_text, .supv-hero_art { grid-area: 1 / 1; }
+  .supv-hero_art { position: absolute; inset: 0; height: auto; margin-bottom: 0; pointer-events: none; }
+  .supv-hero_keys { margin-top: 0; }
+  .supv-hero_text { position: static; min-height: 40rem; max-width: 42rem; padding: 3rem 0 2.75rem 3rem; }
+  .supv-hero_text > * { position: relative; z-index: 1; order: 0; }
+  .supv-hero_lead { margin-top: auto; font-size: 1.25rem; }
+  .supv-hero_keys b { font-size: 2.5rem; }
+  .supv-hero_buttons { max-width: 34rem; }
+  .supv-hero .supv-hero_text > .supv-hero_promo { position: absolute; right: 2rem; bottom: 2rem; z-index: 2; }
+  .supv-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .supv-hero .supv-hero_promo { transition: none; } }
+
+/* ---------- 2. Строка доверия (бегущая) ----------
+   Подход как у бегущих рядов на главной (glavnaya/page.css, .door-ticker_*): лента из одинаковых наборов
+   сдвигается на половину своей ширины и зацикливается без шва; к краям контейнера мягко растворяется.
+   Белые плашки на сером фоне страницы, текст от 16 px обычного начертания, разделение — промежутком.
+   Анимируется только transform. Пауза: наведение мышью (только компьютер), фокус, лента за экраном
+   (класс is-offscreen ставит page.js, правила Safari). «Уменьшить движение» — лента стоит, листается пальцем.
+   Строка стоит близко к первому экрану: у первого экрана снизу короткий отступ. */
+/* +30 px от фактов первого экрана до бегущей строки (правка Дарьи 26.11.2026): 48 / 56 px */
+.supv-page .supv-hero_component { padding-bottom: 3rem; }
+@media (min-width: 48rem) { .supv-page .supv-hero_component { padding-bottom: 3.5rem; } }
+.supv-page .supv-trust_marquee {
+  /* растворение по краям: 12 % ширины, но не меньше 2,5rem и не больше 7rem */
+  --supv-trust-fade: clamp(2.5rem, 12%, 7rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--supv-trust-fade), #000 calc(100% - var(--supv-trust-fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--supv-trust-fade), #000 calc(100% - var(--supv-trust-fade)), transparent);
+}
+.supv-page .supv-trust_track {
+  display: flex;
+  width: max-content;
+  animation: supv-trust-move 70s linear infinite;
+}
+.supv-page .supv-trust_list { display: flex; margin: 0; padding: 0; list-style: none; }
+/* Промежуток — отступ справа у каждой плашки (а не gap), чтобы половина ленты была ровно двумя наборами */
+.supv-page .supv-trust_item { flex: 0 0 auto; padding-right: 0.5rem; }
+.supv-page .supv-trust_pill {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-trust_item { padding-right: 0.75rem; }
+  .supv-page .supv-trust_pill { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.125rem; }
+}
+.supv-page .supv-trust_marquee:focus-within .supv-trust_track,
+.supv-page .supv-trust_marquee.is-offscreen .supv-trust_track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .supv-page .supv-trust_marquee:hover .supv-trust_track { animation-play-state: paused; }
+}
+@keyframes supv-trust-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supv-page .supv-trust_track { animation: none; }
+  .supv-page .supv-trust_marquee { overflow-x: auto; scrollbar-width: none; }
+  .supv-page .supv-trust_marquee::-webkit-scrollbar { display: none; }
+}
+
+
+/* ---------- 3. Рынок растёт: светлое фото, заголовок сверху, четыре тезиса снизу ----------
+   По референсу Дарьи 25.11.2026 (practicum.yandex.ru/qa-engineer, «Реальный опыт в Мастерской»).
+   До 1024 px: белая плашка, заголовок, фото отдельной картинкой, ниже тезисы столбиком (на планшете по два).
+   От 1025 px: фото на всю плашку, сверху и снизу высветлено белой растяжкой (неподвижной, без фильтров),
+   заголовок по центру сверху, тезисы снизу в два ряда по два (в четыре колонки абзацы выходили по 10–12 строк). Кегли — по эталону «Почему выбирают нас». */
+.supv-page .supv-niche_card {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  overflow: hidden;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  isolation: isolate;
+}
+.supv-page .supv-niche_title { order: 1; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-niche_photo { order: 2; display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.75rem; }
+.supv-page .supv-niche_list { order: 3; display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.supv-page .supv-niche_item { display: grid; gap: 0.5rem; align-content: start; }
+.supv-page .supv-niche_number { font-size: 1rem; font-weight: 500; line-height: 1; color: var(--color-accent-text); font-variant-numeric: tabular-nums lining-nums; }
+.supv-page .supv-niche_item .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-niche_item .body-text_component { --body-text-color: var(--color-text-secondary); text-wrap: pretty; }
+/* Кегли тезисов — как в карточках варианта «по бокам» (решение Дарьи 25.11.2026): заголовок 20 · 20 · 20 · 24 px,
+   абзац 16 · 16 · 18 · 18 px. Это на ступень меньше эталона «Почему выбирают нас»: тексты тезисов длинные. */
+.supv-page .supv-niche_item .content-heading_component { font-size: max(1.25rem, var(--supv-showcase-size)); line-height: 1.15; }
+.supv-page .supv-niche_item .body-text_component { font-size: 1rem; }
+@media (min-width: 48rem) {
+  .supv-page .supv-niche_item .body-text_component { font-size: 1.125rem; }
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-niche_photo { aspect-ratio: 16 / 9; }
+  .supv-page .supv-niche_list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  /* Фото — верхние 48rem плашки, заголовок на светлом потолке; пол плавно уходит в белый, на нём тезисы */
+  .supv-page .supv-niche_card { --niche-photo-h: 48rem; gap: 0; padding: 3rem 2.5rem 2.5rem; }
+  .supv-page .supv-niche_title { justify-self: center; max-width: 52rem; text-align: center; }
+  .supv-page .supv-niche_photo { position: absolute; left: 0; top: 0; z-index: -2; width: 100%; height: var(--niche-photo-h); aspect-ratio: auto; object-position: 50% 40%; border-radius: 0; }
+  .supv-page .supv-niche_card::before,
+  .supv-page .supv-niche_card::after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; }
+  .supv-page .supv-niche_card::before { top: 0; height: 12rem; background: linear-gradient(to bottom, rgb(255 255 255 / 85%), rgb(255 255 255 / 0%)); }
+  .supv-page .supv-niche_card::after { top: calc(var(--niche-photo-h) - 10rem); height: 10rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0%), #fff); }
+  .supv-page .supv-niche_list { margin-top: 32rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
+  .supv-page .supv-niche_item .body-text_component { max-width: 36rem; }
+}
+
+/* Диаграмма hh.индекса внизу блока «Рынок растёт» (08.12.2026).
+   Столбики — обычные блоки, высота пропорциональна числу из style="--bar: …", столбик со значением 9 занимает всю высоту.
+   Прошлые годы серые, текущий тёмный (фиолетовый на странице по минимуму). Анимации нет. */
+.supv-page .supv-niche_chart {
+  order: 4;
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--supv-line-soft);
+  --chart-h: 13rem;
+}
+.supv-page .supv-niche_chart-text { display: grid; gap: 0.75rem; align-content: start; }
+.supv-page .supv-niche_chart-text p { margin: 0; }
+.supv-page .supv-niche_chart-lead { font-size: max(1.25rem, var(--supv-showcase-size)); font-weight: 500; line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-niche_chart-title { margin-top: 0.5rem !important; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--color-text-primary); }
+.supv-page .supv-niche_chart-note,
+.supv-page .supv-niche_chart-source { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); text-wrap: pretty; }
+.supv-page .supv-niche_chart-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.supv-page .supv-niche_bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.supv-page .supv-niche_bar { display: flex; flex-direction: column; gap: 0.5rem; }
+.supv-page .supv-niche_bar-year { order: 2; font-size: 1rem; line-height: 1; color: var(--color-text-secondary); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.supv-page .supv-niche_bar-plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--chart-h);
+  border-bottom: 1px solid var(--supv-line);
+}
+.supv-page .supv-niche_bar-value { font-size: 1.5rem; font-weight: 500; line-height: 1; color: var(--color-text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.supv-page .supv-niche_bar-fill {
+  display: block;
+  width: 100%;
+  max-width: 6rem;
+  height: calc((var(--chart-h) - 2.5rem) * var(--bar) / 9);
+  max-height: calc(var(--chart-h) - 2.5rem);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--supv-line);
+}
+.supv-page .supv-niche_bar.is-current .supv-niche_bar-fill { background: var(--color-surface-dark); }
+.supv-page .supv-niche_bar.is-current .supv-niche_bar-year { color: var(--color-text-primary); font-weight: 500; }
+@media (min-width: 48rem) {
+  .supv-page .supv-niche_chart { --chart-h: 15rem; padding-top: 2rem; }
+  .supv-page .supv-niche_bar-value { font-size: 2rem; }
+}
+@media (min-width: 64.0625rem) {
+  /* Слева вывод и пояснение, справа столбики; источник под текстом, на уровне подписей лет */
+  .supv-page .supv-niche_chart {
+    --chart-h: 17rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "text bars" "source bars";
+    column-gap: 4rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+  }
+  .supv-page .supv-niche_chart-text { grid-area: text; max-width: 32rem; }
+  .supv-page .supv-niche_bars { grid-area: bars; gap: 2rem; }
+  .supv-page .supv-niche_chart-source { grid-area: source; align-self: end; }
+}
+
+
+/* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
+   Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
+   На телефоне и планшете ничего не меняется: блоки и так уже 72rem. */
+.supv-page :is(.supv-result_layout, .supv-staff_plate) { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+
+/* ---------- 4. Кому подходит курс ----------
+   Четыре белые карточки с иконкой (с 25.11.2026 вместо сгенерированных фото): иконка в сером круге,
+   заголовок и абзац. На телефоне столбиком, от 768 px по две, от 1025 px все четыре в ряд.
+   Кегли как у тезисов «Рынок растёт»: заголовок 20 · 20 · 20 · 24 px, абзац 16 · 16 · 18 · 18 px.
+   Под карточками строка оценок: подпись слева, две плашки с оценками справа (на телефоне под подписью). */
+/* Заголовок и строка оценок по центру (правка Дарьи 25.11.2026) */
+.supv-page #audience .section-header_component { justify-items: center; align-items: center; text-align: center; }
+.supv-page #audience .section-title_component { text-align: center; }
+.supv-page #audience .supv-audience_ratings { justify-content: center; text-align: center; }
+.supv-page #audience .supv-audience_scores { justify-content: center; }
+.supv-page .supv-audience_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.supv-page .supv-audience_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-audience_icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.supv-page .supv-audience_icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.supv-page .supv-audience_card .content-heading_component { font-size: max(1.25rem, var(--supv-showcase-size)); line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-audience_card .body-text_component { font-size: 1rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .supv-page .supv-audience_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .supv-page .supv-audience_card .body-text_component { font-size: 1.125rem; }
+}
+/* Пять карточек (с 08.12.2026): на планшете последняя во всю ширину, на компьютере три сверху и две снизу */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .supv-page .supv-audience_card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-audience_grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .supv-page .supv-audience_card { grid-column: span 2; }
+  .supv-page .supv-audience_card:nth-child(n + 4) { grid-column: span 3; }
+}
+.supv-page .supv-audience_ratings { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.supv-page .supv-audience_scores { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.supv-page .supv-audience_score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.supv-page .supv-audience_score b { font-weight: 600; }
+.supv-page .supv-icon_star { display: block; flex: none; width: 1.125rem; height: 1.125rem; color: var(--supv-star); }
+/* От 1025 px: подпись строкой над оценками и на ступень меньше (18 px), плашки оценок в 1,6 раза крупнее (правка Дарьи 25.11.2026) */
+@media (min-width: 64.0625rem) {
+  .supv-page #audience .supv-audience_ratings { flex-direction: column; gap: 1rem; }
+  .supv-page #audience .supv-audience_ratings > .body-text_component { font-size: 1.125rem; }
+  .supv-page #audience .supv-audience_scores { gap: 0.75rem; }
+  .supv-page #audience .supv-audience_score { gap: 0.75rem; padding: 0.875rem 1.5rem; border-radius: 1rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .supv-page #audience .supv-icon_star { width: 1.75rem; height: 1.75rem; }
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-audience_score { font-size: 1.125rem; }
+}
+
+
+/* ---------- 5. Что даст обучение: было → стало ----------
+   Одна разметка, два вида.
+   От 768 px — таблица на белом листе: шапка «Было / Стало», строки через линии, слева «было» серым,
+   в середине стрелка, справа «стало» основным цветом.
+   До 767 px — каждая строка отдельная белая карточка: подпись «Было», текст, линия, подпись «Стало», текст (без стрелки).
+   Шапка таблицы на телефоне скрыта, вместо неё метки в каждой карточке (для скринридера они скрыты,
+   у него остаётся шапка таблицы). «Стало» отмечено зелёным успеха — единственный цвет блока. */
+.supv-page .supv-result_table { display: grid; gap: var(--card-grid-gap); }
+.supv-page .supv-result_head { display: none; }
+.supv-page .supv-result_row {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-result_cell { display: grid; gap: 0.5rem; justify-items: start; }
+.supv-page .supv-result_cell.is-after .body-text_component { --body-text-color: var(--color-text-primary); }
+.supv-page :is(.supv-result_tag, .supv-result_label) {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--color-page-background);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--supv-muted);
+}
+.supv-page .supv-result_cell.is-after .supv-result_tag,
+.supv-page .supv-result_label.is-after { background: var(--supv-after-soft); color: var(--supv-after); }
+.supv-page .supv-result_arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+}
+.supv-page .supv-result_arrow svg { display: block; width: 1rem; height: 1rem; transform: rotate(90deg); }
+/* Телефон (до 767 px): без стрелки и плашек — акцент на тексте (правка Дарьи 25.11.2026).
+   «Было» и «Стало» — маленькие подписи без заливки («Стало» зелёным текстом), половины разделены тонкой линией;
+   текст «было» серый, текст «стало» тёмный и чуть плотнее. */
+@media (max-width: 47.9375rem) {
+  .supv-page .supv-result_row { gap: 0; }
+  .supv-page .supv-result_arrow { display: none; }
+  .supv-page .supv-result_tag { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-weight: 500; color: var(--supv-muted); }
+  .supv-page .supv-result_cell.is-after .supv-result_tag { background: none; color: var(--supv-after); }
+  .supv-page .supv-result_cell { gap: 0.375rem; }
+  .supv-page .supv-result_cell:not(.is-after) { padding-bottom: 0.875rem; }
+  .supv-page .supv-result_cell:not(.is-after) .body-text_component { --body-text-color: var(--color-text-secondary); }
+  .supv-page .supv-result_cell.is-after { padding-top: 0.875rem; border-top: 1px solid var(--supv-line-soft); }
+  .supv-page .supv-result_cell.is-after .body-text_component { font-weight: 500; }
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-result_table {
+    gap: 0;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-card, 1rem);
+    background: var(--color-surface-primary);
+  }
+  .supv-page .supv-result_head,
+  .supv-page .supv-result_row { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+  .supv-page .supv-result_head { padding-block: 1.25rem 1rem; }
+  .supv-page .supv-result_label.is-after { grid-column: 3; justify-self: start; }
+  .supv-page .supv-result_label:not(.is-after) { justify-self: start; }
+  .supv-page .supv-result_row { padding: 1.25rem 0; border-radius: 0; background: none; border-top: 1px solid var(--supv-line-soft); }
+  .supv-page .supv-result_tag { display: none; }
+  .supv-page .supv-result_arrow { width: 2.5rem; height: 2.5rem; }
+  .supv-page .supv-result_arrow svg { transform: none; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-result_table { padding: 0.5rem 2rem; }
+  .supv-page .supv-result_head,
+  .supv-page .supv-result_row { gap: 2.5rem; }
+  .supv-page .supv-result_row { padding-block: 1.5rem; }
+}
+
+
+/* ---------- 6. Как будет проходить обучение ----------
+   Стили блока с 08.12.2026 в отдельном файле practice.css (в Тильде идут внутри T123 секции practice).
+   Здесь осталась только звёздочка-искра: её же использует блок преподавателей. */
+.supv-page .supv-practice_spark { transform-box: fill-box; transform-origin: center; animation: supv-practice-spark 3s ease-in-out infinite; }
+.supv-page .supv-practice_spark.is-late { animation-delay: 1.5s; }
+@keyframes supv-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .supv-page .supv-practice_spark { animation: none; } }
+
+
+/* ---------- 7. Программа ----------
+   Как «Программа обучения» на /couples-therapy: слева заголовок, описание и строка фактов (от 1025 px закреплены
+   при прокрутке), справа девять модулей белыми карточками. Модуль — аккордеон <details>: номер, название,
+   результат модуля одной строкой; по нажатию открываются темы списком с точками. Плюс справа превращается
+   в крестик. Без JavaScript всё работает (родной details). */
+.supv-page .supv-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+/* Строка фактов под описанием: серые плашки в ряд, переносятся */
+.supv-page .supv-program_facts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.supv-page .supv-program_facts li {
+  --body-text-color: var(--color-text-primary);
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+}
+.supv-page .supv-program_list { display: grid; gap: 0.5rem; }
+.supv-page .supv-program_module { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.supv-page .supv-program_summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2rem;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.supv-page .supv-program_summary::-webkit-details-marker { display: none; }
+/* Номер модуля: серым, той же ступенью, что название */
+.supv-page .supv-program_number {
+  min-width: 2.25rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--supv-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.supv-page .supv-program_head { display: grid; gap: 0.5rem; }
+.supv-page .supv-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.supv-page .supv-program_icon {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.supv-page .supv-program_icon::before,
+.supv-page .supv-program_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.supv-page .supv-program_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.supv-page .supv-program_module[open] .supv-program_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .supv-page .supv-program_summary:hover .supv-program_icon { background: var(--supv-line); }
+}
+.supv-page .supv-program_topics { display: grid; gap: 0.5rem; padding: 0 var(--card-padding) 1.25rem; }
+.supv-page .supv-program_topics li { position: relative; padding-left: 1rem; }
+/* Маркер темы — маленькая серая точка на высоте первой строки */
+.supv-page .supv-program_topics li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.6em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--supv-line);
+}
+/* На телефоне номер стоит над названием, а не слева, чтобы название не сжималось */
+@media (max-width: 32.5rem) {
+  .supv-page .supv-program_summary { grid-template-columns: minmax(0, 1fr) 2rem; }
+  .supv-page .supv-program_number { grid-column: 1 / -1; font-size: 1.125rem; }
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-program_number { font-size: 1.5rem; }
+  .supv-page .supv-program_topics { padding-left: calc(var(--card-padding) + 3.25rem); }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-program_summary { padding: 1.25rem 1.5rem; }
+  .supv-page .supv-program_topics { padding: 0 1.5rem 1.5rem calc(1.5rem + 3.25rem); }
+  .supv-page .supv-program_layout .supv-program_intro { position: sticky; top: var(--supv-sticky-top); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supv-page :is(.supv-program_icon, .supv-program_icon::before, .supv-program_icon::after) { transition: none; }
+}
+
+
+/* ---------- 8. Бесплатный мини-курс ----------
+   Лейаут по референсу Дарьи 25.11.2026 (portfolio block с 21st.dev): одна плашка, две колонки.
+   С 25.11.2026 плашка тёмная #2B2334, поля больше (24 px на телефоне, 32 на планшете, 40 на компьютере).
+   Слева заголовок с грантом-наклейкой (с бликом), абзац и три карточки фактов (белый 8 %).
+   Справа карточка формы, как карточка профиля: значок подарка, заголовок, поля, кнопка.
+   Форма — общий компонент request-form (request-form.css не править): её тёмная тема родная,
+   здесь фон карточки как у карточек фактов (токен --request-form-surface). До 1024 px всё в столбик. */
+.supv-page .supv-free_component {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+}
+.supv-page .supv-free_info { display: grid; align-content: start; gap: 1.25rem; }
+/* Грант в заголовке — подарком: жёлтая подложка с бантиком-коробкой, чуть наклонена, как наклейка.
+   Квадратные углы 6 px, тёмный текст (правило жёлтых плашек сайта). На переносе строки подложка
+   повторяется у каждой части (box-decoration-break). Цвет и наклон можно править здесь. */
+.supv-page .supv-free_gift {
+  display: inline-block;
+  padding: 0 0.18em 0.04em 0.14em;
+  border-radius: 0.375rem;
+  background: #ffe110;
+  color: #332f41;
+  white-space: nowrap;
+  transform: rotate(-1.5deg);
+  box-shadow: 0.08em 0.1em 0 rgb(0 0 0 / 35%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Блик по наклейке: светлая полоса проходит слева направо примерно за секунду, раз в 5 секунд.
+   Двигается только transform (правила Safari); за экраном пауза (класс is-offscreen из page.js),
+   при «уменьшить движение» блика нет. */
+.supv-page .supv-free_gift { position: relative; overflow: hidden; vertical-align: baseline; }
+.supv-page .supv-free_gift::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(105deg, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 75%) 50%, rgb(255 255 255 / 0%) 100%);
+  transform: translateX(-120%);
+  animation: supv-free-shine 5s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes supv-free-shine {
+  0% { transform: translateX(-120%); }
+  20%, 100% { transform: translateX(240%); }
+}
+.supv-page .supv-free_section.is-offscreen .supv-free_gift::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .supv-page .supv-free_gift::after { display: none; }
+}
+.supv-page .supv-free_title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+  color: var(--color-text-on-dark);
+}
+.supv-page .supv-free_text { margin: 0; max-width: 40rem; font-size: 1rem; line-height: 1.4; color: var(--supv-on-dark-muted); text-wrap: pretty; }
+/* Три карточки фактов: подпись приглушённая, текст белый */
+.supv-page .supv-free_facts { display: grid; gap: 0.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.supv-page .supv-free_fact { display: grid; gap: 0.375rem; padding: var(--card-padding); border-radius: 0.875rem; background: var(--supv-dark-card); }
+.supv-page .supv-free_fact-label { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--supv-on-dark-muted); }
+.supv-page .supv-free_fact-text { margin: 0; font-size: var(--supv-showcase-size); line-height: 1.4; color: var(--color-text-on-dark); text-wrap: pretty; }
+
+/* Темы мини-курса внутри карточки «Что внутри»: номер в полупрозрачном кружке, тонкая линия между темами */
+.supv-page .supv-free_topics { display: grid; margin: 0.25rem 0 0; padding: 0; list-style: none; counter-reset: supv-free-topic; }
+.supv-page .supv-free_topics li {
+  position: relative;
+  min-height: 2rem;
+  padding: 0.75rem 0 0.75rem 2.75rem;
+  border-top: 1px solid var(--supv-dark-line);
+  counter-increment: supv-free-topic;
+}
+.supv-page .supv-free_topics li:first-child { border-top: 0; padding-top: 0.25rem; }
+.supv-page .supv-free_topics li::before {
+  content: counter(supv-free-topic);
+  position: absolute;
+  left: 0;
+  top: 0.625rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text-on-dark);
+}
+.supv-page .supv-free_topics li:first-child::before { top: 0.125rem; }
+.supv-page .supv-free_topic { margin: 0; padding-top: 0.25rem; font-size: var(--supv-showcase-size); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: var(--color-text-on-dark); text-wrap: balance; }
+.supv-page .supv-free_topic-text { margin: 0.25rem 0 0; font-size: 1rem; line-height: 1.35; color: var(--supv-on-dark-muted); text-wrap: pretty; }
+
+/* Карточка формы: родная тёмная тема компонента, фон как у остальных карточек в тёмных секциях
+   (белый 8 %, --supv-dark-card), иначе карточка выбивается по насыщенности (правка Дарьи 25.11.2026).
+   Компонент красит текст кнопки цветом фона карточки, а он полупрозрачный, поэтому цвет текста кнопки задан отдельно. */
+.supv-page .supv-free_form .request-form_component {
+  --request-form-surface: var(--supv-dark-card);
+  max-width: none;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-content: start;
+  border-radius: 1.25rem;
+}
+.supv-page .supv-free_form :is(.request-form_intro, .request-form_body, .request-form_note) { grid-column: 1; grid-row: auto; }
+.supv-page .supv-free_form .request-form_submit,
+.supv-page .supv-free_form .request-form_submit:hover,
+.supv-page .supv-free_form .request-form_bot.is-primary,
+.supv-page .supv-free_form .request-form_bot.is-primary:hover { color: var(--color-surface-dark) !important; }
+/* Белая кнопка бота на экране «Заявка принята» (26.11.2026): без этой строки текст и иконка были белыми на белом. */
+/* Шапка карточки: значок подарка (как значки в «Практике»: полупрозрачный круг, тонкая обводка, белая линия), заголовок, подпись. До 1024 px всё по левому краю, значок маленький,
+   чтобы не съедал высоту (правка Дарьи 25.11.2026); от 1025 px по центру, как у карточки профиля. */
+.supv-page .supv-free_form .request-form_intro::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  background: rgb(255 255 255 / 10%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4' rx='1'/%3E%3Cpath d='M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / 1.375rem no-repeat;
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-free_form .request-form_intro { justify-items: center; align-items: center; text-align: center; }
+  .supv-page .supv-free_form .request-form_intro::before { width: 3rem; height: 3rem; margin-inline: auto; background-size: 1.5rem; }
+  .supv-page .supv-free_form .request-form_intro .section-title_component { text-align: center; }
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-free_component { padding: 2rem; }
+  .supv-page .supv-free_title { font-size: 2.75rem; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-free_component { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; padding: 2.5rem; }
+  .supv-page .supv-free_title { font-size: 3.25rem; }
+  .supv-page .supv-free_text { font-size: 1.25rem; }
+}
+
+
+/* ---------- 9. Преподаватели: вкладки на светлой плашке ----------
+   По образцу блока «Практика», но светлый (решение Дарьи 25.11.2026): белая плашка, вкладки и панель серые #f5f5f5.
+   Выбранная вкладка тёмная, как в общих «Табах» v1; фиолетовый только в должности и точке на орбите. Сверху четыре вкладки (на телефоне две колонки), под ними панель выбранного:
+   фото в «орбите» и текст. Без скрипта панели идут подряд, скрипт прячет невыбранные (hidden).
+   Анимация орбиты — SVG (animateMotion), на паузе за экраном и при «уменьшить движение» (page.js). */
+.supv-page .supv-staff_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  --body-text-color: var(--color-text-secondary);
+}
+.supv-page .supv-staff_plate .section-title_component { color: var(--color-text-primary); }
+.supv-page .supv-staff_layout { display: grid; gap: var(--card-grid-gap); }
+.supv-page .supv-staff_tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-grid-gap); }
+.supv-page .supv-staff_tab {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.625rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-page-background);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* Выбранная вкладка — как выбранный таб в общих «Табах» v1 (tabs-bar): тёмная, текст белый.
+   По правилам кита выбранный таб не красим в фиолетовый. */
+.supv-page .supv-staff_tab[aria-selected="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.supv-page .supv-staff_tab[aria-selected="true"] .supv-staff_tab-band { color: var(--color-text-on-dark-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .supv-page .supv-staff_tab:not([aria-selected="true"]):hover { background: var(--color-line); }
+}
+.supv-page .supv-staff_tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.supv-page .supv-staff_thumb { display: block; width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; }
+.supv-page .supv-staff_tab-text { display: grid; gap: 0.125rem; min-width: 0; }
+.supv-page .supv-staff_tab-name { font-size: 1rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+.supv-page .supv-staff_tab-band { display: none; font-size: 1rem; line-height: 1.3; color: var(--color-text-secondary); }
+/* До 520 px в вкладке фото над именем: в две колонки имя рядом с фото не помещается */
+@media (max-width: 32.5rem) {
+  .supv-page .supv-staff_tab { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.75rem 0.5rem; }
+}
+/* Панель выбранного преподавателя */
+.supv-page .supv-staff_panel {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--color-page-background);
+}
+.supv-page .supv-staff_panel[hidden] { display: none; }
+.supv-page .supv-staff_visual { position: relative; display: grid; place-items: center; min-height: 13rem; color: var(--color-text-primary); }
+.supv-page .supv-staff_orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.supv-page .supv-staff_photo { position: relative; width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; }
+.supv-page .supv-staff_info { display: grid; gap: 0.5rem; align-content: center; }
+.supv-page .supv-staff_band { margin: 0; font-size: 1rem; font-weight: 500; color: var(--color-accent-text); }
+.supv-page .supv-staff_name { margin: 0; font-size: var(--content-prominent-size); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.supv-page .supv-staff_role { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.35; color: var(--color-text-primary); }
+.supv-page .supv-staff_bio { display: grid; gap: 0.625rem; max-width: 40rem; }
+/* Поля плашки как у тёмных секций: 24 · 32 · 40 px; биография на ступень меньше текста карточек
+   (обычный body-text 16 · 18 · 20 px вместо is-showcase) — правки Дарьи 25.11.2026 */
+.supv-page [data-staff].is-offscreen .supv-practice_spark { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .supv-page .supv-staff_tab { transition: none; } }
+@media (min-width: 32.5625rem) {
+}
+@media (min-width: 48rem) {
+  .supv-page .supv-staff_plate { gap: 2.5rem; padding: 2rem; }
+  .supv-page .supv-staff_panel { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 2rem; }
+  .supv-page .supv-staff_visual { min-height: 16rem; }
+  .supv-page .supv-staff_photo { width: 11rem; height: 11rem; }
+}
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-staff_tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .supv-page .supv-staff_tab { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .supv-page .supv-staff_plate { padding: 2.5rem; }
+  .supv-page .supv-staff_thumb { width: 3.5rem; height: 3.5rem; }
+  .supv-page .supv-staff_tab-band { display: block; }
+  .supv-page .supv-staff_panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; min-height: 22rem; }
+  .supv-page .supv-staff_photo { width: 13rem; height: 13rem; }
+}
+
+
+/* ---------- 10–14. Общие блоки: «Почему выбирают нас», диплом, цена, форма, вопросы ----------
+   Диплом — diploma.css (копия общего блока, не править), «Почему выбирают нас» — academy.css (копия),
+   форма — request-form.css (копия общего компонента, кладёт request-form-sync.mjs), цена — стили внутри блока генератора.
+   Здесь только шрифт и отступы блока цены и вопросы-ответы на ролях v1 — как на /couples-therapy. */
+
+/* Блок цены приходит со своим шрифтом: Google Fonts price-sync.mjs убирает, а здесь блок переключается на шрифт v1 */
+.supv-page .price-auto_component { font-family: var(--font-family-body); }
+/* Отступы блока цены — как у секций v1: сверху 0, снизу --section-space.
+   [data-layout] в селекторе — чтобы перебить стили блока, которые идут ниже по странице. */
+.supv-page .price-auto_component[data-layout] { --pa-space-top: 0; --pa-space-bottom: var(--section-space); }
+
+/* Вопросы и ответы: белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа. */
+.supv-page .supv-faq_list { display: grid; gap: 0.5rem; }
+.supv-page .supv-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.supv-page .supv-faq_question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.supv-page .supv-faq_question::-webkit-details-marker { display: none; }
+.supv-page .supv-faq_question .content-heading_component { color: var(--color-text-primary); text-wrap: pretty; }
+.supv-page .supv-faq_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.supv-page .supv-faq_icon::before,
+.supv-page .supv-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.supv-page .supv-faq_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.supv-page .supv-faq_item[open] .supv-faq_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .supv-page .supv-faq_question:hover .supv-faq_icon { background: var(--supv-line); }
+}
+.supv-page .supv-faq_answer { padding: 0 var(--card-padding) 1.25rem; }
+.supv-page .supv-faq_answer .body-text_component { max-width: 62ch; }
+.supv-page .supv-faq_answer a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 64.0625rem) {
+  .supv-page .supv-faq_question { padding: 1.25rem 1.5rem; }
+  .supv-page .supv-faq_answer { padding: 0 1.5rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supv-page :is(.supv-faq_icon, .supv-faq_icon::before, .supv-faq_icon::after) { transition: none; }
+}
+
+
+
+/* ---------- 15. Отступы от края карточек и плашек: 16 px ----------
+   Как на /couples-therapy (правки Дарьи 18.11.2026): у карточек страницы и у общего компонента
+   «Почему выбирают нас» поля 16 px. Файл academy.css — копия утверждённого блока и не правится,
+   поэтому отступ переопределён здесь через его собственную переменную. */
+.supv-page .supv-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+</style>
