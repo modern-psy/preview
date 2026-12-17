@@ -16,7 +16,7 @@ const NATIVE_MARKER = 'supervision';
 const SOURCE = 'ПП «Супервизорство»';
 const DESCRIPTION = 'Оставьте свои данные в форме, и мы свяжемся с вами в рабочее время. Ответим на все вопросы и поможем определиться со способом оплаты.';
 
-// Форма перед вопросами. Дата старта написана руками: курса ещё нет в CMS.
+// Форма перед вопросами. Дата старта здесь запасная: page.js подставит дату из CMS.
 const FORM = {
   mode: 'course',
   nativeMarker: NATIVE_MARKER,
@@ -49,7 +49,11 @@ const put = (name, markup) => {
   if (!pattern.test(next)) throw new Error(`index.html: нет меток ${name}:start и ${name}:end`);
   next = next.replace(pattern, (all, start, end) => `${start}\n      ${markup}\n      ${end}`);
 };
-put('request-form', renderRequestForm(FORM, {id: 'signup-form'}));
+// Заголовок формы («Занятия начнутся …») page.js берёт из CMS по метке data-cms="enrollment-start".
+const signupMarkup = renderRequestForm(FORM, {id: 'signup-form'})
+  .replace('id="signup-form-heading"', 'id="signup-form-heading" data-cms="enrollment-start"');
+if (!signupMarkup.includes('data-cms="enrollment-start"')) throw new Error('не нашёлся заголовок формы для метки data-cms');
+put('request-form', signupMarkup);
 put('request-form-mid', renderRequestForm(MID_FORM, {id: 'request-form'}));
 await fs.writeFile(indexUrl, next);
 console.log('формы обновлены: request-form.css, request-form.js, index.html (две формы заявки на курс)');

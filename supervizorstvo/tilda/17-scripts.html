@@ -3,8 +3,58 @@
 (() => {
 const init = () => {
 /* Лендинг «Супервизорство в психологическом консультировании и психотерапии»: анимации блоков, вопросы и ответы,
-   номер посетителя Метрики в заявке. Устроено как на странице «Спортивная психология».
-   Курса пока нет в CMS, поэтому дата старта, часы и расписание написаны прямо в разметке и скрипт их не меняет. */
+   номер посетителя Метрики в заявке, дата старта и часы из CMS. Устроено как на странице «Спортивная психология».
+   Цены берёт сам блок цены (генератор /pricing), этот скрипт их не трогает. */
+
+/* ---------- Дата старта и часы из CMS ----------
+   С 17.12.2026 курс есть в CMS (адрес supervizorstvo). Если курса в каталоге не окажется или API не ответит,
+   скрипт тихо ничего не меняет: на странице остаются тексты разметки (14 апреля, 252 часа).
+   Данные берутся из каталога Public API (/api/public/catalog): часы курса и дата старта ближайшего потока.
+   Куда ставить, задают метки data-cms в разметке:
+     start-date — крупная цифра старта в первом экране: «14 апреля»;
+     enrollment-start — заголовок второй формы: «Занятия начнутся 14 апреля»;
+     hours-num — число часов: крупная цифра в первом экране и «в объёме 252 академических часов» в блоке диплома;
+     hours-word — подпись под крупной цифрой: «академических часа»;
+     hours — «252 академических часа» в строке программы.
+   Можно менять: тексты меток в index.html (это запасной вариант). Адрес курса SLUG менять только вместе с блоком цены. */
+(() => {
+  const API = 'https://modern-psy-asp-prod-8ceb.twc1.net';
+  const SLUG = 'supervizorstvo'; /* адрес курса в CMS, тот же у блока цены */
+  const put = (key, text) => document.querySelectorAll(`[data-cms="${key}"]`).forEach(node => { node.textContent = text; node.dataset.cmsState = 'ready'; });
+  const dayMonth = iso => {
+    const date = new Date(iso + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime())) return '';
+    /* «14 апреля» с неразрывным пробелом между числом и месяцем */
+    return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date).replace(' ', '\u00a0');
+  };
+  const hoursWord = hours => {
+    const last = hours % 10, lastTwo = hours % 100;
+    return last === 1 && lastTwo !== 11 ? 'академический час'
+      : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'академических часа' : 'академических часов';
+  };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  fetch(API + '/api/public/catalog', { headers: { Accept: 'application/json' }, signal: controller.signal })
+    .then(response => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
+    .then(data => {
+      const card = (data.cards || []).find(item => item.slug === SLUG);
+      if (!card) return; /* курса нет в каталоге: остаются тексты разметки */
+      if (Number.isInteger(card.hours) && card.hours > 0) {
+        put('hours-num', String(card.hours));
+        put('hours-word', hoursWord(card.hours));
+        put('hours', card.hours + '\u00a0' + hoursWord(card.hours));
+      }
+      /* Прошедшая дата (старый поток) не показывается: остаётся дата из разметки */
+      const upcoming = card.startDate && new Date(card.startDate + 'T23:59:59Z') >= new Date();
+      const start = upcoming ? dayMonth(card.startDate) : '';
+      if (start) {
+        put('start-date', start);
+        put('enrollment-start', 'Занятия начнутся ' + start);
+      }
+    })
+    .catch(error => console.warn('[supervizorstvo] CMS не ответила, остался текст страницы', error))
+    .finally(() => clearTimeout(timer));
+})();
 
 /* ---------- Преподаватель: орбита вокруг фото стоит, пока блок не на экране ----------
    Орбита — SVG-анимация: на паузе за экраном и при «уменьшить движение». */
