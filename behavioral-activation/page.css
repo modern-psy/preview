@@ -1,0 +1,914 @@
+/* ==========================================================================
+   Практическая группа «Поведенческая активация: шаг за шагом» (ведущая Анна Зенкова)
+   Сверстано 17.12.2026 на общих стилях v1 по исходной странице asp-behavioral-activation.
+   Образец вёрстки — /act-social-anxiety: та же исходная страница-шаблон, стили взяты оттуда,
+   переписаны только блоки, которых там не было (3, 5, 6) и пункты программы (7).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций 2–15: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключение — первый экран (раздел 1): он по образцу /teoriya-privyazannosti со своими кеглями, светлый вариант.
+
+   Все правила начинаются с .activation-page, у первого экрана свой префикс .activation-hero.
+   Ступени ширины как в v1: до 520, от 521, от 768, от 1025 px.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.activation-page {
+  --activation-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --activation-line: #d9d8df;               /* тонкие линии между пунктами, маркеры */
+  --activation-on-dark-muted: #b9b4c4;      /* второстепенный текст на тёмной плашке #2b2334: 7,4:1 */
+  --activation-dark-card: rgb(255 255 255 / 8%); /* карточки ролей на тёмной плашке */
+  --activation-accent-hover: #4c3888;       /* фиолетовая кнопка при наведении, как на /couples-therapy */
+  /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+     (около 78 px) с зазором, как на /couples-therapy (6.5rem = 104 px). */
+  --activation-sticky-top: 6.5rem;
+}
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couples-therapy. */
+.activation-page { --body-text-color: var(--activation-muted); --section-subtitle-color: var(--activation-muted); }
+
+.activation-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы: до 767 px ровно 16 px, от 768 px — формула v1 (как на /couples-therapy). */
+.main-wrapper.activation-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.activation-page { --page-padding: clamp(1rem, 4.7619vw, 5rem); }
+}
+
+/* Списки без браузерных точек и отступов */
+.activation-page :is(.activation-audience_grid, .activation-results_list, .activation-accordion, .activation-accordion_points, .activation-format_list, .activation-price_checks, .activation-statement_track) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.activation-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: «98 %», преподаватель, цена, вопросы */
+.activation-page .activation-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+/* Номер лицензии и дата не разрываются переносом */
+.activation-page .activation-nowrap { white-space: nowrap; }
+
+/* Ссылки в тексте: подчёркнуты, цвет текста. !important — custom.css сайта красит ссылки по-своему. */
+.activation-page :is(.activation-diploma_link, .activation-academy_link, .activation-accordion_answer) a {
+  color: var(--color-text-primary) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .activation-page :is(.activation-diploma_link, .activation-academy_link, .activation-accordion_answer) a:hover { color: var(--color-accent-text) !important; }
+}
+
+
+/* ---------- 1. Первый экран ----------
+   По образцу первых экранов /teoriya-privyazannosti, /sportivnaya-psihologiya и /psychiatry-for-psy (раскладка, кегли,
+   три крупные цифры, факты под карточкой), но светлый: белая карточка, тёмный текст, рисунок тёмной линией
+   (просьба Дарьи 04.12.2026). Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px. */
+.activation-hero {
+  --fld-bg: #ffffff;        /* карточка */
+  --fld-text: #4f4d63;      /* описание и подписи цифр: 8,1:1 на белом */
+  --fld-head: #332f41;      /* название и цифры: основной цвет текста v1 */
+  --fld-line: #e2e1e7;      /* линии между цифрами */
+  --fld-chip-bg: #f5f5f5;   /* чип над названием: фон страницы, как светлый чип /sportivnaya-psihologiya */
+  --fld-focus: #644ab2;     /* обводка кнопок при переходе с клавиатуры */
+  /* Цвета рисунка зашиты в img/scene-planner.svg: преподаватель и флипчарт линиями #332f41, запланированные
+     дела точками #7C5CDB (яркий фиолетовый палитры, violet-500). Поменять — атрибут fill в файле
+     (README, «Рисунок первого экрана»). */
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.activation-hero *, .activation-hero *::before, .activation-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как на /teoriya-privyazannosti */
+.activation-page .activation-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .activation-page .activation-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 73.75rem) { .activation-page .activation-hero_component { padding-top: 1.5rem; } }
+
+.activation-hero :where(h1, p, ul, li, figure, figcaption) { margin: 0; padding: 0; }
+.activation-hero :where(ul) { list-style: none; }
+.activation-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+/* Двоеточие внутри названия: читают скринридер и поисковик, глазом не видно */
+.activation-hero_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Карточка. На телефоне и планшете рисунок сверху, текст под ним; на компьютере текст слева, рисунок справа.
+   Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.activation-hero_card { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+
+/* Рисунок «Преподаватель у плана активностей» и подпись с именем под ним, у правого края (под преподавателем).
+   Пропорции рисунка задают width и height в разметке, обрезки нет. */
+.activation-hero_art { order: -1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.25rem 0.25rem; }
+.activation-hero_scene { display: block; width: 100%; height: auto; }
+.activation-hero_person { align-self: flex-end; font-size: 1rem; line-height: 1.3; color: var(--fld-text); text-align: right; }
+.activation-hero_person b { font-weight: 500; color: var(--fld-head); white-space: nowrap; }
+
+.activation-hero_text { display: flex; flex-direction: column; gap: 1rem; padding: 0.75rem 1.25rem 1.5rem; }
+.activation-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над названием. Радиус = половина высоты: в одну строку пилюля */
+.activation-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Название. Телефон и планшет (до 1179 px): размер первого экрана курса Web Academy (как /teoriya-privyazannosti):
+   32 px до 420 px, плавно растёт к планшету, не больше 48 px; межстрочное 1.08, трекинг −0.02em.
+   Компьютер — см. блок «Компьютер».
+   Ширина 10em на телефоне и компьютере: «Поведенческая / активация» в две строки.
+   На планшете (768–1179 px) во всю ширину карточки */
+.activation-hero_title { max-width: 10em; font-size: min(3rem, calc(2rem + clamp(0rem, 4.44444444vw - 1.16666667rem, 0.5rem) + clamp(0rem, 2.04603581vw - 0.76726343rem, 0.5rem) + clamp(0rem, 1.16110305vw - 0.71915820rem, 0.5rem))); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fld-head); overflow-wrap: break-word; }
+/* Вторая строка названия «шаг за шагом»: мельче, тем же цветом, не меньше 20 px */
+.activation-hero_title-sub { display: block; margin-top: 0.35em; font-size: max(1.25rem, 0.42em); line-height: 1.15; letter-spacing: -0.015em; }
+.activation-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, встречи, академические часы. Между ними тонкие линии.
+   От абзаца отделены сильнее, чем остальное: сверху ещё 8 px, на компьютере 16 px (правка Дарьи 04.12.2026) */
+.activation-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin-top: 0.5rem; }
+/* Поля между цифрами 14 px, на планшете шире */
+.activation-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.875rem; border-left: 1px solid var(--fld-line); }
+.activation-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.activation-hero_keys li:last-child { padding-right: 0; }
+.activation-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.activation-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер из общих стилей v1. На белом основная фиолетовая, вторая серая полупрозрачная.
+   Цвет текста с !important: общие стили сайта задают его так же. Если в ряд не помещаются, встают друг под другом */
+.activation-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.activation-hero_button { flex: 1 1 13.75rem; }
+.activation-hero .activation-hero_button.is-light { background: var(--color-accent-text); color: #fff !important; }
+.activation-hero .activation-hero_button.is-outline { background: rgb(43 35 52 / 8%); border-color: transparent; color: var(--fld-head) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (hover: hover) and (pointer: fine) {
+  .activation-hero .activation-hero_button.is-light:hover { background: var(--activation-accent-hover); }
+  .activation-hero .activation-hero_button.is-outline:hover { background: rgb(43 35 52 / 13%); }
+}
+.activation-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.activation-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.activation-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.activation-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Телефон (до 520 px): три цифры в ряд не помещаются («Февраль» и «10 встреч» длинные), поэтому старт
+   отдельной строкой, встречи и часы парой под ним. От 521 px все три в ряд, подпись «академ. часов» одной строкой */
+@media (max-width: 32.5rem) {
+  .activation-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .activation-hero_keys li:first-child { grid-column: 1 / -1; }
+  .activation-hero_keys li:nth-child(2) { padding-left: 0; border-left: 0; }
+}
+@media (min-width: 32.5625rem) { .activation-hero_keys li:nth-child(3) span { white-space: nowrap; } }
+/* Чип на телефоне: поля 8 px */
+@media (max-width: 32.5rem) { .activation-hero_kicker { padding-inline: 0.5rem; } }
+
+/* Большой телефон и узкий планшет: шире поля и промежутки */
+@media (min-width: 32.5625rem) {
+  .activation-hero_art { padding: 1.5rem 2rem 0.25rem; }
+  .activation-hero_text { gap: 1.25rem; padding: 1rem 2rem 2rem; }
+  .activation-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет (768–1179 px): рисунок не шире 30rem по центру, текст под ним, чтобы кнопки оставались на первом экране.
+   Факты под карточкой остаются по два в ряд до 1179 px */
+@media (min-width: 48rem) {
+  .activation-hero_card { border-radius: 1.75rem; }
+  .activation-hero_art { align-items: center; padding: 2rem 2.5rem 0.25rem; }
+  .activation-hero_scene { max-width: 30rem; }
+  .activation-hero_person { align-self: center; width: 100%; max-width: 30rem; }
+  .activation-hero_text { gap: 1.375rem; padding: 1rem 2.5rem 2.25rem; }
+  /* Название и абзац во всю ширину карточки, иначе справа от них пустота (правка Дарьи 04.12.2026).
+     На компьютере колонка текста узкая, там ширина снова ограничена, см. блок «Компьютер» */
+  .activation-hero_title, .activation-hero_lead { max-width: none; }
+  .activation-hero_lead { font-size: 1.125rem; }
+  .activation-hero_keys b { font-size: 2.25rem; }
+  .activation-hero_keys li { padding: 0 1.75rem; }
+  .activation-hero_keys li:first-child { padding-left: 0; }
+  .activation-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер (от 1180 px): текст слева, рисунок справа, низ рисунка с подписью на уровне нижнего поля текста.
+   Почему 1180, а не системные 1025: в две колонки первый экран помещается только от 1180 px, уже́ название
+   и цифры теснятся (просьба Дарьи 04.12.2026: до 1179 px планшетный вид). Это исключение только для первого
+   экрана, остальные блоки страницы переходят на компьютерный вид как обычно, с 1025 px.
+   Колонка текста не уже 37.5rem: в ней три цифры с подписями в одну строку; рисунок не шире 47rem */
+@media (min-width: 73.75rem) {
+  .activation-hero_card { grid-template-columns: minmax(37.5rem, 1.1fr) minmax(0, 1fr); }
+  .activation-hero_art { order: 0; justify-content: flex-end; align-items: flex-end; padding: 3rem 2.5rem 2.75rem 0; }
+  .activation-hero_scene { max-width: 47rem; }
+  .activation-hero_person { align-self: flex-end; width: auto; max-width: none; }
+  .activation-hero_text { min-height: 40rem; max-width: 42rem; padding: 3rem 1.5rem 2.75rem 3rem; }
+  /* Название на компьютере: 48 px на 1180, плавно до 60 px на 1440 и дальше не растёт; Medium, трекинг −0.035em.
+     Меньше промо-ступени hero (70 px): по просьбе Дарьи 04.12.2026, крупное название теснило рисунок */
+  .activation-hero_title { max-width: 10em; font-size: clamp(3rem, 4.615vw - 0.404rem, 3.75rem); line-height: 1; letter-spacing: -0.035em; }
+  .activation-hero_title-sub { margin-top: 0.45em; letter-spacing: -0.02em; }
+  .activation-hero_lead { max-width: 46ch; margin-top: auto; font-size: 1.25rem; }
+  /* Цифры того же размера, что на планшете, поля между ними 18 px: так три цифры с подписями в одну строку уже на 1180 px */
+  .activation-hero_keys { margin-top: 1rem; }
+  .activation-hero_keys li { padding: 0 1.125rem; }
+  .activation-hero_keys li:first-child { padding-left: 0; }
+  .activation-hero_buttons { max-width: 34rem; }
+  .activation-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+
+
+/* ---------- Общие детали: белая карточка, кружок с иконкой, серая врезка ----------
+   Карточка: поля 16 px на всех ширинах, на компьютере 24 px (как карточки /couples-therapy). */
+.activation-page .activation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+/* Кружок с иконкой, как у фактов первого экрана: иконки Lucide 20 px цвета текста */
+.activation-page .activation-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+}
+.activation-page .activation-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Серая врезка с иконкой внутри белой карточки */
+.activation-page .activation-note {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: var(--card-padding);
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.activation-page .activation-note .activation-icon { background: var(--color-surface-primary); }
+/* Телефон: иконка над текстом, иначе текст врезки зажат в узкий столбик */
+@media (max-width: 32.5rem) {
+  .activation-page .activation-note { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.75rem; }
+}
+.activation-page .activation-note .body-text_component { --body-text-color: var(--color-text-primary); }
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-card { padding: 1.5rem; gap: 1rem; }
+}
+
+
+/* ---------- 3. О программе ----------
+   Слева заголовок и абзац; справа белая карточка: схема на серой плашке и под ней два этапа курса.
+   Переделано 17.12.2026: вместо плашек со стрелками одна линия в стиле схем /teoriya-privyazannosti
+   (тёмная точка — человек, серые линии, фиолетовая линия-акцент).
+   Подписи этапов стоят под своими участками схемы: колонки 228 : 252 — те же доли, что в рисунке
+   (ширина рисунка 480, серая часть кончается на 228). Поэтому у плашки нет боковых полей. */
+.activation-page .activation-about_layout { --section-layout-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+.activation-page .activation-about_intro { display: grid; gap: 1.25rem; align-content: start; }
+/* Абзац — главная мысль блока, поэтому основным цветом текста, а не серым */
+.activation-page .activation-about_lead { max-width: 34rem; --body-text-color: var(--color-text-primary); text-wrap: pretty; }
+.activation-page .activation-about_card {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+/* Серая плашка под схему, как под рисунком «Документы». Пропорция задана рисунком, страница не прыгает */
+.activation-page .activation-about_chart { padding-block: 1rem; border-radius: 0.75rem; background: var(--color-page-background); }
+.activation-page .activation-about_svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Схема. Толщины в единицах рисунка (ширина 480): на телефоне линии тоньше, на компьютере как в /teoriya-privyazannosti */
+.activation-page .activation-about_level { stroke: var(--activation-muted); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 0 7; opacity: 0.45; }
+.activation-page .activation-about_fall { stroke: var(--activation-muted); stroke-width: 2.5; stroke-linecap: round; }
+.activation-page .activation-about_record { fill: var(--activation-muted); }
+.activation-page .activation-about_climb { stroke: var(--color-accent-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.activation-page .activation-about_step-dot { fill: var(--color-accent-primary); }
+.activation-page .activation-about_client { fill: var(--color-text-primary); }
+
+/* Два этапа. Телефон: один под другим. От 521 px: две колонки ровно под своими участками схемы.
+   Отступ слева у первой колонки — до начала серой линии (24 из 228), у второй — до начала лесенки (8 из 252) */
+.activation-page .activation-about_phases { display: grid; gap: 1rem; margin: 0; padding: 0 0.25rem; list-style: none; }
+.activation-page .activation-about_phase { display: grid; gap: 0.375rem; align-content: start; margin: 0; }
+.activation-page .activation-about_phase .body-text_component { --body-text-color: var(--color-text-primary); text-wrap: pretty; }
+.activation-page .activation-about_phase .activation-about_stage { --body-text-color: var(--activation-muted); display: flex; align-items: center; gap: 0.5rem; }
+/* Кружок перед подписью: серый, как записи мониторинга, у второго этапа фиолетовый, как ступени */
+.activation-page .activation-about_marker { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--activation-muted); }
+.activation-page .activation-about_phase.is-steps .activation-about_marker { background: var(--color-accent-primary); }
+/* Планшет (768–1024 px): блок идёт столбиком, и во всю ширину схема вырастает слишком крупной. Держим карточку
+   не шире 44rem, по левому краю, как текст над ней */
+@media (max-width: 64rem) {
+  .activation-page .activation-about_card { max-width: 44rem; }
+}
+@media (min-width: 32.5625rem) {
+  .activation-page .activation-about_phases { grid-template-columns: minmax(0, 228fr) minmax(0, 252fr); gap: 0; padding: 0; }
+  .activation-page .activation-about_phase { padding-left: calc(24 / 228 * 100%); padding-right: 1.5rem; }
+  .activation-page .activation-about_phase.is-steps { padding-left: calc(8 / 252 * 100%); padding-right: 0.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-about_intro { gap: 1.5rem; padding-right: 2rem; }
+  .activation-page .activation-about_card { padding: 1.5rem; gap: 1.5rem; }
+  .activation-page .activation-about_chart { padding-block: 1.75rem; }
+}
+
+/* Анимация схемы, цикл 8 секунд: серая линия опускается, появляется клиент, по одной загораются
+   записи мониторинга, потом рисуется лесенка и на каждой ступени появляется точка. Всё держится,
+   гаснет и начинается снова. Двигаются только stroke-dashoffset, transform и opacity (правила Safari).
+   Схема ушла с экрана — пауза (класс is-offscreen ставит page.js). «Уменьшить движение» — сразу конечный кадр.
+   ✏️ Можно править: проценты в @keyframes (доли от 8 секунд). */
+.activation-page .activation-about_draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: var(--a) 8s linear infinite; }
+.activation-page .activation-about_pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: var(--a) 8s ease-out infinite; }
+.activation-page .activation-about_svg.is-offscreen :is(.activation-about_draw, .activation-about_pop) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .activation-page .activation-about_svg :is(.activation-about_draw, .activation-about_pop) { animation: none; }
+  .activation-page .activation-about_draw { stroke-dashoffset: 0; }
+  .activation-page .activation-about_pop { opacity: 1; }
+}
+@keyframes activation-about-fall { 0%, 2% { stroke-dashoffset: 1; opacity: 1; } 20% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-about-client { 0%, 19% { opacity: 0; transform: scale(0.4); } 23% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-record-1 { 0%, 25% { opacity: 0; transform: scale(0.4); } 28% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-record-2 { 0%, 28% { opacity: 0; transform: scale(0.4); } 31% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-record-3 { 0%, 31% { opacity: 0; transform: scale(0.4); } 34% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-record-4 { 0%, 34% { opacity: 0; transform: scale(0.4); } 37% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+/* Лесенка рисуется с 39 до 71 %; точка ступени появляется, когда линия до неё дошла */
+@keyframes activation-about-climb { 0%, 39% { stroke-dashoffset: 1; opacity: 1; } 71% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-about-step-1 { 0%, 44% { opacity: 0; transform: scale(0.4); } 47% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-step-2 { 0%, 51% { opacity: 0; transform: scale(0.4); } 54% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-step-3 { 0%, 58% { opacity: 0; transform: scale(0.4); } 61% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes activation-about-step-4 { 0%, 64% { opacity: 0; transform: scale(0.4); } 67% { opacity: 1; transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+
+
+/* ---------- 4. Кому подойдёт программа ----------
+   Три карточки: столбиком, от 1025 px в ряд. На узком планшете (768–1024 px) тоже столбиком:
+   в три колонки там текст зажат в узкие полосы (просьба Дарьи 17.12.2026). */
+.activation-page .activation-audience_grid { display: grid; gap: var(--card-grid-gap); }
+.activation-page .activation-audience_grid .activation-icon { margin-bottom: 0.25rem; }
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-audience_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ---------- 5. Что вы отработаете ----------
+   Пять навыков: на исходной странице это одно предложение на навык, без заголовков, поэтому не карточки,
+   а одна белая плашка со строками через тонкие линии, как «Как проходит обучение» (раздел 9).
+   Слева заголовок, справа плашка; галочка в сером кружке, текст основным цветом. */
+.activation-page .activation-results_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.activation-page .activation-results_list {
+  display: grid;
+  padding: 0 var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-results_row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding-block: var(--card-padding);
+}
+.activation-page .activation-results_row + .activation-results_row { border-top: 1px solid var(--color-line); }
+.activation-page .activation-results_row .body-text_component { max-width: 40rem; --body-text-color: var(--color-text-primary); }
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-results_list { padding-inline: 1.5rem; }
+  .activation-page .activation-results_row { gap: 1.25rem; padding-block: 1.25rem; }
+}
+
+
+/* ---------- 6. Шаг протокола на каждой встрече ----------
+   Тёмная плашка #2B2334 (--color-surface-dark): сверху крупная фраза, под ней дорожка из десяти кружков
+   на линии — десять встреч. Фраза по левому краю, не шире 30 em, чтобы строка читалась.
+   Кружки в тонкой светлой обводке. До 520 px без цифр: там они были бы мельче 16 px.
+
+   Анимация (просьба Дарьи 17.12.2026): кружки по очереди загораются ярким фиолетовым от 1 до 10,
+   все горят пару секунд, гаснут вместе, и всё сначала. Класс is-lit ставит page.js.
+   Под каждой цифрой лежит фиолетовый круг (::before), он появляется через opacity и transform —
+   только они и двигаются (правила Safari). Без скрипта кружки просто в обводке.
+   «Уменьшить движение» — все кружки горят сразу, без анимации (page.js).
+   ✏️ Можно править: скорость в page.js (STEP, HOLD, PAUSE), длительность вспышки — transition ниже. */
+.activation-page .activation-statement_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 2rem var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+}
+.activation-page .activation-statement_text { max-width: 30em; color: var(--color-text-on-dark); text-wrap: balance; }
+/* Дорожка: десять равных ячеек, линия проходит через центры кружков (::before у списка) */
+.activation-page .activation-statement_track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  max-width: 48rem;
+}
+.activation-page .activation-statement_track::before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 50%;
+  height: 1px;
+  background: var(--activation-on-dark-muted);
+  opacity: 0.35;
+}
+.activation-page .activation-statement_track li { position: relative; display: grid; place-items: center; }
+/* Кружок: тёмный фон (закрывает линию), обводка 1 px. isolation — чтобы фиолетовый круг лёг под цифру, а не на неё */
+.activation-page .activation-statement_track span {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--color-surface-dark);
+  box-shadow: inset 0 0 0 1px var(--activation-on-dark-muted);
+  font-size: 0;            /* цифры скрыты до 520 px: кружок слишком мал для текста 16 px */
+  color: var(--color-text-on-dark);
+}
+/* Фиолетовый круг под цифрой: погашен — прозрачный и чуть меньше, горит — полный. Белая цифра на нём 4,8:1 */
+.activation-page .activation-statement_track span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-accent-primary);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+.activation-page .activation-statement_track li.is-lit span::before { opacity: 1; transform: none; }
+@media (min-width: 32.5625rem) {
+  .activation-page .activation-statement_track span {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+@media (min-width: 48rem) {
+  .activation-page .activation-statement_plate { padding: 3rem 2.5rem; gap: 2.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-statement_plate { padding: clamp(3rem, 4.5vw, 4.375rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activation-page .activation-statement_track span::before { transition: none; }
+}
+
+
+/* ---------- 7 и 15. Аккордеон: программа и частые вопросы ----------
+   Белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа (как вопросы
+   на /couples-therapy). В программе слева от темы номер встречи в сером кружке. */
+.activation-page .activation-accordion { display: grid; gap: 0.5rem; }
+.activation-page .activation-accordion_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.activation-page .activation-accordion_question {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.activation-page .activation-accordion_question::-webkit-details-marker { display: none; }
+.activation-page .activation-accordion_question .content-heading_component { flex: 1 1 auto; min-width: 0; color: var(--color-text-primary); text-wrap: pretty; }
+.activation-page .activation-accordion_question:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.activation-page .activation-accordion_number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.activation-page .activation-accordion_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.activation-page .activation-accordion_icon::before,
+.activation-page .activation-accordion_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.125rem;  /* 2 px: тоньше Safari размывает линию на дробных координатах, плюс выглядит бледным */
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.activation-page .activation-accordion_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.activation-page .activation-accordion_item[open] .activation-accordion_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .activation-page .activation-accordion_question:hover .activation-accordion_icon { background: var(--activation-line); }
+}
+.activation-page .activation-accordion_answer { padding: 0 var(--card-padding) 1.25rem; }
+.activation-page .activation-accordion_answer .body-text_component { max-width: 62ch; }
+/* Что разбираем на встрече: пункты с маленькой серой точкой слева */
+.activation-page .activation-accordion_points { display: grid; gap: 0.5rem; }
+.activation-page .activation-accordion_points li {
+  display: grid;
+  grid-template-columns: 0.375rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.activation-page .activation-accordion_points li::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-top: 0.5em;
+  border-radius: 50%;
+  background: var(--activation-muted);
+}
+/* В программе ответ начинается под темой, а не под номером */
+.activation-page .activation-program_component .activation-accordion_answer { padding-left: calc(var(--card-padding) + 3.5rem); }
+@media (max-width: 32.5rem) {
+  .activation-page .activation-program_component .activation-accordion_answer { padding-left: var(--card-padding); }
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-accordion_question { padding: 1.25rem 1.5rem; }
+  .activation-page .activation-accordion_answer { padding: 0 1.5rem 1.5rem; }
+  .activation-page .activation-program_component .activation-accordion_answer { padding-left: 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activation-page :is(.activation-accordion_icon, .activation-accordion_icon::before, .activation-accordion_icon::after) { transition: none; }
+}
+
+/* Программа: слева заголовок (от 1025 px закреплён при прокрутке), справа встречи */
+.activation-page .activation-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-program_layout .section-header_component { position: sticky; top: var(--activation-sticky-top); }
+}
+
+
+/* ---------- 8. Преподаватель ----------
+   Широкая белая карточка шириной 64rem. Телефон: фото сверху 4 : 3. От 768 px фото слева квадратом,
+   текст справа. Можно править: object-position у фото, если лицо на новом снимке выше или ниже. */
+.activation-page .activation-author_card {
+  display: grid;
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-author_photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.activation-page .activation-author_text { display: grid; gap: 1rem; align-content: start; }
+.activation-page .activation-author_head { display: grid; gap: 0.375rem; }
+.activation-page .activation-author_head .content-heading_component { color: var(--color-text-primary); }
+.activation-page .activation-author_role { --body-text-color: var(--color-text-primary); }
+@media (min-width: 48rem) {
+  .activation-page .activation-author_card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .activation-page .activation-author_photo { aspect-ratio: 4 / 5; }
+  .activation-page .activation-author_text { padding-block: 0.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-author_card { padding: 1.5rem; gap: 2rem; }
+}
+
+
+/* ---------- 9. Как проходит обучение ----------
+   Одна белая плашка, четыре строки через тонкие линии: кружок с иконкой слева, текст справа. */
+.activation-page .activation-format_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+.activation-page .activation-format_list {
+  display: grid;
+  padding: 0 var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-format_row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+  padding-block: var(--card-padding);
+}
+.activation-page .activation-format_row + .activation-format_row { border-top: 1px solid var(--color-line); }
+.activation-page .activation-format_text { display: grid; gap: 0.5rem; }
+.activation-page .activation-format_text .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.activation-page .activation-format_text .body-text_component { max-width: 40rem; }
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-format_list { padding-inline: 1.5rem; }
+  .activation-page .activation-format_row { gap: 1.25rem; padding-block: 1.5rem; }
+}
+
+
+/* ---------- 10. Документы об обучении ----------
+   Блок «Диплом» — diploma.css (копия общего компонента, не править). Здесь только абзац с условиями и ссылка. */
+.activation-page .section_diploma .diploma_details > .body-text_component { max-width: 36rem; }
+
+
+/* ---------- 12. Об Академии ----------
+   Один в один с /nenasilstvennoe-obshchenie (просьба Дарьи 17.12.2026).
+   Белая карточка с теми же полями и радиусом, что карточка цены ниже (.activation-price_card).
+   Телефон и планшет: заголовок, рисунок, текст. Компьютер (от 1025 px): слева заголовок и текст, справа рисунок.
+   Рисунок «Документы» лежит на серой плашке, как схемы /teoriya-privyazannosti (решение Дарьи 14.12.2026). */
+.activation-page .activation-academy_card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-academy_title { padding: 0.5rem 0.25rem 0; }
+.activation-page .activation-academy_text { display: grid; gap: 1.5rem; max-width: 40rem; padding: 0.25rem 0.25rem 0.5rem; }
+/* Плашка под рисунок. Пропорция задана заранее, поэтому страница не прыгает */
+.activation-page .activation-academy_art { overflow: hidden; aspect-ratio: 3 / 2; border-radius: 0.75rem; background: var(--color-page-background); }
+@media (min-width: 48rem) {
+  .activation-page .activation-academy_card { padding: 1.5rem; }
+  .activation-page .activation-academy_title { padding: 0.5rem 0.5rem 0; }
+  .activation-page .activation-academy_text { padding: 0 0.5rem 0.5rem; }
+  .activation-page .activation-academy_art { aspect-ratio: 2 / 1; }   /* планшет: рисунок во всю ширину, но ниже */
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-academy_card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title art" "text art";
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    row-gap: 1.5rem;
+  }
+  .activation-page .activation-academy_title { grid-area: title; padding: 1rem 1rem 0; }
+  .activation-page .activation-academy_text { grid-area: text; padding: 0 1rem 1rem; }
+  .activation-page .activation-academy_art { grid-area: art; align-self: start; aspect-ratio: 3 / 2; }
+}
+
+/* Лицензия и распоряжение: две пары «подпись — номер» над тонкой линией. Слова те же, что были одной строкой.
+   Кегль из v1: подпись — body-text is-compact (16 px), номер — body-text is-callout (16–20 px, Medium) */
+.activation-page .activation-academy_facts { display: grid; gap: 1rem; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--color-line); }
+.activation-page .activation-academy_fact { display: grid; gap: 0.25rem; margin: 0; }
+.activation-page .activation-academy_fact dd { --body-text-color: var(--color-text-primary); margin: 0; }
+@media (min-width: 32.5625rem) {
+  .activation-page .activation-academy_facts { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 3rem; }
+}
+
+/* Рисунок «Документы»: два листа раскрываются веером из-за переднего, на переднем пишутся строки,
+   потом ставится фиолетовая печать. Цикл 8 секунд: в конце всё гаснет и начинается заново.
+   Фиолетовый только у печати и у дальнего листа (светлый сиреневый).
+   Двигаются только transform, opacity и stroke-dashoffset (правила Safari).
+   Ушёл с экрана — пауза (класс is-offscreen ставит page.js). «Уменьшить движение» — сразу конечный кадр.
+   ✏️ Можно править: время в @keyframes (проценты от 8 секунд), углы веера (−9° и 7°, они же в style листов в index.html). */
+.activation-page .activation-academy_doc { display: block; width: 100%; height: 100%; }
+.activation-page .activation-academy_sheet { fill: var(--color-surface-primary); stroke-width: 1.25; }
+.activation-page .activation-academy_sheet.is-front { stroke: var(--color-text-primary); }
+.activation-page .activation-academy_sheet.is-back { stroke: var(--activation-line); }
+.activation-page .activation-academy_sheet.is-soft { fill: var(--color-accent-soft); fill-opacity: 0.55; stroke: none; }
+.activation-page .activation-academy_fold { fill: var(--color-page-background); stroke: var(--color-text-primary); stroke-width: 1.25; stroke-linejoin: round; }
+.activation-page .activation-academy_line { stroke: var(--activation-line); stroke-width: 2.5; stroke-linecap: round; }
+.activation-page .activation-academy_line.is-title { stroke: var(--color-text-primary); stroke-width: 3.5; }
+.activation-page .activation-academy_line.is-sign { stroke: var(--color-text-primary); stroke-width: 0.75; stroke-opacity: 0.6; }
+.activation-page .activation-academy_seal { stroke: var(--color-accent-primary); }
+.activation-page .activation-academy_seal.is-edge { fill: var(--color-surface-primary); stroke-width: 1.5; stroke-linejoin: round; }
+.activation-page .activation-academy_seal.is-ring { stroke-width: 1; }
+.activation-page .activation-academy_seal.is-dots { stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 4; }   /* 12 точек: pathLength 48 в разметке */
+.activation-page .activation-academy_seal.is-center { fill: var(--color-accent-primary); stroke: none; }
+
+.activation-page .activation-academy_sheet.is-fan { transform-origin: 240px 300px; animation: var(--a) 8s ease-in-out infinite; }
+.activation-page .activation-academy_line.is-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: var(--a) 8s linear infinite; }
+.activation-page .activation-academy_stamp { opacity: 0; transform-box: fill-box; transform-origin: center; animation: activation-academy-stamp 8s linear infinite; }
+.activation-page .activation-academy_doc.is-offscreen :is(.is-fan, .is-draw, .activation-academy_stamp) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .activation-page .activation-academy_doc :is(.is-fan, .is-draw, .activation-academy_stamp) { animation: none; }
+  .activation-page .activation-academy_line.is-draw { stroke-dashoffset: 0; }
+  .activation-page .activation-academy_stamp { opacity: 1; }
+}
+@keyframes activation-academy-fan-left { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(-9deg); } 88% { opacity: 1; transform: rotate(-9deg); } 95%, 100% { opacity: 0; transform: rotate(-9deg); } }
+@keyframes activation-academy-fan-right { 0%, 2% { opacity: 1; transform: rotate(0deg); } 14% { transform: rotate(7deg); } 88% { opacity: 1; transform: rotate(7deg); } 95%, 100% { opacity: 0; transform: rotate(7deg); } }
+@keyframes activation-academy-title { 0%, 16% { stroke-dashoffset: 1; opacity: 1; } 22% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-row-1 { 0%, 22% { stroke-dashoffset: 1; opacity: 1; } 26% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-row-2 { 0%, 26% { stroke-dashoffset: 1; opacity: 1; } 30% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-row-3 { 0%, 30% { stroke-dashoffset: 1; opacity: 1; } 34% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-row-4 { 0%, 34% { stroke-dashoffset: 1; opacity: 1; } 38% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-row-5 { 0%, 38% { stroke-dashoffset: 1; opacity: 1; } 42% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes activation-academy-sign { 0%, 44% { stroke-dashoffset: 1; opacity: 1; } 48% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* Печать: падает чуть крупнее, на миг вдавливается и встаёт на место */
+@keyframes activation-academy-stamp { 0%, 50% { opacity: 0; transform: scale(1.4); } 54% { opacity: 1; transform: scale(0.93); } 57% { transform: scale(1); } 88% { opacity: 1; transform: scale(1); } 95%, 100% { opacity: 0; transform: scale(1); } }
+
+
+/* ---------- 13. Стоимость обучения ----------
+   Временный статичный блок, пока курса нет в CMS (потом его заменит блок генератора /pricing).
+   Белая карточка шириной 64rem. Телефон: курс и цена, под ними серая плашка «Что входит», внизу строка о повышении.
+   От 768 px курс и цена слева, «Что входит» справа. Кегль цены — роль заголовка секции (32–52 px). */
+.activation-page .activation-price_card {
+  display: grid;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.activation-page .activation-price_main { display: grid; gap: 0.75rem; align-content: start; justify-items: start; padding: 0.5rem 0.25rem; }
+.activation-page .activation-price_main .content-heading_component { color: var(--color-text-primary); }
+.activation-page .activation-price_pill { margin: 0; }
+.activation-page .activation-price_money { display: grid; gap: 0.25rem; margin-top: 0.75rem; }
+.activation-page .activation-price_value { margin: 0; color: var(--color-text-primary); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.activation-page .activation-price_side {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.activation-page .activation-price_checks { display: grid; gap: 0.625rem; }
+.activation-page .activation-price_checks li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; align-items: start; }
+.activation-page .activation-price_checks .body-text_component { --body-text-color: var(--color-text-primary); }
+.activation-page .activation-price_check { color: var(--color-text-primary); padding-top: 0.125em; }
+.activation-page .activation-price_check svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Строка о повышении: заметная, но без тревожного цвета — серая плашка с иконкой роста */
+.activation-page .activation-price_increase {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.875rem var(--card-padding);
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+}
+.activation-page .activation-price_increase .body-text_component { --body-text-color: var(--color-text-primary); }
+.activation-page .activation-price_increase b { font-weight: 500; white-space: nowrap; }
+.activation-page .activation-price_increase-icon { color: var(--color-text-primary); padding-top: 0.125em; }
+.activation-page .activation-price_increase-icon svg { display: block; width: 1.25rem; height: 1.25rem; }
+@media (min-width: 48rem) {
+  .activation-page .activation-price_card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
+  .activation-page .activation-price_main { padding: 0.5rem; }
+  .activation-page .activation-price_side { padding: 1.5rem; }
+  .activation-page .activation-price_increase { grid-column: 1 / -1; padding-inline: 1.25rem; }
+}
+
+
+/* ---------- 14. Оплата и заявка ----------
+   Одна тёмная карточка, в ней переключатель и одна из двух форм (просьбы Дарьи 08.12.2026: над карточкой
+   переключатель терялся; табы и заголовок — в левой колонке, всё по верху, отдельной строки сверху нет).
+   Формы — стили общей формы заявки request-form.css (копия общего компонента, кладёт request-form-sync.mjs,
+   здесь её не меняем). Фон и поля у форм внутри убраны: их даёт карточка, с теми же значениями,
+   что у формы заявки (поля 16 → 20 → 24 → 32 px, тёмный фон v1).
+
+   До 767 px всё в одну колонку: табы, заголовок, поля.
+   С 768 px сетка карточки повторяет колонки формы заявки: слева табы, под ними заголовок и подводка
+   (у заявки внизу ещё часы ответа), справа поля, их верх на уровне табов. Для этого видимая форма
+   «растворяется» в сетке карточки (display: contents) и её части встают в колонки карточки.
+   Поля, кнопки и отправка формы от этого не меняются. */
+.activation-page .activation-signup_card {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 63rem;        /* как у карточки формы заявки */
+  margin-inline: auto;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-dark);
+}
+.activation-page .activation-signup_card .request-form_component {
+  --request-form-padding: 0;
+  background: transparent;
+}
+.activation-page .activation-signup_panel { min-width: 0; }
+@media (min-width: 32.5625rem) {
+  .activation-page .activation-signup_card { padding: 1.25rem; }
+}
+@media (min-width: 48rem) {
+  .activation-page .activation-signup_card {
+    /* Левая колонка чуть шире, чем у формы заявки (1fr 1fr): на 768 px иначе «Оплатить сразу» не помещается в строку */
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.5rem;
+    row-gap: 2rem;
+    align-items: start;
+    padding: 1.5rem;
+  }
+  .activation-page .activation-signup_panel:not([hidden]),
+  .activation-page .activation-signup_card .request-form_component { display: contents; }
+  .activation-page .activation-signup_tabs { grid-column: 1; grid-row: 1; }
+  .activation-page .activation-signup_card .request-form_intro { grid-column: 1; grid-row: 2; }
+  .activation-page .activation-signup_card .request-form_body { grid-column: 2; grid-row: 1 / -1; }
+  .activation-page .activation-signup_card .request-form_note { grid-column: 1; grid-row: 3; align-self: end; }
+  /* После отправки заявки экран «Заявка принята» — под табами на всю ширину */
+  .activation-page .activation-signup_card .request-form_success { grid-column: 1 / -1; grid-row: 2 / -1; }
+}
+@media (min-width: 64.0625rem) {
+  .activation-page .activation-signup_card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);   /* как у формы заявки от 1025 px */
+    column-gap: 2.5rem;
+    padding: 2rem;
+  }
+}
+
+/* Переключатель на тёмной карточке. Устройство как у табов v1 (плашка, внутри два таба, радиусы v1),
+   цвета вывернуты под тёмный фон: плашка полупрозрачная, выбранный таб светлый с тёмным текстом.
+   Тёмный выбранный таб (правило v1) на тёмной карточке не виден. Фиолетового нет. */
+.activation-page .activation-signup_tabs.tabs-bar_component {
+  border-color: transparent;
+  background: var(--activation-dark-card);
+}
+.activation-page .activation-signup_tabs .tabs-bar_tab { color: var(--color-text-on-dark-muted) !important; }
+.activation-page .activation-signup_tabs .tabs-bar_tab[aria-selected="true"] {
+  background: var(--color-text-on-dark);
+  color: var(--color-surface-dark) !important;
+}
+.activation-page .activation-signup_tabs .tabs-bar_tab:focus-visible { outline-color: var(--color-text-on-dark); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .activation-page .activation-signup_tabs .tabs-bar_tab:not([aria-selected="true"]):hover { background: var(--activation-dark-card); }
+}
+/* До 1024 px плашка во всю ширину колонки, табы делят её по длине подписей. «Оплатить сразу» и «Оставить заявку» рядом
+   не всегда помещаются (на телефоне и в узкой левой колонке на 768 px), тогда подпись переносится
+   на вторую строку по центру, а не уезжает за край плашки (табы v1 листаются пальцем,
+   для двух табов это выглядит как обрезанный текст). От 1025 px плашка по ширине табов, как в v1. */
+@media (max-width: 64rem) {
+  .activation-page .activation-signup_tabs.tabs-bar_component { width: 100%; }
+  .activation-page .activation-signup_tabs .tabs-bar_group { flex: 1 1 auto; }
+  .activation-page .activation-signup_tabs .tabs-bar_tab {
+    flex: 1 1 auto;        /* от ширины подписи: где обе помещаются в строку, они в строку */
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
+/* Строка ответа под кнопкой «Перейти к оплате»: «Это превью…» или что пошло не так.
+   Цвета — из публичных переменных карточки формы. Пустая строка места не занимает. */
+.activation-page .activation-pay_status { margin: 0; color: var(--request-form-text); }
+.activation-page .activation-pay_status:empty { display: none; }
+.activation-page .activation-pay_status[data-state="error"] { color: var(--request-form-error-text); }
+
+/* Пока скрипт переводит на оплату, окно корзины Тильды не показываем (класс ставит page.js на <html>).
+   Если перехода нет, класс снимается и окно открывается. !important — стили Тильды сильнее. */
+.activation-cart-silent .t706__cartwin { display: none !important; }
+
+/* «Долями» не показываем: прячем этот способ и в окне корзины Тильды, если оно откроется.
+   Карта отмечена по умолчанию (page.js, HIDDEN_METHODS). Вернуть «Долями» — удалить это правило. */
+.t706 label:has(input[name="paymentsystem"][value*="dolyame"]) { display: none; }
+
+
+/* ---------- Кнопка записи внизу экрана (только телефон и узкий планшет, до 767 px) ----------
+   Белая полоса во всю ширину с одной кнопкой, над краем экрана iPhone (safe-area). Показывает и прячет
+   page.js классом is-visible: выезжает снизу (transform и opacity, как требуют правила Safari).
+   Пока скрыта — не нажимается и не получает фокус (visibility: hidden). */
+.activation-page .activation-dock { display: none; }
+@media (max-width: 47.9375rem) {
+  .activation-page .activation-dock {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    padding: 0.625rem var(--page-padding) calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface-primary);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -0.5rem 1.5rem rgba(20, 12, 40, 0.06);
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 200ms ease-in-out, opacity 200ms ease-in-out, visibility 0s linear 200ms;
+  }
+  .activation-page .activation-dock.is-visible {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform 200ms ease-in-out, opacity 200ms ease-in-out, visibility 0s;
+  }
+  .activation-page .activation-dock .activation-dock_button { width: 100%; background: var(--color-accent-text); color: #fff !important; }
+  /* Наведение: у кнопки is-light в v1 светлый фон, белый текст на нём не читается — темнее фиолетовый, как у первого экрана */
+  .activation-page .activation-dock .activation-dock_button:hover { background: var(--activation-accent-hover); }
+  .activation-page .activation-dock .activation-dock_button:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 3px; }
+}
+@media (max-width: 47.9375rem) and (prefers-reduced-motion: reduce) {
+  .activation-page .activation-dock, .activation-page .activation-dock.is-visible { transition: none; }
+}
+
+
+/* ---------- Отступы общих компонентов: 16 px ----------
+   «Почему выбирают нас» и «98 %» — копии утверждённых блоков (academy.css, не править). Поля 16 px на всех
+   ширинах, как на /couples-therapy: переопределены здесь через их собственные переменные. */
+.activation-page .activation-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+.activation-page .activation-acad .ratings_component.ratings_component { --ratings-padding: 1rem; --ratings-card-padding: 1rem; }
+.activation-page .activation-acad .ratings_component .ratings_card.is-wide { padding: 1rem; }
