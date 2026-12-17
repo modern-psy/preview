@@ -1,0 +1,181 @@
+/* =====================================================================
+   Окно с формой заявки на тариф «Лекции в записи». МАКЕТ, в Тильду не ушло.
+
+   Открывается кнопкой «Оставить заявку» в карточке лекций блока цены.
+   Внутри — та же форма заявки Академии (request-form), что на лендингах,
+   только с заголовком «Заявка на доступ к лекциям в записи».
+   Её вид задают components.css, section-heading.css и request-form.css:
+   здесь только само окно — подложка, крестик, размеры и появление.
+
+   Телефон (до 768 px): окно на весь экран, крестик закреплён сверху.
+   От 768 px: окно по центру, ширина как у формы на странице (63rem),
+   крестик над формой справа, вокруг затемнение.
+   Закрывается крестиком, клавишей Esc и нажатием мимо окна.
+
+   Цвета берутся из токенов Академии (.academy-page в components.css).
+   Можно править: затемнение (раздел 3), крестик (раздел 4).
+   Не трогать: высоту 100dvh на телефоне и запрет прокрутки страницы (раздел 5),
+   без них на iPhone страница прокручивается под окном.
+   ===================================================================== */
+
+/* 1. Окно. На телефоне — весь экран, тёмная гамма формы.
+   Класс academy-page даёт токены Академии; его общие правила для страницы
+   (высота экрана, фон, обрезка) окну не нужны, поэтому сброшены. */
+.lectures-modal_component.academy-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--color-text-on-dark-muted);
+  background: var(--color-surface-dark);
+}
+
+/* Прокрутка внутри окна: длинная форма и клавиатура телефона не выталкивают окно */
+.lectures-modal_scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Полоса с крестиком: на телефоне прилипает к верху, чтобы закрыть можно было с любого места */
+.lectures-modal_bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem;
+  background: var(--color-surface-dark);
+}
+
+/* Форма в окне на телефоне: без скругления и без отступа сверху — сверху уже полоса с крестиком */
+.lectures-modal_component .request-form_component {
+  max-width: none;
+  padding-top: 0;
+  border-radius: 0;
+}
+
+/* 2. От 768 px: окно по центру экрана, ширина как у формы на странице */
+@media (min-width: 48rem) {
+  .lectures-modal_component.academy-page {
+    width: calc(100% - 2 * var(--page-padding));
+    max-width: 63rem;
+    /* По высоте формы: при auto окно растянулось бы на весь экран */
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .lectures-modal_scroll {
+    height: auto;
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .lectures-modal_bar {
+    position: static;
+    padding: 0 0 0.5rem;
+    background: transparent;
+  }
+
+  .lectures-modal_component .request-form_component {
+    padding-top: var(--request-form-padding);
+    border-radius: var(--radius-card);
+    /* Тонкая светлая обводка: на тёмных страницах (Оксфорд) без неё окно сливается с затемнением */
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+  }
+}
+
+/* 3. Затемнение вокруг окна. Темнее самой формы, чтобы окно отделялось и на светлых,
+   и на тёмных страницах. Токены в затемнение передаются не во всех браузерах,
+   поэтому число записано прямо */
+.lectures-modal_component::backdrop {
+  background: rgb(18 14 24 / 78%);
+}
+
+/* 4. Крестик: две полоски цвета текста, кнопка 44 × 44 px — палец попадает */
+.lectures-modal_close {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text-on-dark);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--transition-site);
+}
+
+.lectures-modal_close::before,
+.lectures-modal_close::after {
+  content: "";
+  position: absolute;
+  width: 1.25rem;
+  height: 0.125rem;
+  border-radius: 0.125rem;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.lectures-modal_close::after {
+  transform: rotate(-45deg);
+}
+
+.lectures-modal_close:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* Над затемнением крестик стоит на светлом круге, иначе он теряется */
+@media (min-width: 48rem) {
+  .lectures-modal_close {
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lectures-modal_close:hover {
+    background: rgb(255 255 255 / 22%);
+  }
+}
+
+/* 5. Пока окно открыто, страница под ним не прокручивается.
+   scrollbar-gutter держит место полосы прокрутки, чтобы страница не дёргалась вбок */
+html:has(.lectures-modal_component[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* 6. Появление: окно всплывает снизу, затемнение проявляется. Только transform и opacity */
+@keyframes lectures-modal-in {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+
+@keyframes lectures-modal-fade {
+  from { opacity: 0; }
+}
+
+.lectures-modal_component[open] {
+  animation: lectures-modal-in var(--transition-site);
+}
+
+.lectures-modal_component[open]::backdrop {
+  animation: lectures-modal-fade 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lectures-modal_component[open],
+  .lectures-modal_component[open]::backdrop {
+    animation: none;
+  }
+}

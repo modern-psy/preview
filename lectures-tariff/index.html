@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Макет: тариф «Лекции в записи» в блоке цены</title>
+<meta name="description" content="Внутренний макет: карточка «Лекции в записи» под основными тарифами на четырёх лендингах, на живых ценах CMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Text:wght@400..700&display=swap">
+<!--
+  МАКЕТ ДЛЯ СОГЛАСОВАНИЯ, НЕ ДЛЯ ТИЛЬДЫ. Руками не править: папку собирает
+  apps/preview/pricing/publish-lectures-preview.mjs из макета pricing/lectures.html.
+  Блок цены — тот же код, что уходит в Тильду, цены живые из CMS. Заявки из окна никуда не уходят.
+-->
+<link rel="stylesheet" href="price-auto.css">
+<!-- Окно с формой заявки на лекции: общая форма Академии (request-form) и само окно.
+     Токены Академии живут на .academy-page, поэтому этот класс стоит только на окне. -->
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="section-heading.css">
+<link rel="stylesheet" href="request-form.css">
+<link rel="stylesheet" href="lectures-modal.css">
+<style>
+  /* Обвязка макета: подписи лендингов и место формы. К блоку цены отношения не имеет. */
+  body.mock_page { margin: 0; background: #ffffff; color: #332f41; font-family: "Wix Madefor Text", Arial, sans-serif; }
+  .mock_top { padding: 1.5rem 1rem; border-bottom: 1px solid #e8e6ee; }
+  .mock_top-inner { max-width: 80rem; margin-inline: auto; }
+  .mock_title { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+  .mock_text { max-width: 48rem; margin: 0.5rem 0 0; color: #5e5a6a; font-size: 1rem; line-height: 1.45; }
+  .mock_nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .mock_nav a { display: inline-flex; padding: 0.5rem 0.875rem; border: 1px solid #cfd1db; border-radius: 0.75rem; color: inherit; font-size: 1rem; text-decoration: none; }
+  .mock_label { position: sticky; top: 0; z-index: 2; padding: 0.75rem 1rem; border-block: 1px solid #e8e6ee; background: #ffffff; font-size: 1rem; line-height: 1.3; }
+  .mock_label-inner { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: 80rem; margin-inline: auto; }
+  .mock_label b { font-weight: 500; }
+  .mock_label span { color: #5e5a6a; }
+  :where(.mock_block) { --pa-space-top: 4rem; --pa-space-bottom: 4rem; }
+  .mock_form { padding: 2.5rem 1rem; border-top: 1px dashed #cfd1db; background: #fafafa; color: #5e5a6a; font-size: 1rem; text-align: center; scroll-margin-top: 4rem; }
+  .mock_loading { padding: 3rem 0; color: inherit; font-size: 1rem; text-align: center; opacity: 0.7; }
+</style>
+</head>
+<body class="mock_page">
+<header class="mock_top">
+  <div class="mock_top-inner">
+    <h1 class="mock_title">Тариф «Лекции в записи» в блоке «Стоимость обучения»</h1>
+    <p class="mock_text">Макет по ТЗ: карточка под основными тарифами, на всю ширину, без заливки, цена мельче основной, кнопка с обводкой. Основные карточки, цены, акции и порядок блоков не менялись, цены основной программы живые из CMS. При переключении даты старта карточка не меняется. Кнопка «Оставить заявку» открывает окно с формой заявки поверх страницы: форма та же, что на лендингах, заголовок «Заявка на доступ к лекциям в записи», пометка для CRM «Лекции в записи». Заявка в макете никуда не уходит. В Тильде ничего не менялось.</p>
+    <ul class="mock_nav" role="list" data-mock-nav></ul>
+  </div>
+</header>
+<main data-mock-root></main>
+
+<script>
+  // Настройки трёх лендингов из генератора блока цены (pricing/src/tilda-block.js, PAGES).
+  window.PriceAutoTilda = {"API":"https://modern-psy-asp-prod-8ceb.twc1.net","PAGES":{"cbt-oxford":{"layout":"academy","background":"#2b2334","cardTitle":"off","pageCss":".price-auto_component { --color-surface-primary: #3d3150; --color-page-background: rgb(255 255 255 / 8%); --color-text-primary: #ffffff; --color-text-secondary: #d2ccdf; --text-quiet: #d2ccdf; --line: rgb(255 255 255 / 14%); --line-strong: rgb(255 255 255 / 18%); --check: #7fcfb4; --color-accent-text: #c9bfff; --color-accent-soft: #4c3c5e; --color-focus: #c9bfff; padding-block: 2.5rem; } @media (min-width: 48rem) { .price-auto_component { padding-block: 3.125rem; } } @media (min-width: 64.0625rem) { .price-auto_component { padding-block: 4.375rem; } } .price-auto_component[data-layout=\"academy\"] .price-auto_padding { padding-inline: clamp(1.5rem, 4.7619vw, 5rem); } .price-auto_component .price-wide_component { border: 0.5rem solid transparent; background: linear-gradient(to bottom, #543c9b, #2b2334 110%) padding-box, linear-gradient(to bottom, #7c5cdb 28%, transparent) border-box; } .price-auto_component .segmented_component { background: #4c3c5e; } .price-auto_component .segmented_label { color: #d2ccdf; } .price-auto_component .segmented_input:checked + .segmented_label { background: #7c5cdb; color: #ffffff; }","includes":["750 академических часов, диплом о профессиональной переподготовке","70 % занятий: практика с преподавателями дважды в неделю","Разбор реальных кейсов, интервизии и супервизии","Обратная связь по записанным интервенциям и концептуализациям","Протоколы работы с депрессией, БАР, тревогой, паническими расстройствами, ОКР, ПТСР и РПП"],"lectures":{"price":26000,"perMonth":2167,"months":12,"form":"cbt-oxford-form"}},"act":{"background":"#f5f5ff","tariffs":{"Полный":{"description":"4 модуля в программе","includes":["Контекстуально-поведенческое мышление терапевта","Терапевтические отношения и позиция специалиста","Практические навыки АСТ-терапевта","Этика, границы и профессиональная ответственность"]},"Расширенный":{"description":"5 модулей в программе","includes":["Контекстуально-поведенческое мышление терапевта","Терапевтические отношения и позиция специалиста","Практические навыки АСТ-терапевта","Этика, границы и профессиональная ответственность","АСТ в работе с запросами: сессия «за стеклом» и разбор"]}},"lectures":{"price":15000,"perMonth":1250,"months":12}},"clinical_psychology":{"layout":"academy","background":"#f5f5f5","pageCss":".price-auto_component { --pa-space-top: 1.25rem; }\n@media (min-width: 32.5625rem) { .price-auto_component { --pa-space-top: 2.5rem; } }\n@media (min-width: 48rem) { .price-auto_component { --pa-space-top: 3.125rem; } }\n@media (min-width: 64.0625rem) { .price-auto_component { --pa-space-top: 5rem; } .price-auto_component[data-layout=\"academy\"] .price-auto_padding { padding-inline: clamp(1.5rem, 4.7619vw, 5rem); } }","includes":["14 месяцев и 1000 часов обучения","330 часов теории и новые лекции на платформе каждую неделю","500+ часов практики в Zoom и мини-группах","50+ часов клинических разборов реальных и учебных случаев","45 часов супервизий и интервизий","90 часов практических мастерских","Тревожные, аффективные и личностные расстройства, ПТСР, РПП, зависимости и кризисные состояния","Запись демонстрационной сессии и концептуализация клиентского случая","Очные клинические разборы в клинике АЛВИ в Санкт-Петербурге","Диплом о профессиональной переподготовке по клинической психологии"],"lectures":{"price":41000,"perMonth":3417,"months":12}}}};
+</script>
+<script>
+  // Собирает секции блока цены по настройкам страниц до того, как запустится скрипт блока.
+  (function () {
+    var T = window.PriceAutoTilda;
+    var LANDINGS = [
+      { slug: 'cbt-oxford', name: 'КПТ Оксфорд', url: 'modern-psy.ru/cbt-oxford' },
+      { slug: 'act', name: 'АСТ: Терапия принятия и ответственности', url: 'modern-psy.ru/act' },
+      {
+        slug: 'kpt', name: 'КПТ Бек', url: 'modern-psy.ru/kpt',
+        // /kpt собирается из apps/preview/kpt-bek, в PAGES его нет: настройки оттуда (data/content.json, build.mjs).
+        page: {
+          layout: 'academy', background: '#eff2f9',
+          includes: [
+            '750 академических часов, 5 модулей',
+            'Вебинары, интервизии, супервизии и демонстрационные сессии',
+            'Практические занятия по средам и пятницам с 17:00 до 20:00',
+            'Новая лекция на платформе каждую неделю',
+            'Работа в тройках и домашние задания',
+            'Диплом о профессиональной переподготовке',
+          ],
+          lectures: { price: 38000, perMonth: 3167, months: 12 },
+        },
+      },
+      { slug: 'clinical_psychology', name: 'Клиническая психология', url: 'modern-psy.ru/clinical_psychology' },
+    ];
+    var root = document.querySelector('[data-mock-root]');
+    var nav = document.querySelector('[data-mock-nav]');
+    var styles = [];
+    window.__lecturesMock = {}; // цена лекций по id блока: окно подставляет её под заголовок
+    LANDINGS.forEach(function (l) {
+      var page = l.page || T.PAGES[l.slug] || {};
+      var id = 'mock-' + l.slug.replace(/_/g, '-');
+      var lectures = Object.assign({}, page.lectures, { form: id + '-form' }); // без окна кнопка ведёт к месту формы в макете
+      window.__lecturesMock[id] = lectures;
+      var extra = { lectures: lectures };
+      if (page.includes) extra.includes = page.includes;
+      if (page.tariffs) extra.tariffs = page.tariffs;
+      if (page.pageCss) styles.push(page.pageCss.replace(/\.price-auto_component\b/g, '#' + id + '.price-auto_component'));
+      var attrs = ' id="' + id + '" data-price-auto data-course="' + l.slug + '" data-api="' + T.API + '" data-system="figure"'
+        + ' data-terms="' + (page.terms === 'off' ? 'off' : 'on') + '"'
+        + (page.layout ? ' data-layout="' + page.layout + '"' : '')
+        + (page.cardTitle === 'off' ? ' data-card-title="off"' : '')
+        + (page.background ? ' style="--pa-section-background: ' + page.background + '"' : '');
+      root.insertAdjacentHTML('beforeend',
+        '<div class="mock_label" id="' + id + '-label"><div class="mock_label-inner"><b>' + l.name + '</b><span>' + l.url + ', лекции ' + lectures.price.toLocaleString('ru-RU') + ' ₽</span></div></div>'
+        + '<section class="price-auto_component mock_block"' + attrs + '>'
+        + '<div class="price-auto_padding"><div class="price-auto_container" data-price-auto-body><p class="mock_loading">Загружаю цены из CMS…</p></div></div>'
+        + '<script type="application/json" data-price-auto-extra>' + JSON.stringify(extra).replace(/</g, '\\u003c') + '<\/script>'
+        + '</section>'
+        + '<div class="mock_form" id="' + id + '-form">Здесь на странице основная форма заявки. Кнопка «Оставить заявку» в карточке лекций открывает окно с формой поверх страницы; сюда она ведёт, только если окно не открылось.</div>');
+      nav.insertAdjacentHTML('beforeend', '<li><a href="#' + id + '-label">' + l.name + '</a></li>');
+    });
+    var style = document.createElement('style');
+    style.textContent = styles.join('\n');
+    document.head.appendChild(style);
+  })();
+</script>
+<script src="price-auto.js"></script>
+
+<!-- Окно с формой. Разметку собирает build-lectures-modal.mjs, руками не править. -->
+<!-- lectures-modal:start -->
+<dialog class="lectures-modal_component academy-page" id="lectures-request" aria-labelledby="lectures-request-form-heading" data-js="lectures-modal"><div class="lectures-modal_scroll"><div class="lectures-modal_bar"><button class="lectures-modal_close" type="button" aria-label="Закрыть окно" data-lectures-modal-close></button></div><form id="lectures-request-form" class="request-form_component" data-academy-request-form data-mode="course" data-tilda-form-name="lectures-mock-form" data-hours-from="10" data-hours-to="19" data-source="Лекции в записи" data-device-field="form_source" data-device-mode="append" aria-labelledby="lectures-request-form-heading" novalidate><div class="request-form_intro section-header_component is-left is-responsive" data-request-content><h2 class="section-title_component is-left is-responsive" id="lectures-request-form-heading">Заявка на&nbsp;доступ к&nbsp;лекциям в&nbsp;записи</h2><p class="section-subtitle_component">Менеджер напишет и&nbsp;ответит на&nbsp;вопросы об&nbsp;оплате и&nbsp;доступе.</p></div><div class="request-form_body" data-request-content><p class="request-form_summary" id="lectures-request-form-summary" role="status" aria-live="polite" data-request-summary></p><div class="request-form_fields"><div class="request-form_field" data-request-field="name" data-state="idle"><label class="request-form_label" for="lectures-request-form-name">Имя</label><input class="request-form_input" id="lectures-request-form-name" type="text" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Анна" maxlength="80" required aria-describedby="lectures-request-form-name-error" aria-invalid="false" data-request-input="name"><p class="request-form_error" id="lectures-request-form-name-error" aria-live="polite" data-request-error></p></div><div class="request-form_field is-phone" data-request-field="phone" data-state="idle"><label class="request-form_label" for="input_lectures-request-form-phone">Телефон</label><div class="request-form_phone" id="reclectures-request-form-phone" data-request-phone-mask><div class="request-form_phone-group" data-input-lid="lectures-request-form-phone"><div class="t-input-block"><input class="request-form_input js-phonemask-input" id="input_lectures-request-form-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="+7 900 000-00-00" maxlength="24" required data-phonemask-id="lectures-request-form-phone" data-phonemask-lid="lectures-request-form-phone" data-phonemask-maskcountry="RU" data-phonemask-init="no" data-phonemask-skip-auto-init="true" aria-describedby="lectures-request-form-phone-error lectures-request-form-phone-hint" aria-invalid="false" data-request-input="phone"></div></div></div><p class="request-form_error" id="lectures-request-form-phone-error" aria-live="polite" data-request-error></p><p class="request-form_hint" id="lectures-request-form-phone-hint" data-request-hint>Напишем в&nbsp;выбранный мессенджер, а&nbsp;если не&nbsp;получится, позвоним</p></div></div><div class="request-form_contact"><div class="request-form_choice" role="radiogroup" aria-labelledby="lectures-request-form-messenger-label" aria-describedby="lectures-request-form-messenger-tip" data-request-messenger><div class="request-form_label-row"><span class="request-form_label" id="lectures-request-form-messenger-label">Где удобнее переписываться</span><button class="request-form_tip-button" type="button" aria-label="Как с вами свяжутся" aria-expanded="false" aria-controls="lectures-request-form-messenger-tip" data-request-tip><svg class="request-form_tip-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M6.9 7a2.15 2.15 0 0 1 4.2.55c0 1.45-2.1 1.85-2.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="13.2" r=".95" fill="currentColor"/></svg></button></div><p class="request-form_tip" id="lectures-request-form-messenger-tip" hidden>В&nbsp;Telegram напишем по&nbsp;нику. В&nbsp;MAX напишем на&nbsp;номер телефона, который вы&nbsp;указали выше.</p><div class="request-form_choice-options"><input class="request-form_choice-input" type="radio" name="messenger" value="telegram" id="lectures-request-form-messenger-telegram" checked><label class="request-form_choice-option" for="lectures-request-form-messenger-telegram"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.4809 4.10863C16.6868 4.02196 16.9122 3.99206 17.1336 4.02206C17.355 4.05206 17.5643 4.14085 17.7398 4.2792C17.9152 4.41755 18.0504 4.60039 18.1312 4.8087C18.212 5.01701 18.2355 5.24316 18.1992 5.46363L16.3092 16.9278C16.1259 18.0336 14.9125 18.6678 13.8984 18.117C13.05 17.6561 11.79 16.9461 10.6567 16.2053C10.09 15.8345 8.3542 14.647 8.56754 13.802C8.75087 13.0795 11.6675 10.3645 13.3342 8.7503C13.9884 8.11613 13.69 7.7503 12.9175 8.33363C10.9992 9.78196 7.9192 11.9845 6.90087 12.6045C6.00254 13.1511 5.5342 13.2445 4.9742 13.1511C3.95254 12.9811 3.00504 12.7178 2.2317 12.397C1.1867 11.9636 1.23754 10.527 2.23087 10.1086L16.4809 4.10863Z" fill="currentColor"/></svg><span lang="en">Telegram</span></label><input class="request-form_choice-input" type="radio" name="messenger" value="max" id="lectures-request-form-messenger-max"><label class="request-form_choice-option" for="lectures-request-form-messenger-max"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.2238 19.9426C8.26666 19.9426 7.35714 19.6569 5.77618 18.514C4.77618 19.7997 1.60952 20.8045 1.47142 19.0854C1.47142 17.795 1.18571 16.7045 0.861895 15.514C0.476181 14.0473 0.0380859 12.414 0.0380859 10.0473C0.0380859 4.39496 4.67618 0.142578 10.1714 0.142578C15.6714 0.142578 19.9809 4.60448 19.9809 10.0997C19.9898 12.6981 18.9674 15.1938 17.1381 17.0391C15.3088 18.8846 12.8221 19.9288 10.2238 19.9426ZM10.3047 5.02829C7.62856 4.8902 5.54285 6.74258 5.08094 9.64733C4.69999 12.0521 5.37618 14.9807 5.95237 15.133C6.22856 15.1997 6.9238 14.6378 7.35714 14.2045C8.07367 14.6995 8.90808 14.9968 9.77615 15.0664C11.1092 15.1305 12.4141 14.669 13.4105 13.7813C14.4069 12.8935 15.0153 11.6503 15.1047 10.3188C15.1568 8.98449 14.6831 7.68308 13.7854 6.69456C12.8878 5.70604 11.6379 5.10941 10.3047 5.03305V5.02829Z" fill="currentColor"/></svg><span lang="en">MAX</span></label></div></div><div class="request-form_field is-telegram" data-request-field="telegram" data-state="idle"><div class="request-form_label-row"><label class="request-form_label" for="lectures-request-form-telegram">Ник в&nbsp;Telegram</label><button class="request-form_tip-button" type="button" aria-label="Зачем нужен ник" aria-expanded="false" aria-controls="lectures-request-form-telegram-tip" data-request-tip><svg class="request-form_tip-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M6.9 7a2.15 2.15 0 0 1 4.2.55c0 1.45-2.1 1.85-2.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="13.2" r=".95" fill="currentColor"/></svg></button></div><p class="request-form_tip" id="lectures-request-form-telegram-tip" hidden>По&nbsp;номеру в&nbsp;Telegram найти получается не&nbsp;всегда, поэтому нужен ник. Он&nbsp;есть в&nbsp;«Настройках», строка «Имя пользователя».</p><input class="request-form_input" id="lectures-request-form-telegram" type="text" name="telegram" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="@anna_psy" maxlength="64" required aria-describedby="lectures-request-form-telegram-error lectures-request-form-telegram-tip" aria-invalid="false" data-request-input="telegram"><p class="request-form_error" id="lectures-request-form-telegram-error" aria-live="polite" data-request-error></p></div></div><div class="request-form_actions"><button class="request-form_submit" type="submit" aria-busy="false" disabled data-request-submit><span class="request-form_submit-label">Оставить заявку</span><span class="request-form_submit-busy" aria-hidden="true"><span class="request-form_spinner"></span>Отправляем…</span></button><div class="request-form_help" data-request-help hidden><p class="request-form_help-text" data-request-help-text></p><div class="request-form_bots"><a class="request-form_bot is-primary" href="https://t.me/Welcometoasp_bot" target="_blank" rel="noopener"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.4809 4.10863C16.6868 4.02196 16.9122 3.99206 17.1336 4.02206C17.355 4.05206 17.5643 4.14085 17.7398 4.2792C17.9152 4.41755 18.0504 4.60039 18.1312 4.8087C18.212 5.01701 18.2355 5.24316 18.1992 5.46363L16.3092 16.9278C16.1259 18.0336 14.9125 18.6678 13.8984 18.117C13.05 17.6561 11.79 16.9461 10.6567 16.2053C10.09 15.8345 8.3542 14.647 8.56754 13.802C8.75087 13.0795 11.6675 10.3645 13.3342 8.7503C13.9884 8.11613 13.69 7.7503 12.9175 8.33363C10.9992 9.78196 7.9192 11.9845 6.90087 12.6045C6.00254 13.1511 5.5342 13.2445 4.9742 13.1511C3.95254 12.9811 3.00504 12.7178 2.2317 12.397C1.1867 11.9636 1.23754 10.527 2.23087 10.1086L16.4809 4.10863Z" fill="currentColor"/></svg><span>Написать в&nbsp;Telegram</span></a></div></div><p class="request-form_legal">Нажимая на кнопку «Оставить заявку», я даю <a href="https://modern-psy.ru/agreement" target="_blank" rel="noopener noreferrer">согласие</a> на обработку моих персональных данных в соответствии с <a href="https://modern-psy.ru/privacy" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a></p></div></div><p class="request-form_note" data-request-content>Ответим с&nbsp;10:00 до&nbsp;19:00 по&nbsp;Москве, без&nbsp;выходных</p><div class="request-form_success section-header_component is-left is-responsive" tabindex="-1" data-request-success hidden><h2 class="section-title_component is-left is-responsive" id="lectures-request-form-success-heading" tabindex="-1" data-request-success-heading>Заявка принята</h2><p class="section-subtitle_component" data-request-success-text>Менеджер скоро свяжется с&nbsp;вами.</p><div class="request-form_bots is-success"><a class="request-form_bot is-primary" href="https://t.me/Welcometoasp_bot" target="_blank" rel="noopener"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.4809 4.10863C16.6868 4.02196 16.9122 3.99206 17.1336 4.02206C17.355 4.05206 17.5643 4.14085 17.7398 4.2792C17.9152 4.41755 18.0504 4.60039 18.1312 4.8087C18.212 5.01701 18.2355 5.24316 18.1992 5.46363L16.3092 16.9278C16.1259 18.0336 14.9125 18.6678 13.8984 18.117C13.05 17.6561 11.79 16.9461 10.6567 16.2053C10.09 15.8345 8.3542 14.647 8.56754 13.802C8.75087 13.0795 11.6675 10.3645 13.3342 8.7503C13.9884 8.11613 13.69 7.7503 12.9175 8.33363C10.9992 9.78196 7.9192 11.9845 6.90087 12.6045C6.00254 13.1511 5.5342 13.2445 4.9742 13.1511C3.95254 12.9811 3.00504 12.7178 2.2317 12.397C1.1867 11.9636 1.23754 10.527 2.23087 10.1086L16.4809 4.10863Z" fill="currentColor"/></svg><span>Написать в&nbsp;Telegram</span></a></div></div></form></div></dialog>
+<!-- lectures-modal:end -->
+
+<script>
+  // Обвязка макета для окна. На лендинге её не будет: там своя нативная форма Тильды
+  // и одна цена, которую можно вписать в текст сразу.
+  (async function () {
+    var dialog = document.querySelector('[data-js="lectures-modal"]');
+    var subtitle = dialog.querySelector('.request-form_intro .section-subtitle_component');
+    var BASE = subtitle.textContent;
+    var NBSP = '\u00a0', JOIN = '\u2060';
+    function digits(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP); }
+
+    // 1. Под заголовком — цена того лендинга, с которого открыли окно
+    dialog.addEventListener('lectures-modal:open', function (event) {
+      var block = event.detail.trigger && event.detail.trigger.closest('[data-price-auto]');
+      var l = block && window.__lecturesMock[block.id];
+      if (!l) return;
+      var months = l.months || 12;
+      subtitle.textContent = 'Лекции в записи: ' + digits(l.price) + NBSP + '₽ или ' + digits(l.perMonth || l.price / months)
+        + NBSP + '₽' + JOIN + '/' + JOIN + 'мес в' + NBSP + 'рассрочку на' + NBSP + months + NBSP + 'мес. ' + BASE;
+    });
+
+    // 2. Поддельная нативная форма Тильды, как на стенде формы (web-academy/shared/academy/tests):
+    //    форма заявки заполняет её и «отправляет», через полсекунды приходит успех. Никуда ничего не уходит.
+    var record = document.createElement('section');
+    record.className = 't-rec';
+    record.innerHTML = '<form class="t-form">'
+      + '<input type="hidden" name="tildaspec-formname" value="lectures-mock-form">'
+      + '<input type="text" name="Name" data-tilda-rule="name" data-tilda-req="1">'
+      + '<input type="email" name="email" data-tilda-rule="email">'
+      + '<div class="t-input-group t-input-group_ph" data-field-name="Phone">'
+      + '<input class="js-phonemask-result-iso" type="hidden" name="tildaspec-phone-part[]-iso">'
+      + '<input class="t-input t-input-phonemask" type="tel" name="tildaspec-phone-part[]" data-phonemask-code="+7" data-phonemask-iso="ru">'
+      + '<input class="js-phonemask-result js-tilda-rule" type="hidden" name="Phone" data-tilda-rule="phone" data-tilda-rule-minlength="18"></div>'
+      + '<div class="t-input-group t-input-group_contact_method" data-field-name="messenger-type;messenger-id">'
+      + '<input type="radio" name="messenger-type" value="whatsapp" checked><input type="radio" name="messenger-type" value="telegram">'
+      + '<div class="t-contact-method__telegram-value t-phonemask-input-group t-contact-method__hybrid t-contact-method__hidden">'
+      + '<input class="js-phonemask-result-iso" type="hidden" name="tildaspec-phone-part[]-iso" disabled>'
+      + '<input class="t-input t-input-phonemask" type="tel" name="tildaspec-phone-part[]" disabled>'
+      + '<input class="js-phonemask-result js-tilda-rule" type="hidden" name="messenger-id" disabled>'
+      + '<input class="t-input js-username-input js-tilda-rule" type="text" name="messenger-id" disabled></div>'
+      + '<div class="t-contact-method__whatsapp-value t-phonemask-input-group">'
+      + '<input class="js-phonemask-result-iso" type="hidden" name="tildaspec-phone-part[]-iso">'
+      + '<input class="t-input t-input-phonemask" type="tel" name="tildaspec-phone-part[]" data-phonemask-code="+7" data-phonemask-iso="ru">'
+      + '<input class="js-phonemask-result js-tilda-rule" type="hidden" name="messenger-id" data-tilda-rule="phone"></div></div>'
+      + '<button type="submit">Отправить</button></form>';
+    var nativeForm = record.querySelector('form');
+    var group = nativeForm.querySelector('.t-input-group_contact_method');
+    var tgFields = group.querySelector('.t-contact-method__telegram-value');
+    var maxFields = group.querySelector('.t-contact-method__whatsapp-value');
+    function renderMessenger() {
+      var isTg = (group.querySelector('input[name="messenger-type"]:checked') || {}).value === 'telegram';
+      tgFields.classList.toggle('t-contact-method__hidden', !isTg);
+      maxFields.classList.toggle('t-contact-method__hidden', isTg);
+      tgFields.querySelectorAll('input').forEach(function (i) { i.disabled = !isTg || !(i.name === 'messenger-id' && i.type === 'text'); });
+      maxFields.querySelectorAll('input').forEach(function (i) { i.disabled = isTg; });
+    }
+    group.querySelectorAll('input[name="messenger-type"]').forEach(function (i) { i.addEventListener('change', renderMessenger); });
+    renderMessenger();
+    nativeForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      // Что ушло бы в CRM — для проверки в консоли разработчика: window.__lecturesMockSent
+      var value = function (name) { var i = nativeForm.querySelector('input[name="' + name + '"]'); return i ? i.value : null; };
+      window.__lecturesMockSent = { Name: value('Name'), Phone: value('Phone'), form_source: value('form_source'),
+        messengerType: (nativeForm.querySelector('input[name="messenger-type"]:checked') || {}).value };
+      setTimeout(function () {
+        document.dispatchEvent(new CustomEvent('tildaform:aftersuccess', { detail: { form: nativeForm } }));
+      }, 500);
+    });
+    document.body.append(record);
+
+    // 3. Маска телефона Тильды для видимого поля; поддельной форме номер вписываем сами
+    function load(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src; s.onload = resolve; s.onerror = reject;
+        document.body.append(s);
+      });
+    }
+    await load('https://static.tildacdn.com/js/tilda-phone-mask-1.1.min.js').catch(function () {});
+    var realSetValue = window.t_form_phonemask__setValue;
+    window.t_form_phonemask__setValue = function (g, phone, iso, options) {
+      if (!g.closest('.t-form') && typeof realSetValue === 'function') return realSetValue(g, phone, iso, options);
+      var d = String(phone).replace(/\D/g, '');
+      var national = d.indexOf('7') === 0 ? d.slice(1, 11) : d;
+      var formatted = national.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '($1) $2-$3-$4');
+      var visible = g.querySelector('input.t-input-phonemask:not([type="hidden"])');
+      visible.value = formatted;
+      g.querySelectorAll('.js-phonemask-result').forEach(function (i) { i.value = '+7 ' + formatted; });
+      g.querySelectorAll('.js-phonemask-result-iso').forEach(function (i) { i.value = 'ru'; });
+    };
+
+    // 4. Сама форма и окно
+    await load('request-form.js');
+    await load('lectures-modal.js');
+  })();
+</script>
+</body>
+</html>
