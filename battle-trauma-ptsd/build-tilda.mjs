@@ -9,10 +9,10 @@
 // Выход: tilda/*.html, tilda/preview.html, tilda/manifest.json.
 // Файлы в tilda/ руками не править: при следующей сборке они перезапишутся.
 //
-// ⛔ БЛОК ЦЕНЫ В ПАКЕТ НЕ ВХОДИТ. На странице Тильды он стоит отдельным блоком rec6428081701 со своими стилями
-// и скриптом, его не трогаем (AGENTS.md, раздел 13). В index.html лежит его копия между метками
-// price-live:start и price-live:end — только чтобы превью выглядело как сайт. Сборщик её вырезает,
-// а в preview.html ставит обратно на то же место, без изменений.
+// ⛔ БЛОК ЦЕНЫ — стандартный блок генератора /pricing (с 17.12.2026, по просьбе Дарьи). Его код лежит в index.html
+// между метками price:start и price:end, собирает его price-sync.mjs из свежих цен CMS. Здесь он только
+// оборачивается и идёт отдельным T123 (13-price) как есть, руками его не править (AGENTS.md, раздел 13).
+// «Гибкие условия оплаты» внутри блока цены: своей секции условий у лендинга больше нет.
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 
@@ -48,12 +48,18 @@ new Function(requestFormJsTilda);
 
 const main = source.match(/<main class="main-wrapper academy-page btp-page"[^>]*>([\s\S]*)<\/main>/);
 if (!main) throw new Error('index.html: не найден <main class="main-wrapper academy-page btp-page">');
-// Копию блока цены вырезаем: в пакет она не идёт.
-const PRICE = /[ \t]*<!-- price-live:start -->[\s\S]*?<!-- price-live:end -->\n?/;
-const priceCopy = main[1].match(PRICE);
-if (!priceCopy) throw new Error('index.html: не найдены метки price-live:start и price-live:end');
-const body = main[1].replace(PRICE, '');
-if (/data-battle-trauma-pricing|data-price-auto|price-auto_component/.test(body)) throw new Error('Вне меток price-live остался код блока цены');
+// Блок цены (между метками price) — готовый блок генератора, идёт отдельным T123 как есть.
+const priceMatch = main[1].match(/<!-- price:start[^>]*-->([\s\S]*?)<!-- price:end -->/);
+if (!priceMatch || !priceMatch[1].includes('data-price-auto') || !priceMatch[1].includes('data-course="battle-trauma-ptsd"')) {
+  throw new Error('index.html: нет блока цены, сначала запустить price-sync.mjs');
+}
+const priceBlock = priceMatch[1].trim();
+// Предупреждение «⛔⛔⛔ СТОП» идёт первой строкой блока T123, до обёртки страницы (AGENTS.md, раздел 13).
+const priceStop = priceBlock.match(/^<!-- ⛔⛔⛔ СТОП[\s\S]*?-->/);
+if (!priceStop) throw new Error('блок цены без предупреждения «СТОП»: пересобрать price-sync.mjs');
+const priceBody = priceBlock.slice(priceStop[0].length).trim();
+const body = main[1].replace(priceMatch[0], '');
+if (/data-battle-trauma-pricing|data-price-auto|price-auto_component/.test(body)) throw new Error('Вне меток price остался код блока цены');
 
 // Картинки должны быть с CDN: локальные файлы в Тильду не переносятся.
 const styles = [css, blocksCss, diplomaCss, academyCss, requestFormCss].join('\n');
@@ -73,7 +79,6 @@ const titles = {
   program: 'Программа обучения, три раздела',
   certificate: 'Удостоверение о повышении квалификации',
   academy: 'Почему выбирают нас, со стилями компонента «Витрина Академии»',
-  terms: 'Гибкие условия оплаты (вместо старого блока rec6726405601)',
   signup: 'Форма заявки (общий компонент request-form), со стилями компонента',
   faq: 'Ответы на популярные вопросы',
 };
@@ -107,8 +112,11 @@ for (const markup of sections) {
   const title = titles[id];
   if (!title) throw new Error(`Нет названия для секции ${id}`);
   const style = ownStyle[id] ? `<style>\n${ownStyle[id].trim()}\n</style>\n` : '';
-  const note = id === 'terms' ? ' Ставится сразу ПОСЛЕ блока цены rec6428081701 (его не трогать).' : '';
-  await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами.${note} -->\n${style}${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
+  // Блок цены — между «Почему выбирают нас» и формой заявки, как на превью.
+  if (id === 'signup') {
+    await write('price', `${priceStop[0]}\n${wrap('price', `\n${priceBody}\n`)}`, 'Стоимость обучения (блок цены из CMS)', 'BODY');
+  }
+  await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${style}${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
 }
 
 // 3. Скрипт страницы: CMS, вкладки, FAQ, бегущая строка, номер Метрики для формы.
@@ -122,30 +130,31 @@ await write('scene', `<!-- СЦЕНА ИЗ ТОЧЕК «Каска на стол
 // 4. Скрипт формы заявки: после блока с формой Тильды и после скрипта страницы, без комментариев.
 await write('request-form', `<!-- СКРИПТ ФОРМЫ ЗАЯВКИ (общий компонент request-form). После блока с формой Тильды, сразу за скриптом страницы. -->\n<script>\n${requestFormJsTilda}\n</script>\n`, 'Скрипт формы заявки', 'FOOTER');
 
-// 5. Микроразметка: курс и FAQ (оба блока JSON-LD из index.html). Цены в разметке курса нет:
-//    цену показывает чужой блок rec6428081701, разметку с ценой с ним не сверить.
-const ld = [...source.matchAll(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g)].map(m => m[0]);
-if (!ld.some(b => b.includes('"Course"')) || !ld.some(b => b.includes('"FAQPage"'))) throw new Error('index.html: нет микроразметки Course или FAQPage');
-for (const b of ld) JSON.parse(b.replace(/^<script[^>]*>|<\/script>$/g, ''));
-await write('seo', `<!-- МИКРОРАЗМЕТКА: курс и FAQ. Отдельный T123 в конце страницы. Тексты FAQ совпадают с секцией faq. -->\n${ld.join('\n')}\n`, 'Микроразметка курса и FAQ', 'FOOTER');
+// 5. Микроразметка: курс (из генератора цен, блок цены переписывает в ней потоки и цены) и FAQ.
+//    Организация размечена внутри курса (provider).
+const courseLd = source.match(/<!-- price-ld:start[^>]*-->([\s\S]*?)<!-- price-ld:end -->/);
+if (!courseLd || !courseLd[1].includes('data-price-auto-ld="battle-trauma-ptsd"')) throw new Error('index.html: нет микроразметки курса, сначала запустить price-sync.mjs');
+const faqLd = [...source.matchAll(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g)].map(m => m[0]).filter(b => b.includes('"FAQPage"'));
+if (faqLd.length !== 1) throw new Error('index.html: нет микроразметки FAQPage');
+for (const b of [courseLd[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1], faqLd[0].replace(/^<script[^>]*>|<\/script>$/g, '')]) JSON.parse(b);
+await write('seo', `${courseLd[1].trim()}\n<!-- Вопросы-ответы: тексты совпадают с секцией faq. Другой разметки курса (Course) на странице быть не должно. -->\n${faqLd[0]}\n`, 'Микроразметка курса и FAQ', 'FOOTER');
 
 // Проверки: локальные ссылки, сохранность и уникальность id, целостность якорей.
 const all = blocks.map(b => b.text).join('\n');
 if (/(?:src|href)="\.\/|(?:src|href)="img\/|url\((['"]?)\.\/|localhost|127\.0\.0\.1/.test(all)) throw new Error('В блоках остались локальные ссылки');
 if (/fonts\.googleapis/.test(all)) throw new Error('В блоках осталась ссылка на Google Fonts');
-if (/data-battle-trauma-pricing|price-auto_component/.test(all)) throw new Error('В пакет попал код блока цены');
+if (/data-battle-trauma-pricing|data-course-pricing-config|BattleTraumaPricing/.test(all)) throw new Error('В пакет попал код старого блока цены');
+if (blocks.filter(b => /class="price-auto_component/.test(b.text)).map(b => b.slug).join() !== 'price') throw new Error('Код блока цены должен быть только в блоке price');
 const ids = text => [...text.matchAll(/(?<![\w-])id="([^"]+)"/g)].map(m => m[1]);
-const sourceIds = ids(body).sort().join();
-const exportIds = ids(blocks.filter(b => b.text.startsWith('<!-- СЕКЦИЯ')).map(b => b.text).join(''));
+const sourceIds = [...ids(body), ...ids(priceBlock)].sort().join();
+const exportIds = ids(blocks.filter(b => b.text.startsWith('<!-- СЕКЦИЯ') || b.slug === 'price').map(b => b.text).join(''));
 if (sourceIds !== [...exportIds].sort().join()) throw new Error('Набор id в блоках не совпадает с index.html');
 if (new Set(exportIds).size !== exportIds.length) throw new Error('Повторяющиеся id в блоках');
 for (const link of all.matchAll(/href="#([a-z][a-z0-9-]*)"/g)) if (!exportIds.includes(link[1])) throw new Error(`Якорь без цели: #${link[1]}`);
 
 // preview.html: блоки в обёртках, как их рисует Тильда, плюс правило ссылок из custom.css сайта.
-// Копия блока цены стоит на своём месте (между academy и terms) только для проверки глазами.
 const rec = text => `<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">\n${text}</div></div></div></div>\n`;
-const priceRec = `<!-- Копия блока цены rec6428081701 с сайта. В пакет не входит, в Тильде остаётся как есть. -->\n<div class="main-wrapper academy-page btp-page" data-academy="1">\n${priceCopy[0]}</div>\n`;
-const previewBlocks = blocks.map(b => (b.slug === 'terms' ? rec(priceRec) : '') + rec(b.text)).join('');
+const previewBlocks = blocks.map(b => rec(b.text)).join('');
 const preview = `<!doctype html>\n<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Военная травма и ПТСР: проверка блоков T123</title>\n<link rel="stylesheet" href="../../academy-base/v1.css"><!-- на сайте v1 лежит в custom.css Тильды -->
 <style>/* как в custom.css на modern-psy.ru */ a { color: inherit !important; } body { margin: 0; background: #f5f5f5; }</style></head><body><div id="allrecords">\n${previewBlocks}</div></body></html>\n`;
 await fs.writeFile(new URL('preview.html', out), preview);
@@ -154,10 +163,22 @@ await fs.writeFile(new URL('manifest.json', out), JSON.stringify({
   pageid: 148764596,
   // Сверено с опубликованной страницей и черновиком Тильды, перенесено и опубликовано 17.12.2026.
   keep: {
-    rec6428081701: 'Блок цены. НЕ ТРОГАТЬ: остаётся на странице как есть, между секциями academy и terms.',
     rec2383102831: 'Нативная форма Тильды womens-care (скрыта): в неё отправляет заявку общая форма request-form. Оставить, поставить после faq, перед scripts.',
-    rec2382503981: 'Старые стили страницы. Оставить включённым: из него блок цены берёт фон страницы (правило .pa-r[data-battle-trauma-pricing]). Без него полоса цены станет голубоватой (#eff2f9). Остальные его правила привязаны к старым классам и на новые секции не действуют.',
     rec2383104151: 'Старое всплывающее окно с формой (T702, открывается по #form). Новые секции на него не ссылаются; оставить как есть.',
+  },
+  // Блоки пакета на странице (залиты 17.12.2026). 13-price залит 17.12.2026 сразу под старым блоком цены.
+  records: {
+    '00-styles': 'rec6974967401', '01-styles-blocks': 'rec6974968201', '02-hero': 'rec6974968801', '03-trust': 'rec6974969601',
+    '04-challenge': 'rec6974971101', '05-benefits': 'rec6974972401', '06-audience': 'rec6974972901', '07-learn': 'rec6974973801',
+    '08-formats': 'rec6974974701', '09-teachers': 'rec6974975901', '10-program': 'rec6974976401', '11-certificate': 'rec6974979501',
+    '12-academy': 'rec6974980101', '13-price': 'rec6981545001', '14-signup': 'rec6974981401', '15-faq': 'rec6974982801',
+    '16-scripts': 'rec6974983601', '17-scene': 'rec6974984601', '18-request-form': 'rec6974988501', '19-seo': 'rec6974989201',
+  },
+  // Замена блока цены на стандартный (17.12.2026): что скрыть, когда 13-price встанет на страницу.
+  hideForPrice: {
+    rec6428081701: 'старый блок цены (обёртка BattleTraumaPricing, цены в конфиге): новый 13-price встаёт сразу под ним',
+    rec6974980601: 'прежняя секция лендинга «Гибкие условия оплаты» (13-terms): условия теперь внутри блока цены',
+    rec2382503981: 'старые стили страницы: из них брала фон только старая обёртка цены (.pa-r[data-battle-trauma-pricing])',
   },
   hide: {
     rec2382503181: 'старые стили, часть 1',
@@ -173,13 +194,13 @@ await fs.writeFile(new URL('manifest.json', out), JSON.stringify({
     rec2382703171: 'старый блок удостоверения',
     rec2382703201: 'старый «Почему выбирают нас»',
     rec2382703291: 'старый скрипт преподавателей (в нём Иона Гусаченко)',
-    rec6726405601: 'старые «Гибкие условия оплаты» (заменяет секция terms)',
+    rec6726405601: 'старые «Гибкие условия оплаты» (теперь внутри блока цены)',
     rec6726409001: 'старая форма заявки «Занятия начнутся…»',
     rec6726409901: 'старый скрипт формы заявки',
     rec6726414601: 'старые «Ответы на популярные вопросы»',
   },
-  // Итоговый порядок: новые блоки 00–12 → блок цены → 13–15 → нативная форма → 16–19.
-  order: ['00-styles', '01-styles-blocks', '02-hero … 12-academy', 'rec6428081701', '13-terms', '14-signup', '15-faq', 'rec2383102831', '16-scripts', '17-scene', '18-request-form', '19-seo'],
+  // Итоговый порядок: блоки 00–15 подряд → нативная форма → 16–19.
+  order: ['00-styles', '01-styles-blocks', '02-hero … 12-academy', '13-price', '14-signup', '15-faq', 'rec2383102831', '16-scripts', '17-scene', '18-request-form', '19-seo'],
   files,
 }, null, 2) + '\n');
 console.log(`Готово: ${sections.length} секций, ${files.length} блоков T123, каждый меньше ${LIMIT} символов.`);
