@@ -31,9 +31,8 @@
                                           в custom.css Тильды --color-line нет */
   --neurodev-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
   --neurodev-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
-  --neurodev-on-dark-accent: #a48df0;       /* номера умений на тёмной плашке «Что вы сможете делать»: 5,5:1,
-                                          как сигнал в анимациях «Теории привязанности» */
-  --neurodev-sketch-line: #9a93b0;          /* строки «текста» в рисунках практических материалов (украшение, не текст) */
+  --neurodev-on-dark-accent: #a993f0;       /* сиреневый на тёмной плашке «Что вы сможете делать»: номера умений
+                                          (5,8:1) и пятно в рисунках; тот же, что у специалиста в сцене первого экрана */
 }
 
 /* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
@@ -417,9 +416,10 @@
    Шесть умений: на телефоне столбиком, от 768 px в две колонки, между ними тонкие светлые линии.
    У умения сиреневый номер (свой короткий кегль, не мельче 16 px), заголовок (content-heading is-card, белый)
    и пояснение (body-text, светло-серый 7,5:1). Пояснение не шире 36rem — около 60 знаков в строке.
-   «Практические материалы» — четыре сиреневые карточки (--color-accent-soft) с SVG-схемами: тёмные линии,
-   белая бумага, одно фиолетовое пятно на рисунок. На телефоне рисунок слева от подписи, от 521 px сверху,
-   от 1025 px четыре карточки в ряд.
+   «Практические материалы» — четыре тёмные карточки (--neurodev-dark-card, как карточки на тёмных плашках v1)
+   с рисунками точками в стиле сцены первого экрана: светлые точки того же цвета, одно сиреневое пятно на рисунок.
+   Светлые сиреневые карточки Дарья 18.12.2026 отклонила: «не на таких светлых подложках».
+   На телефоне рисунок слева от подписи, от 521 px сверху, от 1025 px четыре карточки в ряд.
    Можно править: поля плашки, промежутки, ширины колонок. Цвета рисунков — только токенами ниже. */
 .neurodev-page .neurodev-result_plate {
   --body-text-color: var(--neurodev-on-dark-muted);
@@ -462,30 +462,34 @@
   gap: 1rem;
   padding: var(--card-padding);
   border-radius: var(--radius-card);
-  background: var(--color-accent-soft);
+  background: var(--neurodev-dark-card);
 }
-.neurodev-page .neurodev-result_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-result_card .content-heading_component { color: var(--color-text-on-dark); text-wrap: balance; }
 .neurodev-page .neurodev-result_svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-/* Рисунки: бумага белая с тёмной обводкой, строки текста серо-сиреневые, акцент фиолетовый */
-.neurodev-page .neurodev-result_svg :is(.is-paper, .is-ink, .is-faint, .is-accent, .is-paper-line) {
+/* Рисунки точками, как сцена первого экрана: линия рисунка — пунктир из круглых точек (штрих почти нулевой длины
+   с круглым концом). Цвет точек — как у мальчика в сцене (--color-text-on-dark-muted), сиреневый — как у специалиста.
+   Размер точки и шаг заданы в единицах рисунка и подобраны под ширину рисунка на каждой ступени,
+   чтобы на экране точка была около 2 px, шаг около 4–5 px. */
+.neurodev-page .neurodev-result_cards { --sketch-dot: 2.9; --sketch-gap: 6.4; --sketch-gap-dense: 4; --sketch-dot-bold: 4.2; }
+.neurodev-page .neurodev-result_svg .is-dots {
   fill: none;
-  stroke-width: 2;
+  stroke: var(--color-text-on-dark-muted);
+  stroke-width: var(--sketch-dot);
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 0.1 var(--sketch-gap);
 }
-.neurodev-page .neurodev-result_svg .is-paper { fill: var(--color-surface-primary); stroke: var(--color-surface-dark); }
-.neurodev-page .neurodev-result_svg .is-ink { stroke: var(--color-surface-dark); }
-.neurodev-page .neurodev-result_svg .is-faint { stroke: var(--neurodev-sketch-line); }
-.neurodev-page .neurodev-result_svg .is-accent { stroke: var(--color-accent-text); stroke-width: 2.5; }
-.neurodev-page .neurodev-result_svg .is-paper-line { stroke: var(--color-surface-primary); }
-.neurodev-page .neurodev-result_svg .is-ink-fill { fill: var(--color-surface-dark); }
-.neurodev-page .neurodev-result_svg .is-accent-fill { fill: var(--color-accent-text); }
+.neurodev-page .neurodev-result_svg .is-dots.is-dense { stroke-dasharray: 0.1 var(--sketch-gap-dense); }
+.neurodev-page .neurodev-result_svg .is-dots.is-bold { stroke-width: var(--sketch-dot-bold); }
+.neurodev-page .neurodev-result_svg .is-dot { fill: var(--color-text-on-dark-muted); }
+.neurodev-page .neurodev-result_svg .is-faint { opacity: 0.45; }
+.neurodev-page .neurodev-result_svg .is-dots.is-accent { stroke: var(--neurodev-on-dark-accent); }
+.neurodev-page .neurodev-result_svg .is-dot.is-accent { fill: var(--neurodev-on-dark-accent); }
 
 /* Проявление рисунков: один раз, когда карточки попадают на экран. page.js сначала ставит is-armed (рисунки
    спрятаны), потом is-visible. Без скрипта, при «уменьшить движение» и если блок уже на экране — всё видно сразу.
-   Отметки появляются (opacity и transform), галочки рисуются (stroke-dashoffset на маленьком SVG, как
-   на «Теории привязанности»), книги поднимаются на полку. Задержка: своя у фигуры (--d) плюс у карточки.
+   Отметки и галочки появляются (opacity и transform), книги поднимаются на полку. Задержка: своя у фигуры (--d) плюс у карточки.
    Сдвиг книг 10 — в единицах рисунка (viewBox), а не в пикселях экрана. */
 .neurodev-page .neurodev-result_card:nth-child(2) { --card-d: 0.15s; }
 .neurodev-page .neurodev-result_card:nth-child(3) { --card-d: 0.3s; }
@@ -496,23 +500,18 @@
   transition: opacity 0.5s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(var(--card-d, 0s) + var(--d, 0s));
 }
-.neurodev-page .neurodev-result_draw {
-  stroke-dasharray: 1;
-  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--card-d, 0s) + var(--d, 0s));
-}
 .neurodev-page [data-results].is-armed:not(.is-visible) .neurodev-result_pop { opacity: 0; transform: scale(0.4); }
 .neurodev-page [data-results].is-armed:not(.is-visible) .neurodev-result_rise { opacity: 0; transform: translateY(10px); }
-.neurodev-page [data-results].is-armed:not(.is-visible) .neurodev-result_draw { stroke-dashoffset: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .neurodev-page :is(.neurodev-result_pop, .neurodev-result_rise, .neurodev-result_draw) { transition: none; }
+  .neurodev-page :is(.neurodev-result_pop, .neurodev-result_rise) { transition: none; }
 }
 
 @media (min-width: 32.5625rem) {
   .neurodev-page .neurodev-result_plate { padding: 1.5rem; }
   .neurodev-page .neurodev-result_cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .neurodev-page .neurodev-result_card { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: end; gap: 1.25rem; }
-  .neurodev-page .neurodev-result_svg { max-width: 14rem; justify-self: center; align-self: center; }
+  .neurodev-page .neurodev-result_cards { --sketch-dot: 1.9; --sketch-gap: 4.3; --sketch-gap-dense: 2.7; --sketch-dot-bold: 2.8; }
+  .neurodev-page .neurodev-result_svg { max-width: 16rem; justify-self: center; align-self: center; }
 }
 @media (min-width: 48rem) {
   .neurodev-page .neurodev-result_plate { gap: 2.5rem; padding: 2rem; }
@@ -528,7 +527,7 @@
   .neurodev-page .neurodev-result_list { column-gap: 5rem; }
   .neurodev-page .neurodev-result_item { padding-block: 1.75rem; }
   .neurodev-page .neurodev-result_materials { gap: 1.25rem; }
-  .neurodev-page .neurodev-result_cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .neurodev-page .neurodev-result_cards { --sketch-dot: 1.9; --sketch-gap: 4.3; --sketch-gap-dense: 2.7; --sketch-dot-bold: 2.8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 
