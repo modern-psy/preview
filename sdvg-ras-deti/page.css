@@ -1,0 +1,818 @@
+/* ==========================================================================
+   Лендинг «СДВГ и РАС в практике детских специалистов: от диагностики к доказательному сопровождению»
+   · повышение квалификации. Собран 18.12.2026 на общих стилях v1 по ТЗ Дарьи.
+   Основа — «Военная травма и ПТСР» (/battle-trauma-ptsd, 17.12.2026): тёмный первый экран со сценой из точек,
+   строка доверия, карточки «Кому подойдёт», преподаватели вкладками, программа аккордеоном, вопросы.
+   Свои блоки этой страницы: «Узнаёте эти ситуации» (раздел 3), «Что вы сможете делать» (раздел 5)
+   и «Как проходит обучение» (раздел 6).
+
+   Основа — общие стили лендингов v1 (/academy-base/v1.css): шрифт, цвета, каркас
+   main-wrapper → padding-global → container-xlarge (1520 px, поля от 16 px), отступы секций
+   section-spacing_component, роли текста body-text_component и кнопка button_component.
+   Здесь только раскладка блоков и цвета, которых нет в v1.
+   НЕЛЬЗЯ: задавать здесь кегли, межстрочные и насыщенность текста секций: размер текста
+   меняется только сменой класса роли в index.html (таблица в academy-base/README.md).
+   Исключения — первый экран (раздел 1): утверждённый блок со своими кеглями, стили перенесены один в один;
+   строка доверия (раздел 2) и номера в разделах 5 и 6: у них свой короткий кегль (не мельче 16 px).
+
+   Правила секций начинаются с .neurodev-page (neurodev — нейроразвитие), у первого экрана — свой префикс .neurodev-hero.
+   Ступени ширины секций как в v1: до 520 · от 521 · от 768 · от 1025 px.
+   Порядок разделов — как секции на странице.
+   ========================================================================== */
+
+/* ---------- 0. Цвета и общие настройки ----------
+   Цвета из v1 (--color-*). Свои — только здесь, в правилах секций ниже hex-кодов нет. Значения — как на /couples-therapy. */
+.neurodev-page {
+  --neurodev-muted: #625f6a;              /* второстепенный текст на белом 6,2:1 и на #f5f5f5 5,7:1 */
+  --neurodev-line: #d9d8df;               /* тонкие линии между пунктами, маркеры списков */
+  --neurodev-on-dark-muted: #b9b4c4;      /* текст карточек на тёмной плашке: на #2b2334 7,4:1, на карточке около 6:1 */
+  --neurodev-dark-card: rgb(255 255 255 / 8%); /* карточка на тёмной плашке, как на /couple-requests */
+  --neurodev-line-soft: #e8e7ee;            /* линии между строками на белом. Как --color-line в v1, но своя:
+                                          в custom.css Тильды --color-line нет */
+  --neurodev-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
+  --neurodev-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
+}
+
+/* Отступ закреплённого при прокрутке заголовка «Программы» от верха окна: под шапкой сайта на Тильде
+   (около 78 px) с зазором, как на /couple-requests (6.5rem = 104 px). */
+.neurodev-page { --neurodev-sticky-top: 6.5rem; }
+
+/* Серый текст v1 (#7b7b7c) даёт на белом 4,2:1, на #f5f5f5 — 3,9:1: для текста мельче 24 px мало.
+   На этой странице берём темнее, как на /couple-requests. */
+.neurodev-page { --body-text-color: var(--neurodev-muted); --section-subtitle-color: var(--neurodev-muted); }
+
+.neurodev-page ::selection { background: var(--color-accent-soft); color: var(--color-text-primary); }
+
+/* Боковые поля страницы — как у эталонного блока «Почему выбирают нас» (academy.css, решение Дарьи 25.11.2026):
+   до 767 px 16 px, 768–1024 px 24 px, от 1025 px формула v1 (не меньше 24 px). Так края всех блоков совпадают. */
+.main-wrapper.neurodev-page { --page-padding: 1rem; }
+@media (min-width: 48rem) {
+  .main-wrapper.neurodev-page { --page-padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .main-wrapper.neurodev-page { --page-padding: clamp(1.5rem, 4.7619vw, 5rem); }
+}
+
+/* Кегли карточек — по эталону «Почему выбирают нас» (25.11.2026):
+   заголовок карточки (content-heading is-prominent) 24 · 28 · 32 · 36 px,
+   текст карточки (body-text is-showcase и --neurodev-showcase-size) 16 · 18 · 20 · 24 px.
+   Поля внутри карточек и плашек — --card-padding (16 px), как у карточек эталона. */
+.main-wrapper.neurodev-page { --content-prominent-size: 1.5rem; --neurodev-showcase-size: 1rem; }
+@media (min-width: 32.5625rem) { .main-wrapper.neurodev-page { --content-prominent-size: 1.75rem; --neurodev-showcase-size: 1.125rem; } }
+@media (min-width: 48rem) { .main-wrapper.neurodev-page { --content-prominent-size: 2rem; --neurodev-showcase-size: 1.25rem; } }
+@media (min-width: 64.0625rem) { .main-wrapper.neurodev-page { --content-prominent-size: 2.25rem; --neurodev-showcase-size: 1.5rem; } }
+/* У эталона тексты короткие и межстрочный 1,1; у нас абзацы длиннее, поэтому 1,3 */
+.neurodev-page .body-text_component.is-showcase { line-height: 1.3; }
+
+/* Списки в карточках без браузерных точек и отступов */
+.neurodev-page :is(.neurodev-trust_list, .neurodev-audience_scores, .neurodev-program_list, .neurodev-program_topics, .neurodev-program_facts, .neurodev-pain_grid, .neurodev-result_list, .neurodev-result_chips, .neurodev-process_path) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Подзаголовок секции не шире 46rem (около 80 знаков в строке) */
+.neurodev-page .section-header_component.is-left .section-subtitle_component { max-width: 46rem; }
+
+/* Колонка шириной 64rem по центру: вопросы и ответы (блок цены задаёт ту же ширину сам, layout wa-narrow) */
+.neurodev-page .neurodev-narrow { width: 100%; max-width: 64rem; margin-inline: auto; }
+
+
+/* ---------- 1. Первый экран ----------
+   С 26.11.2026 по образцу первого экрана /psychiatry-for-psy: тёмное поле, текст слева, факты строкой под карточкой.
+   Старт и часы — крупными цифрами над кнопками (выбор Дарьи «крупно»).
+   Справа сцена из точек «Кубики на столе» (scene-dots.js), как сцены /battle-trauma-ptsd, /sexology
+   и /teoriya-privyazannosti: буквальная сцена из практики детского специалиста.
+   Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px; раскладка «текст слева,
+   сцена справа» — с 1280 px, как на /sexology и /teoriya-privyazannosti (см. ниже). */
+.neurodev-hero {
+  --fld-bg: #2b2334;        /* тёмная карточка */
+  --fld-text: #e6e5eb;      /* описание на тёмном */
+  --fld-head: #ffffff;      /* заголовок и цифры */
+  --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
+  --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
+  --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
+  --dot: 230, 229, 235;     /* точки сцены: мальчик и обстановка (r, g, b) */
+  --dot-accent: #a993f0;    /* сиреневый специалист в сцене, как на /sexology */
+  --promo: #644ab2;         /* фиолетовая плашка мини-курса */
+  --promo-hover: #5a42a2;
+  --promo-text: #e6e5eb;
+  --ink: #332f41;           /* текст фактов на фоне страницы */
+  --line: #e2e1e7;          /* обводка кружков с иконками */
+  font-family: var(--font-family-body, "Academy Wix Madefor", "Academy Wix Madefor Fallback", Arial, sans-serif);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum" 1, "pnum" 1;
+}
+.neurodev-hero *, .neurodev-hero *::before, .neurodev-hero *::after { box-sizing: border-box; }
+/* Отступ первого экрана от шапки сайта: 12 / 20 / 24 px, как у первых экранов /child-psy, /rodbt-lvl2, /couple-requests.
+   Правка Дарьи 18.11.2026: на опубликованной странице карточка прилипала к шапке. */
+.neurodev-page .neurodev-hero_component { padding-top: 0.75rem; }
+@media (min-width: 48rem) { .neurodev-page .neurodev-hero_component { padding-top: 1.25rem; } }
+@media (min-width: 64.0625rem) { .neurodev-page .neurodev-hero_component { padding-top: 1.5rem; } }
+
+.neurodev-hero :where(h1, p, ul, li) { margin: 0; padding: 0; }
+.neurodev-hero :where(ul) { list-style: none; }
+.neurodev-hero_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Карточка. На телефоне, планшете и узком компьютере сцена полосой сверху, текст под ней;
+   с 1280 px текст слева, сцена справа по центру высоты карточки */
+/* Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
+.neurodev-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
+.neurodev-hero_art { position: relative; order: -1; padding: 1.25rem 1rem 0; }
+/* Сцена «Кубики на столе» из точек (scene-dots.js). Пропорция рамки 2.1804 посчитана при сборке точек
+   (README лендинга, «Сцена первого экрана»): не менять, иначе точки растянутся. Двигать и масштабировать
+   можно только .neurodev-hero_scene целиком. Телефон и планшет: сцена по центру полосы над текстом, не шире 40rem */
+.neurodev-hero_scene { position: relative; width: 100%; max-width: 40rem; margin-inline: auto; aspect-ratio: 2.1804; }
+.neurodev-hero_dots { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.neurodev-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
+.neurodev-hero_head { display: grid; gap: 0.875rem; }
+/* Чип формата над заголовком. Сплошной цвет вместо полупрозрачного с размытием: на компьютере под ним
+   перерисовывается анимация, и Safari пересчитывал бы размытие каждый кадр (правила Safari, раздел 3).
+   Поле под чипом сплошное тёмное, поэтому на вид то же самое.
+   Радиус = половина высоты: в одну строку пилюля, при переносе на 340 px — скруглённая плашка */
+.neurodev-hero_kicker { justify-self: start; padding: 0.4375rem 0.75rem; border-radius: 1.0625rem; background: var(--fld-chip-bg); font-size: 1rem; font-weight: 500; line-height: 1.25; color: var(--fld-head); }
+/* Заголовок по промо-шкале (text-size-hero): от 40 px на 375 до 70 px на 1440, Medium, трекинг −0.04em.
+   Ширина 6.5em — короткое название в две строки; заголовку этой страницы вид задаёт is-split в blocks.css */
+.neurodev-hero_title { max-width: 6.5em; font-size: clamp(2.5rem, 1.84rem + 2.82vw, 4.375rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.04em; color: var(--fld-head); overflow-wrap: break-word; }
+.neurodev-hero_lead { max-width: 46ch; font-size: 1rem; line-height: 1.4; color: var(--fld-text); text-wrap: pretty; }
+
+/* Три крупные цифры: старт, академические часы, месяцы. Между ними тонкие линии */
+.neurodev-hero_keys { align-self: flex-start; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+/* На 375 px три цифры с подписями едва помещаются в карточку, поэтому поля между ними на телефоне уже, от 521 px шире */
+.neurodev-hero_keys li { display: grid; align-content: start; gap: 0.25rem; padding: 0 0.5rem; border-left: 1px solid var(--fld-line); }
+.neurodev-hero_keys li:first-child { padding-left: 0; border-left: 0; }
+.neurodev-hero_keys li:last-child { padding-right: 0; }
+.neurodev-hero_keys b { font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -0.025em; color: var(--fld-head); white-space: nowrap; }
+.neurodev-hero_keys span { font-size: 1rem; line-height: 1.25; color: var(--fld-text); }
+
+/* Две кнопки: размер и цвета из общих стилей v1 (белая is-light и полупрозрачная is-outline).
+   Если в ряд не помещаются, встают друг под другом и растягиваются на всю ширину */
+.neurodev-hero_buttons { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.neurodev-hero_button { flex: 1 1 13.75rem; }
+/* У полупрозрачной кнопки v1 есть размытие фона (blur 4px). Под ней на компьютере анимация — размытие убираем
+   по той же причине, что у чипа; фон кнопки остаётся полупрозрачным белым, на тёмном поле вид не меняется */
+.neurodev-hero .neurodev-hero_button.is-outline { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.neurodev-hero_button:focus-visible { outline: 2px solid var(--fld-focus); outline-offset: 3px; }
+
+/* Плашка мини-курса — единственное фиолетовое пятно экрана.
+   Цвет ссылки задан с !important: custom.css сайта красит ссылки по-своему */
+.neurodev-hero .neurodev-hero_promo { align-self: flex-start; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.625rem 1.125rem 0.625rem 0.625rem; border-radius: 1rem; background: var(--promo); color: #fff !important; text-decoration: none !important; transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) { .neurodev-hero .neurodev-hero_promo:hover { background: var(--promo-hover); } }
+.neurodev-hero_promo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.neurodev-hero_play { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; color: var(--promo); display: grid; place-items: center; }
+.neurodev-hero_play .neurodev-hero_icon { width: 1.125rem; height: 1.125rem; margin-left: 0.125rem; }
+.neurodev-hero_promo-text { display: grid; gap: 0.125rem; font-size: 1rem; line-height: 1.25; color: var(--promo-text); }
+.neurodev-hero_promo-text b { font-size: 1.125rem; font-weight: 500; color: #fff; }
+
+/* Телефон, сверху вниз (решение Дарьи 15.12.2026): иллюстрация, плашка и заголовок, абзац,
+   дата и часы, кнопки — тот же порядок, что на планшете и десктопе. Разметка одна, порядок задаёт order.
+   Кнопки при этом уходят ниже первого экрана телефона: так решено осознанно. */
+.neurodev-hero_head { order: 1; }
+.neurodev-hero_lead { order: 2; }
+.neurodev-hero_keys { order: 3; }
+.neurodev-hero_buttons { order: 4; }
+.neurodev-hero_promo { order: 5; }
+/* Воздух между группами (просьба Дарьи 15.12.2026): без него заголовок, абзац и цифры слипались.
+   Под сценой 16 px; перед абзацем и перед датой ещё по 12 px к общему зазору. */
+.neurodev-hero_art { margin-bottom: 1rem; }
+.neurodev-hero_lead { margin-top: 0.75rem; }
+.neurodev-hero_keys { margin-top: 0.75rem; }
+
+/* Факты под карточкой: на телефоне столбиком, от 521 px по два, на компьютере в ряд */
+.neurodev-hero_facts { margin-top: 1rem; padding: 0 0.25rem; display: grid; gap: 0.75rem; }
+.neurodev-hero_facts li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 1rem; line-height: 1.3; color: var(--ink); }
+.neurodev-hero_fi { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* Телефон (до 520 px): цифры в две строки, «24 недели» на второй. Три цифры с подписями в ряд
+   влезают в карточку только с 521 px (на 375 px не хватает 20 px) */
+@media (max-width: 32.5rem) {
+  .neurodev-hero_keys { grid-template-columns: repeat(2, auto); row-gap: 0.875rem; }
+  .neurodev-hero_keys li:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+/* Чип на телефоне: поля 8 px и трекинг −0.01em, чтобы встал в одну строку на 375 px */
+@media (max-width: 32.5rem) {
+  .neurodev-hero_kicker { padding-inline: 0.5rem; letter-spacing: -0.01em; }
+}
+
+/* Большой телефон и узкий планшет: описание под заголовком, затем цифры и кнопки */
+@media (min-width: 32.5625rem) {
+  .neurodev-hero_art { padding: 1.75rem 2rem 0; }
+  .neurodev-hero_keys li { padding: 0 0.875rem; }
+  .neurodev-hero_keys li:first-child { padding-left: 0; }
+  .neurodev-hero_keys li:last-child { padding-right: 0; }
+  .neurodev-hero_text { gap: 1.25rem; padding: 0.25rem 2rem 2rem; }
+  .neurodev-hero_lead { order: 2; }
+  .neurodev-hero_keys { order: 3; }
+  .neurodev-hero_buttons { order: 4; }
+  .neurodev-hero_facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.75rem; }
+}
+/* Планшет */
+@media (min-width: 48rem) {
+  .neurodev-hero_card { border-radius: 1.75rem; }
+  .neurodev-hero_art { padding: 2.25rem 2.5rem 0.5rem; }
+  .neurodev-hero_text { gap: 1.375rem; padding: 0.5rem 2.5rem 2.25rem; }
+  .neurodev-hero_lead { font-size: 1.125rem; }
+  .neurodev-hero_keys b { font-size: 2.25rem; }
+  .neurodev-hero_keys li { padding: 0 1.75rem; }
+  .neurodev-hero_keys li:first-child { padding-left: 0; }
+  .neurodev-hero_facts { margin-top: 1.25rem; padding: 0 0.5rem; }
+}
+/* Компьютер: кегли крупнее, факты в один ряд. Раскладка ещё как на планшете: сцена полосой над текстом */
+@media (min-width: 64.0625rem) {
+  .neurodev-hero_lead { font-size: 1.25rem; }
+  .neurodev-hero_keys b { font-size: 2.5rem; }
+  .neurodev-hero_buttons { max-width: 34rem; }
+  .neurodev-hero_facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 1.5rem; }
+}
+/* Компьютер от 1280 px: текст слева, сцена справа по центру высоты карточки.
+   Почему с 1280, а не с 1025: справа от текста сцене нужно место. Так же сделано на /sexology
+   и /teoriya-privyazannosti (отдельный перелом только для первого экрана согласован с Дарьей 04.12.2026).
+   Колонка текста — половина карточки, но не меньше 36rem и не больше 40rem. Сцена занимает всё, что справа,
+   за вычетом воздуха 3,5rem, и не шире 54rem. Плашка мини-курса, если появится, — в правом нижнем углу */
+@media (min-width: 80rem) {
+  .neurodev-hero_text, .neurodev-hero_art { grid-area: 1 / 1; }
+  .neurodev-hero_art { position: absolute; inset: 0; padding: 0; margin-bottom: 0; pointer-events: none; }
+  .neurodev-hero_scene { position: absolute; right: 2.5rem; top: 50%; translate: 0 -50%; width: calc(100% - min(40rem, max(36rem, 50%)) - 3.5rem); max-width: 54rem; margin: 0; }
+  .neurodev-hero_keys { margin-top: 0; }
+  .neurodev-hero_text { position: static; min-height: 34rem; max-width: min(40rem, max(36rem, 50%)); padding: 3rem 0 2.75rem 3rem; }
+  .neurodev-hero_text > * { position: relative; z-index: 1; order: 0; }
+  .neurodev-hero_lead { margin-top: auto; }
+  .neurodev-hero .neurodev-hero_text > .neurodev-hero_promo { position: absolute; right: 2rem; bottom: 2rem; z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .neurodev-hero .neurodev-hero_promo { transition: none; } }
+
+/* Заголовок в две ступени, как на /battle-trauma-ptsd и «Супервизорстве»: h1 один, в нём полное название курса.
+   «СДВГ и РАС в практике детских специалистов» крупно, вторая часть названия отдельной строкой размером с заголовок секции.
+   Первая часть здесь длиннее, чем у образцов, поэтому на ступень мельче: 36 px на 375 и 60 px на 1440
+   (у образцов 38 → 70), иначе название встаёт в четыре-пять строк. */
+.neurodev-hero_title.is-split { max-width: none; overflow-wrap: normal; }
+.neurodev-hero_title-main { display: block; max-width: 11em; font-size: clamp(2.25rem, 1.72rem + 2.25vw, 3.75rem); }
+.neurodev-hero_title-sub { display: block; max-width: 19em; margin-top: 0.75rem; font-size: clamp(1.375rem, 1.16rem + 0.94vw, 2rem); line-height: 1.1; letter-spacing: -0.025em; color: var(--fld-head); }
+/* Двоеточие после первой части: на экране его нет, скринридер и поисковик читают название целиком */
+.neurodev-hero_colon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 2. Строка доверия (бегущая) ----------
+   Подход как у бегущих рядов на главной (glavnaya/page.css, .door-ticker_*): лента из одинаковых наборов
+   сдвигается на половину своей ширины и зацикливается без шва; к краям контейнера мягко растворяется.
+   Белые плашки на сером фоне страницы, текст от 16 px обычного начертания, разделение — промежутком.
+   Анимируется только transform. Пауза: наведение мышью (только компьютер), фокус, лента за экраном
+   (класс is-offscreen ставит page.js, правила Safari). «Уменьшить движение» — лента стоит, листается пальцем.
+   Строка стоит близко к первому экрану: у первого экрана снизу короткий отступ. */
+/* +30 px от фактов первого экрана до бегущей строки (правка Дарьи 26.11.2026): 48 / 56 px */
+.neurodev-page .neurodev-hero_component { padding-bottom: 3rem; }
+@media (min-width: 48rem) { .neurodev-page .neurodev-hero_component { padding-bottom: 3.5rem; } }
+.neurodev-page .neurodev-trust_marquee {
+  /* растворение по краям: 12 % ширины, но не меньше 2,5rem и не больше 7rem */
+  --neurodev-trust-fade: clamp(2.5rem, 12%, 7rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--neurodev-trust-fade), #000 calc(100% - var(--neurodev-trust-fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--neurodev-trust-fade), #000 calc(100% - var(--neurodev-trust-fade)), transparent);
+}
+.neurodev-page .neurodev-trust_track {
+  display: flex;
+  width: max-content;
+  animation: neurodev-trust-move 70s linear infinite;
+}
+.neurodev-page .neurodev-trust_list { display: flex; margin: 0; padding: 0; list-style: none; }
+/* Промежуток — отступ справа у каждой плашки (а не gap), чтобы половина ленты была ровно двумя наборами */
+.neurodev-page .neurodev-trust_item { flex: 0 0 auto; padding-right: 0.5rem; }
+.neurodev-page .neurodev-trust_pill {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-trust_item { padding-right: 0.75rem; }
+  .neurodev-page .neurodev-trust_pill { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.125rem; }
+}
+.neurodev-page .neurodev-trust_marquee:focus-within .neurodev-trust_track,
+.neurodev-page .neurodev-trust_marquee.is-offscreen .neurodev-trust_track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) {
+  .neurodev-page .neurodev-trust_marquee:hover .neurodev-trust_track { animation-play-state: paused; }
+}
+@keyframes neurodev-trust-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neurodev-page .neurodev-trust_track { animation: none; }
+  .neurodev-page .neurodev-trust_marquee { overflow-x: auto; scrollbar-width: none; }
+  .neurodev-page .neurodev-trust_marquee::-webkit-scrollbar { display: none; }
+}
+
+
+/* ---------- 3. Узнаёте эти ситуации ----------
+   Свой блок. Структура — «FAQ Snapshot Grid» (21st.dev/@diarmuradi/components/faq-13), стиль v1:
+   одна белая плашка, в ней шесть ситуаций. Телефон — столбиком, от 768 px в две колонки. Между ситуациями
+   тонкие линии, без карточек и иконок-кружков: блок читается как список наблюдений из практики.
+   В ситуации заголовок (что специалист видит, content-heading is-card) и вопрос (body-text) со стрелкой
+   «отсюда — вопрос»: иконка Lucide corner-down-right, серая, 20 px.
+   Можно править: поля плашки и расстояние между колонками. */
+.neurodev-page .neurodev-pain_grid {
+  display: grid;
+  padding: 0.25rem var(--card-padding);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-primary);
+}
+.neurodev-page .neurodev-pain_item { display: grid; align-content: start; gap: 0.75rem; padding-block: 1.25rem; border-top: 1px solid var(--neurodev-line-soft); }
+.neurodev-page .neurodev-pain_item:first-child { border-top: 0; }
+.neurodev-page .neurodev-pain_item .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-pain_question { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; text-wrap: pretty; }
+/* Стрелка по середине первой строки вопроса: у текста межстрочный 1,2, поэтому сдвиг считаем от кегля (em) */
+.neurodev-page .neurodev-pain_arrow { display: block; width: 1.25rem; height: 1.25rem; margin-top: calc(0.6em - 0.625rem); color: var(--neurodev-muted); }
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-pain_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; padding: 0.5rem 2rem; }
+  .neurodev-page .neurodev-pain_item { padding-block: 1.75rem; }
+  .neurodev-page .neurodev-pain_item:nth-child(2) { border-top: 0; }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-pain_grid { column-gap: 4rem; padding: 0.75rem 2.5rem; }
+  .neurodev-page .neurodev-pain_item { padding-block: 2rem; }
+}
+
+
+/* ---------- Средняя ширина: преподаватели ----------
+   Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
+   На телефоне и планшете ничего не меняется: блоки и так уже 72rem. */
+.neurodev-page .neurodev-staff_plate { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+
+/* ---------- 4. Кому подойдёт курс ----------
+   Четыре белые карточки с иконкой (с 25.11.2026 вместо сгенерированных фото): иконка в сером круге,
+   заголовок и абзац. На телефоне столбиком, от 768 px по две, от 1025 px все четыре в ряд.
+   Кегли как у тезисов «Рынок растёт»: заголовок 20 · 20 · 20 · 24 px, абзац 16 · 16 · 18 · 18 px.
+   Под карточками строка оценок: подпись слева, две плашки с оценками справа (на телефоне под подписью). */
+/* Заголовок и строка оценок по центру (правка Дарьи 25.11.2026) */
+.neurodev-page #audience .section-header_component { justify-items: center; align-items: center; text-align: center; }
+.neurodev-page #audience .section-title_component { text-align: center; }
+.neurodev-page #audience .neurodev-audience_ratings { justify-content: center; text-align: center; }
+.neurodev-page #audience .neurodev-audience_scores { justify-content: center; }
+.neurodev-page .neurodev-audience_grid { display: grid; gap: var(--card-grid-gap); margin: 0; padding: 0; list-style: none; }
+.neurodev-page .neurodev-audience_card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+}
+.neurodev-page .neurodev-audience_icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.5rem; border-radius: 50%; background: var(--color-page-background); color: var(--color-text-primary); }
+.neurodev-page .neurodev-audience_icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.neurodev-page .neurodev-audience_card .content-heading_component { font-size: max(1.25rem, var(--neurodev-showcase-size)); line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-audience_card .body-text_component { font-size: 1rem; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-audience_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .neurodev-page .neurodev-audience_card .body-text_component { font-size: 1.125rem; }
+}
+/* Четыре карточки: от 1025 px все в ряд */
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-audience_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.neurodev-page .neurodev-audience_ratings { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.neurodev-page .neurodev-audience_scores { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.neurodev-page .neurodev-audience_score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+.neurodev-page .neurodev-audience_score b { font-weight: 600; }
+.neurodev-page .neurodev-icon_star { display: block; flex: none; width: 1.125rem; height: 1.125rem; color: var(--neurodev-star); }
+/* От 1025 px: подпись строкой над оценками и на ступень меньше (18 px), плашки оценок в 1,6 раза крупнее (правка Дарьи 25.11.2026) */
+@media (min-width: 64.0625rem) {
+  .neurodev-page #audience .neurodev-audience_ratings { flex-direction: column; gap: 1rem; }
+  .neurodev-page #audience .neurodev-audience_ratings > .body-text_component { font-size: 1.125rem; }
+  .neurodev-page #audience .neurodev-audience_scores { gap: 0.75rem; }
+  .neurodev-page #audience .neurodev-audience_score { gap: 0.75rem; padding: 0.875rem 1.5rem; border-radius: 1rem; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .neurodev-page #audience .neurodev-icon_star { width: 1.75rem; height: 1.75rem; }
+}
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-audience_score { font-size: 1.125rem; }
+}
+
+
+/* ---------- 5. Что вы сможете делать после обучения ----------
+   Свой блок. Структура — «Services List» (21st.dev/@balick/components/services-01), стиль v1:
+   шесть строк прямо на сером фоне страницы, между ними тонкие линии. В строке номер (серый, той же ступени,
+   что заголовок строки), умение (content-heading is-card) и пояснение (body-text).
+   Телефон — номер над умением; от 521 px номер слева; от 1025 px три колонки: номер, умение, пояснение.
+   Под строками белая карточка «Практические материалы»: четыре серые плашки с иконками Lucide.
+   Можно править: ширины колонок и поля. */
+.neurodev-page .neurodev-result_list { border-bottom: 1px solid var(--neurodev-line); }
+.neurodev-page .neurodev-result_row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--neurodev-line);
+}
+.neurodev-page .neurodev-result_number {
+  grid-row: span 2;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--neurodev-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.neurodev-page .neurodev-result_row .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-result_row .body-text_component { grid-column: 2; max-width: 40rem; text-wrap: pretty; }
+/* Телефон: номер над умением, чтобы заголовок не сжимался */
+@media (max-width: 32.5rem) {
+  .neurodev-page .neurodev-result_row { grid-template-columns: minmax(0, 1fr); }
+  .neurodev-page .neurodev-result_number { grid-row: auto; font-size: 1.125rem; }
+  .neurodev-page .neurodev-result_row .body-text_component { grid-column: auto; }
+}
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-result_row { padding-block: 1.5rem; }
+  .neurodev-page .neurodev-result_number { font-size: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-result_row { grid-template-columns: 4.5rem minmax(0, 0.85fr) minmax(0, 1fr); column-gap: 2.5rem; padding-block: 1.75rem; }
+  .neurodev-page .neurodev-result_number { grid-row: auto; }
+  .neurodev-page .neurodev-result_row .body-text_component { grid-column: auto; }
+}
+/* Практические материалы: белая карточка, плашки переносятся. От 1025 px заголовок слева, плашки справа */
+.neurodev-page .neurodev-result_materials {
+  display: grid;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-primary);
+}
+.neurodev-page .neurodev-result_materials .content-heading_component { color: var(--color-text-primary); }
+.neurodev-page .neurodev-result_chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.neurodev-page .neurodev-result_chip {
+  --body-text-color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--color-page-background);
+}
+.neurodev-page .neurodev-result_icon { display: block; flex: none; width: 1.25rem; height: 1.25rem; color: var(--neurodev-muted); }
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-result_materials { padding: 1.5rem; }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-result_materials { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 3rem; padding: 1.5rem 2rem; }
+  .neurodev-page .neurodev-result_chips { justify-content: flex-end; }
+}
+
+
+/* ---------- 6. Как проходит обучение ----------
+   Свой блок: схема со стрелками (просьба из ТЗ). Структура — «Vertical How It Works Timeline»
+   (21st.dev/@ln-dev7/components/how-it-works-02), стиль v1. Пять белых карточек-шагов, между ними стрелка вниз
+   (Lucide arrow-down, серая). Стрелка стоит над кружком с номером следующего шага.
+   Телефон — шаги друг под другом во всю ширину. От 768 px лесенка: карточка не шире 36rem, каждый следующий шаг
+   сдвинут вправо на четверть свободного места, последний встаёт у правого края. Итоговая работа — тёмная карточка
+   #2B2334: к ней ведёт вся лесенка. Сдвиги считаются в процентах от ширины списка, поэтому стрелка всегда
+   попадает из предыдущей карточки в следующую.
+   Можно править: --process-gap (расстояние между шагами), --process-width (ширина шага). */
+.neurodev-page .neurodev-process_path { --process-gap: 2.75rem; --process-pad: var(--card-padding); display: grid; gap: var(--process-gap); }
+.neurodev-page .neurodev-process_step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: var(--process-pad);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-primary);
+}
+/* Номер шага в сером кружке: порядок здесь важен, это не украшение */
+.neurodev-page .neurodev-process_number {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text-primary);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.neurodev-page .neurodev-process_copy { display: grid; gap: 0.5rem; padding-top: 0.375rem; }
+.neurodev-page .neurodev-process_step .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-process_step .body-text_component { text-wrap: pretty; }
+/* Стрелка: в промежутке над карточкой, по центру кружка с номером */
+.neurodev-page .neurodev-process_arrow {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--process-pad) + 1.25rem);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: var(--process-gap);
+  translate: -50% 0;
+  color: var(--neurodev-muted);
+}
+.neurodev-page .neurodev-process_arrow svg { display: block; width: 1.5rem; height: 1.5rem; }
+/* Итоговая работа — тёмная карточка */
+.neurodev-page .neurodev-process_step.is-final { --body-text-color: var(--neurodev-on-dark-muted); background: var(--color-surface-dark); }
+.neurodev-page .neurodev-process_step.is-final .content-heading_component { color: var(--color-text-on-dark); }
+.neurodev-page .neurodev-process_step.is-final .neurodev-process_number { background: var(--neurodev-dark-card); color: var(--color-text-on-dark); }
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-process_path { --process-pad: 1.5rem; --process-width: min(36rem, 72%); --process-shift: calc((100% - var(--process-width)) / 4); }
+  .neurodev-page .neurodev-process_step { width: var(--process-width); gap: 1.25rem; }
+  .neurodev-page .neurodev-process_step:nth-child(2) { margin-left: var(--process-shift); }
+  .neurodev-page .neurodev-process_step:nth-child(3) { margin-left: calc(var(--process-shift) * 2); }
+  .neurodev-page .neurodev-process_step:nth-child(4) { margin-left: calc(var(--process-shift) * 3); }
+  .neurodev-page .neurodev-process_step:nth-child(5) { margin-left: calc(var(--process-shift) * 4); }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-process_path { --process-gap: 2.5rem; }
+}
+
+
+/* ---------- 7. Преподаватели: вкладки на светлой плашке ----------
+   По образцу блока «Практика», но светлый (решение Дарьи 25.11.2026): белая плашка, вкладки и панель серые #f5f5f5.
+   Выбранная вкладка тёмная, как в общих «Табах» v1; фиолетовый только в должности и точке на орбите. Сверху четыре вкладки (на телефоне две колонки), под ними панель выбранного:
+   фото в «орбите» и текст. Без скрипта панели идут подряд, скрипт прячет невыбранные (hidden).
+   Анимация орбиты — SVG (animateMotion), на паузе за экраном и при «уменьшить движение» (page.js). */
+.neurodev-page .neurodev-staff_plate {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card, 1rem);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  /* Описание на сером поле панели: серый v1 (#747476) даёт на #f5f5f5 только 4,3:1, берём темнее, как текст страницы */
+  --body-text-color: var(--neurodev-muted);
+}
+.neurodev-page .neurodev-staff_plate .section-title_component { color: var(--color-text-primary); }
+.neurodev-page .neurodev-staff_layout { display: grid; gap: var(--card-grid-gap); }
+.neurodev-page .neurodev-staff_tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-grid-gap); }
+.neurodev-page .neurodev-staff_tab {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.625rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-page-background);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* Выбранная вкладка — как выбранный таб в общих «Табах» v1 (tabs-bar): тёмная, текст белый.
+   По правилам кита выбранный таб не красим в фиолетовый. */
+.neurodev-page .neurodev-staff_tab[aria-selected="true"] { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.neurodev-page .neurodev-staff_tab[aria-selected="true"] .neurodev-staff_tab-band { color: var(--color-text-on-dark-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .neurodev-page .neurodev-staff_tab:not([aria-selected="true"]):hover { background: var(--color-line); }
+}
+.neurodev-page .neurodev-staff_tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.neurodev-page .neurodev-staff_thumb { display: block; width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; }
+.neurodev-page .neurodev-staff_tab-text { display: grid; gap: 0.125rem; min-width: 0; }
+.neurodev-page .neurodev-staff_tab-name { font-size: 1rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+.neurodev-page .neurodev-staff_tab-band { display: none; font-size: 1rem; line-height: 1.3; color: var(--neurodev-muted); }
+/* До 520 px в вкладке фото над именем: в две колонки имя рядом с фото не помещается */
+@media (max-width: 32.5rem) {
+  .neurodev-page .neurodev-staff_tab { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 0.75rem 0.5rem; }
+}
+/* Панель выбранного преподавателя */
+.neurodev-page .neurodev-staff_panel {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--card-padding);
+  border-radius: 1rem;
+  background: var(--color-page-background);
+}
+.neurodev-page .neurodev-staff_panel[hidden] { display: none; }
+.neurodev-page .neurodev-staff_visual { position: relative; display: grid; place-items: center; min-height: 13rem; color: var(--color-text-primary); }
+.neurodev-page .neurodev-staff_orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.neurodev-page .neurodev-staff_photo { position: relative; width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; }
+.neurodev-page .neurodev-staff_info { display: grid; gap: 0.5rem; align-content: center; }
+.neurodev-page .neurodev-staff_band { margin: 0; font-size: 1rem; font-weight: 500; color: var(--color-accent-text); }
+.neurodev-page .neurodev-staff_name { margin: 0; font-size: var(--content-prominent-size); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-text-primary); }
+.neurodev-page .neurodev-staff_role { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.35; color: var(--color-text-primary); }
+.neurodev-page .neurodev-staff_bio { display: grid; gap: 0.625rem; max-width: 40rem; }
+/* Поля плашки как у тёмных секций: 24 · 32 · 40 px; биография на ступень меньше текста карточек
+   (обычный body-text 16 · 18 · 20 px вместо is-showcase) — правки Дарьи 25.11.2026 */
+.neurodev-page [data-staff].is-offscreen .neurodev-staff_spark { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .neurodev-page .neurodev-staff_tab { transition: none; } }
+@media (min-width: 32.5625rem) {
+}
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-staff_plate { gap: 2.5rem; padding: 2rem; }
+  .neurodev-page .neurodev-staff_panel { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 2rem; }
+  .neurodev-page .neurodev-staff_visual { min-height: 16rem; }
+  .neurodev-page .neurodev-staff_photo { width: 11rem; height: 11rem; }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-staff_tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .neurodev-page .neurodev-staff_tab { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .neurodev-page .neurodev-staff_plate { padding: 2.5rem; }
+  .neurodev-page .neurodev-staff_thumb { width: 3.5rem; height: 3.5rem; }
+  .neurodev-page .neurodev-staff_tab-band { display: block; }
+  .neurodev-page .neurodev-staff_panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; min-height: 22rem; }
+  .neurodev-page .neurodev-staff_photo { width: 13rem; height: 13rem; }
+}
+
+
+/* ---------- 7а. Звёздочка-искра у фото преподавателя ----------
+   Здесь только звёздочка-искра у фото преподавателя (как на «Спортивной психологии»). */
+.neurodev-page .neurodev-staff_spark { transform-box: fill-box; transform-origin: center; animation: neurodev-practice-spark 3s ease-in-out infinite; }
+.neurodev-page .neurodev-staff_spark.is-late { animation-delay: 1.5s; }
+@keyframes neurodev-practice-spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .neurodev-page .neurodev-staff_spark { animation: none; } }
+
+
+/* ---------- 7б. Преподаватель без фото: инициалы ----------
+   ⚠️ Пока у Анастасии Колесниковой нет фото, вместо него белый круг с инициалами (во вкладке и в панели).
+   Когда фото придёт, в index.html span с инициалами меняется на img, эти правила можно удалить. */
+.neurodev-page .neurodev-staff_thumb.is-initials { display: grid; place-items: center; background: var(--color-surface-primary); font-size: 1rem; font-weight: 500; line-height: 1; color: var(--neurodev-muted); }
+.neurodev-page .neurodev-staff_photo.is-initials { display: grid; place-items: center; background: var(--color-surface-primary); font-size: 2.5rem; font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--neurodev-muted); }
+
+
+/* ---------- 8. Программа ----------
+   Как «Программа обучения» на /couples-therapy: слева заголовок, описание и строка фактов (от 1025 px закреплены
+   при прокрутке), справа три модуля белыми карточками. Модуль — аккордеон <details>: номер, название,
+   результат модуля одной строкой; по нажатию открываются темы списком с точками. Плюс справа превращается
+   в крестик. Без JavaScript всё работает (родной details). */
+.neurodev-page .neurodev-program_layout { --section-layout-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+/* Строка фактов под описанием: серые плашки в ряд, переносятся */
+.neurodev-page .neurodev-program_facts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.neurodev-page .neurodev-program_facts li {
+  --body-text-color: var(--color-text-primary);
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-primary);
+}
+.neurodev-page .neurodev-program_list { display: grid; gap: 0.5rem; }
+.neurodev-page .neurodev-program_module { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.neurodev-page .neurodev-program_summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2rem;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.neurodev-page .neurodev-program_summary::-webkit-details-marker { display: none; }
+/* Номер модуля: серым, той же ступенью, что название */
+.neurodev-page .neurodev-program_number {
+  min-width: 2.25rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--neurodev-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.neurodev-page .neurodev-program_head { display: grid; gap: 0.5rem; }
+.neurodev-page .neurodev-program_module .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-program_icon {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.neurodev-page .neurodev-program_icon::before,
+.neurodev-page .neurodev-program_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.neurodev-page .neurodev-program_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.neurodev-page .neurodev-program_module[open] .neurodev-program_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .neurodev-page .neurodev-program_summary:hover .neurodev-program_icon { background: var(--neurodev-line); }
+}
+.neurodev-page .neurodev-program_topics { display: grid; gap: 0.5rem; padding: 0 var(--card-padding) 1.25rem; }
+.neurodev-page .neurodev-program_topics li { position: relative; padding-left: 1rem; }
+/* Маркер темы — маленькая серая точка на высоте первой строки */
+.neurodev-page .neurodev-program_topics li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.6em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--neurodev-line);
+}
+/* На телефоне номер стоит над названием, а не слева, чтобы название не сжималось */
+@media (max-width: 32.5rem) {
+  .neurodev-page .neurodev-program_summary { grid-template-columns: minmax(0, 1fr) 2rem; }
+  .neurodev-page .neurodev-program_number { grid-column: 1 / -1; font-size: 1.125rem; }
+}
+@media (min-width: 48rem) {
+  .neurodev-page .neurodev-program_number { font-size: 1.5rem; }
+  .neurodev-page .neurodev-program_topics { padding-left: calc(var(--card-padding) + 3.25rem); }
+}
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-program_summary { padding: 1.25rem 1.5rem; }
+  .neurodev-page .neurodev-program_topics { padding: 0 1.5rem 1.5rem calc(1.5rem + 3.25rem); }
+  .neurodev-page .neurodev-program_layout .neurodev-program_intro { position: sticky; top: var(--neurodev-sticky-top); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neurodev-page :is(.neurodev-program_icon, .neurodev-program_icon::before, .neurodev-program_icon::after) { transition: none; }
+}
+
+
+/* ---------- 9–13. Общие блоки: «Почему выбирают нас», диплом, цена, форма, вопросы ----------
+   Диплом — diploma.css (копия общего блока, не править), «Почему выбирают нас» — academy.css (копия),
+   форма — request-form.css (копия общего компонента, кладёт request-form-sync.mjs).
+   Блок цены стоит на странице как есть (свои стили внутри блока), здесь его НЕ стилизуем.
+   Здесь только вопросы-ответы на ролях v1 — как на /couples-therapy. */
+
+/* Вопросы и ответы: белые карточки, вопрос — content-heading is-compact, ответ — body-text, плюс-крестик справа. */
+.neurodev-page .neurodev-faq_list { display: grid; gap: 0.5rem; }
+.neurodev-page .neurodev-faq_item { border-radius: var(--radius-card, 1rem); background: var(--color-surface-primary); }
+.neurodev-page .neurodev-faq_question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card, 1rem);
+  list-style: none;
+  cursor: pointer;
+}
+.neurodev-page .neurodev-faq_question::-webkit-details-marker { display: none; }
+.neurodev-page .neurodev-faq_question .content-heading_component { color: var(--color-text-primary); text-wrap: pretty; }
+.neurodev-page .neurodev-faq_icon {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-page-background);
+  transition: background-color 150ms ease;
+}
+.neurodev-page .neurodev-faq_icon::before,
+.neurodev-page .neurodev-faq_icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.09375rem;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+.neurodev-page .neurodev-faq_icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.neurodev-page .neurodev-faq_item[open] .neurodev-faq_icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .neurodev-page .neurodev-faq_question:hover .neurodev-faq_icon { background: var(--neurodev-line); }
+}
+.neurodev-page .neurodev-faq_answer { padding: 0 var(--card-padding) 1.25rem; }
+.neurodev-page .neurodev-faq_answer .body-text_component { max-width: 62ch; }
+.neurodev-page .neurodev-faq_answer a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 64.0625rem) {
+  .neurodev-page .neurodev-faq_question { padding: 1.25rem 1.5rem; }
+  .neurodev-page .neurodev-faq_answer { padding: 0 1.5rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neurodev-page :is(.neurodev-faq_icon, .neurodev-faq_icon::before, .neurodev-faq_icon::after) { transition: none; }
+}
+
+
+
+/* ---------- 15. Отступы от края карточек и плашек: 16 px ----------
+   Как на /couples-therapy (правки Дарьи 18.11.2026): у карточек страницы и у общего компонента
+   «Почему выбирают нас» поля 16 px. Файл academy.css — копия утверждённого блока и не правится,
+   поэтому отступ переопределён здесь через его собственную переменную. */
+.neurodev-page .neurodev-acad .academy-showcase_component.is-responsive { --showcase-padding: 1rem; }
+
+/* ---------- 11. Стоимость: заглушка до блока цены из CMS ----------
+   Курса в CMS пока нет, стандартный блок цены поставит price-sync.mjs (между метками price:start и price:end).
+   До тех пор — белая плашка с пунктирной рамкой и пояснением. Вместе с блоком цены уйдёт и это правило. */
+.neurodev-page .neurodev-price_stub { padding: 1.5rem var(--card-padding); border: 1px dashed var(--neurodev-line); border-radius: var(--radius-card); background: var(--color-surface-primary); }
+@media (min-width: 48rem) { .neurodev-page .neurodev-price_stub { padding: 2rem; } }
