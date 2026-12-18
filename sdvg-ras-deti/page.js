@@ -136,3 +136,21 @@
   });
   marquees.forEach(node => io.observe(node));
 })();
+
+/* ---------- «Что вы сможете делать»: рисунки практических материалов проявляются один раз ----------
+   Ставим is-armed (рисунки спрятаны, page.css), а когда карточки показались на экране — is-visible.
+   Если блок уже на экране при загрузке, при «уменьшить движение» или без IntersectionObserver ничего не прячем. */
+(() => {
+  const root = document.querySelector('[data-results]');
+  const cards = root && root.querySelector('.neurodev-result_cards');
+  if (!cards || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (cards.getBoundingClientRect().top < window.innerHeight) return;
+  root.classList.add('is-armed');
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    root.classList.add('is-visible');
+    observer.disconnect();
+  }, { threshold: 0.35 });
+  observer.observe(cards);
+})();
