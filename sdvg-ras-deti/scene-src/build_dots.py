@@ -2,11 +2,12 @@
 Скрипт по образцу /battle-trauma-ptsd (а там — /sexology), сцена своя: специалист с опросником и ребёнок.
 usage: python3 build_dots.py OUT.js restless.png calm.png
 
-room  — белые линии, которые есть в обоих кадрах (столик), и всё белое левее PSY_X из первого кадра: стоят.
-        Линию пола из кадров вырезаем (FLOOR): по просьбе Дарьи 18.12.2026 сцена без пола;
-you   — сиреневая специалист в кресле с опросником из первого кадра: стоит. Светлые блики на ней, которые
-        не прошли проверку на сиреневый, тоже идут к ней;
-child — белые линии мальчика, его стульчика и кубиков, которые есть только в одном из кадров. Кубики сопоставлены
+room  — столик целиком из первого кадра (рамка TABLE, там его никто не заслоняет): стоит. Во втором кадре линии
+        столика вырезаются, чтобы мальчик не тащил с собой куски ножек (правка Дарьи 18.12.2026: двигаются только
+        мальчик и его стульчик). Линию пола из кадров вырезаем (FLOOR): сцена без пола;
+you   — специалист в кресле с опросником из первого кадра: всё левее PSY_X и носок туфли (рамка SHOE), стоит.
+        Светлые блики на ней, которые не прошли проверку на сиреневый, тоже идут к ней и рисуются сиреневым;
+child — всё остальное: белые линии мальчика, его стульчика и кубиков из каждого кадра. Кубики сопоставлены
         отдельно от мальчика: с пола (рамка CUBES_A) они собираются в башню на столике (рамка CUBES_B).
         У каждой точки самый короткий путь; затем доля MIX точек меняется целями с соседями (не дальше NEAR
         ближайших), чтобы по дороге фигура перемешивалась, но не улетала через всю сцену.
@@ -18,7 +19,7 @@ import numpy as np
 from PIL import Image
 from skimage.morphology import skeletonize
 from scipy.optimize import linear_sum_assignment
-from scipy.ndimage import distance_transform_edt, uniform_filter
+from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 
 out, fa, fb = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -134,14 +135,16 @@ for name, bars in (('restless', barsA), ('calm', barsB)):
         print(name, 'брусок y', yt, '-', yb, 'левый край', round(aL * yt + bL, 1), '->', round(aL * yb + bL, 1),
               'правый', round(aR * yt + bR, 1), '->', round(aR * yb + bR, 1))
 wA, wB = unbar(wA, barsA), unbar(wB, barsB)
-skA, skB, skL = skeletonize(wA), skeletonize(wB), skeletonize(lA)
-TOL, WIN, SAME = 1.5, 13, 0.8
-# Точка стоит, только если вокруг неё (окно WIN px) не меньше доли SAME линий её кадра есть и в другом кадре
-def same(own, other):
-    hit = own & (distance_transform_edt(~other) <= TOL)
-    return uniform_filter(hit.astype(float), WIN) / np.maximum(uniform_filter(own.astype(float), WIN), 1e-6)
-sameA, sameB = same(wA, wB), same(wB, wA)
+lA[FLOOR[0] + 2:FLOOR[1] + 1] = False   # под туфлями линия пола подкрашена сиреневым: её тоже убираем
 PSY_X = 400                   # левее — специалист и кресло: стоят, берутся из первого кадра (белое там — блики)
+SHOE = (395, 530, 418, 570)   # носок её туфли заходит правее PSY_X: он тоже её, а не мальчика
+TABLE = (405, 440, 552, 597)  # столик в первом кадре: x0, y0, x1, y1 (в рамке ещё носок туфли — его вырезаем ниже)
+TABLE_TOL = 2.5               # во втором кадре линии ближе этого к столику первого кадра считаются столиком
+table = np.zeros_like(wA); x0, y0, x1, y1 = TABLE
+table[y0:y1, x0:x1] = wA[y0:y1, x0:x1]
+table[SHOE[1]:SHOE[3], SHOE[0]:SHOE[2]] = False
+on_table = distance_transform_edt(~table) <= TABLE_TOL
+skA, skB, skL, skT = skeletonize(wA & ~table), skeletonize(wB & ~on_table), skeletonize(lA), skeletonize(table)
 CUBES_A = (555, 555, 815, 612)    # кубики на полу в первом кадре: x0, y0, x1, y1
 CUBES_B = (484, 360, 522, 456)    # башня из кубиков на столике во втором кадре
 MIX, NEAR = 0.45, 8           # доля точек, которые меняются целями, и среди скольких ближайших соседей
@@ -151,7 +154,7 @@ def inside(p, box):
     return (p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)
 
 def near_bars(p, bars):
-    """Точки рисунка ближе 0.7 шага к точкам брусков убираем, чтобы на стыках не было комков."""
+    """Точки рисунка ближе 0.7 шага к точкам брусков или столика убираем, чтобы на стыках не было комков."""
     if not len(bars): return p
     dist, _ = cKDTree(bars).query(p)
     return p[dist >= 0.7 * D_NOW[0]]
@@ -163,15 +166,12 @@ def build(d, seed):
     bA, bB = bar_points(barsA, d), bar_points(barsB, d)
     pA = sample(skA, d, seed); pB = sample(skB, d, seed + 1); pL = sample(skL, d, seed + 2)
     pA = np.vstack([near_bars(pA, bA), bA]); pB = np.vstack([near_bars(pB, bB), bB])
-    fixA = pA[:, 0] < PSY_X
-    fixB = pB[:, 0] < PSY_X
-    stayA = np.array([sameA[int(y), int(x)] >= SAME for x, y in pA])
-    stayB = np.array([sameB[int(y), int(x)] >= SAME for x, y in pB])
-    glint = fixA & ~stayA                                     # блики специалиста
-    room = pA[(fixA & ~glint) | (~fixA & stayA)]
+    room = sample(skT, d, seed + 3)                         # столик
+    psy = lambda p: (p[:, 0] < PSY_X) | inside(p, SHOE)
+    fixA, fixB = psy(pA), psy(pB)                           # во втором кадре специалист не нужен: она из первого
     pL = pL[pL[:, 0] < PSY_X + 40]                          # сиреневое правее специалиста — случайный блик на мальчике
-    you = np.vstack([pL, pA[glint]])
-    movA, movB = pA[~fixA & ~stayA], pB[~fixB & ~stayB]
+    you = np.vstack([pL, near_bars(pA[fixA], pL)])          # белые блики на ней, без тех, что легли на сиреневое
+    movA, movB = near_bars(pA[~fixA], room), near_bars(pB[~fixB], room)
     cubA, cubB = inside(movA, CUBES_A), inside(movB, CUBES_B)
     rng = np.random.default_rng(seed)
     def fill(s, n): return np.vstack([s, s[rng.integers(0, len(s), n - len(s))]]) if n > len(s) else s
