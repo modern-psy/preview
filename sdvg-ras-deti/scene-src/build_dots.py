@@ -2,13 +2,17 @@
 Скрипт по образцу /battle-trauma-ptsd (а там — /sexology), сцена своя: специалист с опросником и ребёнок.
 usage: python3 build_dots.py OUT.js restless.png calm.png
 
-room  — белые линии, которые есть в обоих кадрах (столик, пол), и всё белое левее PSY_X из первого кадра: стоят;
+room  — белые линии, которые есть в обоих кадрах (столик), и всё белое левее PSY_X из первого кадра: стоят.
+        Линию пола из кадров вырезаем (FLOOR): по просьбе Дарьи 18.12.2026 сцена без пола;
 you   — сиреневая специалист в кресле с опросником из первого кадра: стоит. Светлые блики на ней, которые
         не прошли проверку на сиреневый, тоже идут к ней;
 child — белые линии мальчика, его стульчика и кубиков, которые есть только в одном из кадров. Кубики сопоставлены
         отдельно от мальчика: с пола (рамка CUBES_A) они собираются в башню на столике (рамка CUBES_B).
         У каждой точки самый короткий путь; затем доля MIX точек меняется целями с соседями (не дальше NEAR
-        ближайших), чтобы по дороге фигура перемешивалась, но не улетала через всю сцену."""
+        ближайших), чтобы по дороге фигура перемешивалась, но не улетала через всю сцену.
+Ножки и стойки стульчика нарисованы тремя линиями через 5 px (два края и штрих тени): точки скакали между ними,
+и линии кривили. Поэтому каждый брусок из BARS заменён двумя прямыми краями (они подогнаны по рисунку), точки
+на краях стоят с ровным шагом, как на ножках столика. Штрих тени убран."""
 import sys, json, random
 import numpy as np
 from PIL import Image
@@ -18,6 +22,80 @@ from scipy.ndimage import distance_transform_edt, uniform_filter
 from scipy.spatial import cKDTree
 
 out, fa, fb = sys.argv[1], sys.argv[2], sys.argv[3]
+
+FLOOR = (594, 598)            # строки линии пола в кадрах (сама линия — 596–597, по краям сглаживание)
+# Бруски стульчика: середина сверху (x, y), середина снизу (x, y), полуширина поиска краёв. Числа сняты с рисунка,
+# точные края скрипт подгоняет сам. Сиденье и перекладины спинки — одиночные линии, их не трогаем
+BARS = {
+    'restless': [                             # стоит справа, наклонён
+        ((849.5, 383), (833, 456), 7),        # левая стойка спинки
+        ((911.5, 396), (891.5, 476), 7),      # правая стойка спинки
+        ((886.5, 493), (884, 567), 7),        # задняя правая ножка
+        ((781.5, 471), (762.5, 543), 7),      # передняя левая ножка
+        ((828, 490), (816.5, 565), 9),        # передняя правая ножка (книзу уже)
+    ],
+    'calm': [                                 # стоит за мальчиком, вид сбоку
+        ((681.5, 411), (670.5, 511), 7),      # стойка спинки
+        ((668.5, 517), (673, 593), 8),        # задние ножки (две рядом — одним бруском)
+        ((609.5, 516), (602.5, 593), 7),      # передняя ножка
+    ],
+}
+
+def unfloor(w):
+    """Убирает линию пола: гасит столбцы её длинного отрезка в строках FLOOR (ножки и ступни теряют 2–4 px снизу)."""
+    cols = np.zeros(w.shape[1], bool)
+    for y in (596, 597):
+        row = w[y]; x = 0
+        while x < len(row):
+            if row[x]:
+                e = x
+                while e < len(row) and row[e]: e += 1
+                if e - x >= 40: cols[x:e] = True
+                x = e
+            else: x += 1
+    w[FLOOR[0]:FLOOR[1] + 1, cols] = False
+    return w
+
+def runs(row, x0, x1):
+    out, x = [], x0
+    while x < x1:
+        if row[x]:
+            e = x
+            while e < x1 and row[e]: e += 1
+            out.append((x + e - 1) / 2); x = e
+        else: x += 1
+    return out
+
+def fit_bar(w, top, bot, hw):
+    """Края бруска: в каждой строке берём крайние линии около середины, по ним прямая (выбросы отсеиваются)."""
+    (xt, yt), (xb, yb) = top, bot
+    Y, L, R = [], [], []
+    for y in range(int(yt) + 2, int(yb) - 1):
+        c = xt + (xb - xt) * (y - yt) / (yb - yt)
+        r = runs(w[y], int(c - hw - 2), int(c + hw + 3))
+        if len(r) >= 2: Y.append(y); L.append(r[0]); R.append(r[-1])
+    def line(ys, xs):
+        ys, xs = np.array(ys, float), np.array(xs, float); keep = np.ones(len(ys), bool)
+        for _ in range(3):
+            a, b = np.polyfit(ys[keep], xs[keep], 1)
+            keep = np.abs(xs - (a * ys + b)) <= 1.5
+        return a, b
+    return yt, yb, line(Y, L), line(Y, R)
+
+def unbar(w, bars):
+    """Гасит в кадре сами бруски (края и штрих тени между ними): вместо них встанут прямые края."""
+    for yt, yb, (aL, bL), (aR, bR) in bars:
+        for y in range(int(round(yt)), int(round(yb)) + 1):
+            w[y, int(aL * y + bL - 2.5):int(aR * y + bR + 3.5)] = False
+    return w
+
+def bar_points(bars, d):
+    pts = []
+    for yt, yb, *edges in bars:
+        for a, b in edges:
+            n = max(1, round(np.hypot(1, a) * (yb - yt) / d))
+            pts += [((a * y + b), y) for y in np.linspace(yt, yb, n + 1)]
+    return np.array(pts)
 
 def masks(path, dy=0):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -48,6 +126,14 @@ def sample(sk, d, seed):
 SHIFT_B = 1                   # второй кадр нарисован на 1 px выше первого: сдвигаем его вниз (подобрано по столику и полу)
 wA, lA = masks(fa)
 wB, _ = masks(fb, SHIFT_B)
+wA, wB = unfloor(wA), unfloor(wB)
+barsA = [fit_bar(wA, *b) for b in BARS['restless']]
+barsB = [fit_bar(wB, *b) for b in BARS['calm']]
+for name, bars in (('restless', barsA), ('calm', barsB)):
+    for yt, yb, (aL, bL), (aR, bR) in bars:
+        print(name, 'брусок y', yt, '-', yb, 'левый край', round(aL * yt + bL, 1), '->', round(aL * yb + bL, 1),
+              'правый', round(aR * yt + bR, 1), '->', round(aR * yb + bR, 1))
+wA, wB = unbar(wA, barsA), unbar(wB, barsB)
 skA, skB, skL = skeletonize(wA), skeletonize(wB), skeletonize(lA)
 TOL, WIN, SAME = 1.5, 13, 0.8
 # Точка стоит, только если вокруг неё (окно WIN px) не меньше доли SAME линий её кадра есть и в другом кадре
@@ -64,8 +150,19 @@ def inside(p, box):
     x0, y0, x1, y1 = box
     return (p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)
 
+def near_bars(p, bars):
+    """Точки рисунка ближе 0.7 шага к точкам брусков убираем, чтобы на стыках не было комков."""
+    if not len(bars): return p
+    dist, _ = cKDTree(bars).query(p)
+    return p[dist >= 0.7 * D_NOW[0]]
+
+D_NOW = [6.0]
+
 def build(d, seed):
+    D_NOW[0] = d
+    bA, bB = bar_points(barsA, d), bar_points(barsB, d)
     pA = sample(skA, d, seed); pB = sample(skB, d, seed + 1); pL = sample(skL, d, seed + 2)
+    pA = np.vstack([near_bars(pA, bA), bA]); pB = np.vstack([near_bars(pB, bB), bB])
     fixA = pA[:, 0] < PSY_X
     fixB = pB[:, 0] < PSY_X
     stayA = np.array([sameA[int(y), int(x)] >= SAME for x, y in pA])
@@ -92,9 +189,10 @@ def build(d, seed):
     return room, you, np.vstack(outA), np.vstack(outB)
 
 sets = {'lg': build(6.0, 7), 'sm': build(8.5, 11)}
+# Рамка сцены: та же, что была с линией пола, чтобы без пола сцена не выросла и не сдвинулась (page.css держит пропорцию)
+box = [34.0, 172.0, 955.0, 438.0]
 allp = np.vstack([np.vstack(s) for s in sets['lg']])
-x0, y0 = allp.min(0) - 6; x1, y1 = allp.max(0) + 6
-box = [round(float(x0), 1), round(float(y0), 1), round(float(x1 - x0), 1), round(float(y1 - y0), 1)]
+assert (allp.min(0) >= [box[0], box[1]]).all() and (allp.max(0) <= [box[0] + box[2], box[1] + box[3]]).all()
 def pts(s): return [[round(float(x), 1), round(float(y), 1)] for x, y in s]
 data = {}
 for k, (room, you, a, b) in sets.items():
