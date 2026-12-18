@@ -532,69 +532,89 @@
 
 
 /* ---------- 6. Как проходит обучение ----------
-   Свой блок: схема со стрелками (просьба из ТЗ). Структура — «Vertical How It Works Timeline»
-   (21st.dev/@ln-dev7/components/how-it-works-02), стиль v1. Пять белых карточек-шагов, между ними стрелка вниз
-   (Lucide arrow-down, серая). Стрелка стоит над кружком с номером следующего шага.
-   Телефон — шаги друг под другом во всю ширину. От 768 px лесенка: карточка не шире 36rem, каждый следующий шаг
-   сдвинут вправо на четверть свободного места, последний встаёт у правого края. Итоговая работа — тёмная карточка
-   #2B2334: к ней ведёт вся лесенка. Сдвиги считаются в процентах от ширины списка, поэтому стрелка всегда
-   попадает из предыдущей карточки в следующую.
-   Можно править: --process-gap (расстояние между шагами), --process-width (ширина шага). */
-.neurodev-page .neurodev-process_path { --process-gap: 2.75rem; --process-pad: var(--card-padding); display: grid; gap: var(--process-gap); }
+   Свой блок «Маршрут» (вариант А, выбор Дарьи 18.12.2026). Пять шагов на одной линии из точек, как точки сцены
+   первого экрана. Каждый шаг — кружок с номером на линии и белая карточка рядом. Итоговая работа — тёмная
+   карточка #2B2334 и тёмный кружок: линия приходит к ней.
+   Телефон и планшет — линия идёт вниз слева, карточки справа. От 1025 px — пять колонок, линия идёт вправо
+   над карточками.
+   Линия — точки, нарисованные фоном (radial-gradient), а не пунктирная рамка: так точки круглые во всех
+   браузерах и не дёргаются в Safari. Ничего не анимируется.
+   Можно править: цвет точек (--process-dot), расстояние между точками (--process-dot-step). */
+.neurodev-page .neurodev-process_path {
+  --process-dot: var(--color-text-secondary);
+  --process-dot-step: 0.5rem;
+  display: grid;
+}
 .neurodev-page .neurodev-process_step {
   position: relative;
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 1rem;
+  column-gap: 0.75rem;
   align-items: start;
-  padding: var(--process-pad);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-primary);
+  padding-bottom: 0.75rem;
 }
-/* Номер шага в сером кружке: порядок здесь важен, это не украшение */
+.neurodev-page .neurodev-process_step:last-child { padding-bottom: 0; }
+/* Номер шага в кружке на линии: порядок здесь важен, это не украшение.
+   Белый кружок на сером фоне страницы, поверх линии (z-index) */
 .neurodev-page .neurodev-process_number {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--color-page-background);
+  background: var(--color-surface-primary);
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1;
   color: var(--color-text-primary);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.neurodev-page .neurodev-process_copy { display: grid; gap: 0.5rem; padding-top: 0.375rem; }
-.neurodev-page .neurodev-process_step .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
-.neurodev-page .neurodev-process_step .body-text_component { text-wrap: pretty; }
-/* Стрелка: в промежутке над карточкой, по центру кружка с номером */
-.neurodev-page .neurodev-process_arrow {
+/* Линия из точек: от кружка до кружка следующего шага. У последнего шага линии нет */
+.neurodev-page .neurodev-process_step:not(:last-child)::before {
+  content: "";
   position: absolute;
-  bottom: 100%;
-  left: calc(var(--process-pad) + 1.25rem);
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: var(--process-gap);
+  top: 3rem;
+  bottom: 0.5rem;
+  left: 1.25rem;
+  width: 0.25rem;
   translate: -50% 0;
-  color: var(--neurodev-muted);
+  background: radial-gradient(circle, var(--process-dot) 0.09375rem, transparent 0.125rem) center top / 0.25rem var(--process-dot-step) repeat-y;
 }
-.neurodev-page .neurodev-process_arrow svg { display: block; width: 1.5rem; height: 1.5rem; }
-/* Итоговая работа — тёмная карточка */
-.neurodev-page .neurodev-process_step.is-final { --body-text-color: var(--neurodev-on-dark-muted); background: var(--color-surface-dark); }
+.neurodev-page .neurodev-process_card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: var(--card-padding);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-primary);
+}
+.neurodev-page .neurodev-process_card .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
+.neurodev-page .neurodev-process_card .body-text_component { text-wrap: pretty; }
+/* Итоговая работа — тёмная карточка и тёмный кружок */
+.neurodev-page .neurodev-process_step.is-final .neurodev-process_card { --body-text-color: var(--neurodev-on-dark-muted); background: var(--color-surface-dark); }
 .neurodev-page .neurodev-process_step.is-final .content-heading_component { color: var(--color-text-on-dark); }
-.neurodev-page .neurodev-process_step.is-final .neurodev-process_number { background: var(--neurodev-dark-card); color: var(--color-text-on-dark); }
+.neurodev-page .neurodev-process_step.is-final .neurodev-process_number { background: var(--color-surface-dark); color: var(--color-text-on-dark); }
 @media (min-width: 48rem) {
-  .neurodev-page .neurodev-process_path { --process-pad: 1.5rem; --process-width: min(36rem, 72%); --process-shift: calc((100% - var(--process-width)) / 4); }
-  .neurodev-page .neurodev-process_step { width: var(--process-width); gap: 1.25rem; }
-  .neurodev-page .neurodev-process_step:nth-child(2) { margin-left: var(--process-shift); }
-  .neurodev-page .neurodev-process_step:nth-child(3) { margin-left: calc(var(--process-shift) * 2); }
-  .neurodev-page .neurodev-process_step:nth-child(4) { margin-left: calc(var(--process-shift) * 3); }
-  .neurodev-page .neurodev-process_step:nth-child(5) { margin-left: calc(var(--process-shift) * 4); }
+  .neurodev-page .neurodev-process_step { column-gap: 1rem; padding-bottom: 1rem; }
+  .neurodev-page .neurodev-process_card { padding: 1.5rem; }
 }
 @media (min-width: 64.0625rem) {
-  .neurodev-page .neurodev-process_path { --process-gap: 2.5rem; }
+  .neurodev-page .neurodev-process_path { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1rem; }
+  .neurodev-page .neurodev-process_step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; row-gap: 1.25rem; padding-bottom: 0; }
+  .neurodev-page .neurodev-process_card { height: 100%; }
+  /* Линия идёт вправо: от кружка до кружка следующего шага (он стоит за промежутком в 1rem) */
+  .neurodev-page .neurodev-process_step:not(:last-child)::before {
+    top: 1.25rem;
+    bottom: auto;
+    left: 3rem;
+    right: -0.5rem;
+    width: auto;
+    height: 0.25rem;
+    translate: 0 -50%;
+    background: radial-gradient(circle, var(--process-dot) 0.09375rem, transparent 0.125rem) left center / var(--process-dot-step) 0.25rem repeat-x;
+  }
 }
 
 
