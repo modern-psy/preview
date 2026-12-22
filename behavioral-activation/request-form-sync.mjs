@@ -28,8 +28,9 @@ const js = await fs.readFile(new URL('request-form.js', shared), 'utf8');
 await fs.writeFile(new URL('request-form.css', root), `/* ${note('request-form.css')} */\n${css}`);
 await fs.writeFile(new URL('request-form.js', root), `// ${note('request-form.js')}\n${js}`);
 
-// Курса пока нет в CMS, поэтому заголовок формы — текст из FORM.heading (метки data-cms нет).
-const markup = renderRequestForm(FORM, {id: 'signup-form'});
+// Исходный заголовок формы виден до загрузки даты из CMS.
+const markup = renderRequestForm(FORM, {id: 'signup-form'})
+  .replace('id="signup-form-heading">', 'id="signup-form-heading" data-cms="enrollment-start">');
 const indexUrl = new URL('index.html', root);
 const index = await fs.readFile(indexUrl, 'utf8');
 const pattern = /(<!-- request-form:start[^>]*-->)[\s\S]*?(<!-- request-form:end -->)/;

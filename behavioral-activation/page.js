@@ -132,22 +132,46 @@
   }
 })();
 
-/* ---------- Оплата и заявка: цена в форме оплаты и в корзине ----------
-   Цена одна на всю страницу: число в data-price-value в блоке цены (раздел 13 в index.html).
-   Скрипт ставит её в подводку формы оплаты («стоит 6 500 ₽») и в скрытую ссылку корзины #order:…=6500, чтобы
-   в форме и в заказе Тильды была та же сумма, что в блоке цены. Числа в подводке и ссылке — запасные, без скрипта.
-   Когда курс заведут в CMS и блок цены станет блоком генератора /pricing, цену для оплаты брать из API
-   (как даты на /couples-therapy), а не со страницы: ⛔ блок цены из CMS скриптами не трогаем. */
-(() => {
-  const source = document.querySelector('[data-price-value]');
-  const price = Number(source?.dataset.priceValue);
-  if (!Number.isFinite(price) || price <= 0) return;
-  /* 6500 → «6 500 ₽»: разряды через узкий неразрывный пробел, перед ₽ неразрывный, как в блоке цены */
-  const text = `${String(Math.round(price)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')}\u00a0₽`;
-  document.querySelectorAll('[data-pay-price]').forEach(el => { el.textContent = text; });
+/* Даты, расписание и описание приходят из курса. Для оплаты используем ту же модель цен, что и генератор. */
+async function refreshActivationCourse() {
+  const response = await fetch('https://modern-psy-asp-prod-8ceb.twc1.net/api/public/course/behavioral-activation', {
+    cache: 'no-store', signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error('CMS временно недоступна');
+  const course = await response.json();
+  const model = window.PriceAuto.model(course);
+  const open = model.streams[0];
+  const stream = course.streams.find(item => open && item.startDate === open.startDate) || course.nearestStream;
+  const put = (key, value) => {
+    if (value) document.querySelectorAll('[data-cms="' + key + '"]').forEach(node => { node.textContent = value; });
+  };
+  put('description', course.description);
+  if (stream?.startDate) {
+    const date = new Date(stream.startDate + 'T12:00:00Z');
+    const short = date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'});
+    put('start-date', short);
+    put('enrollment-start', 'Старт ' + short + ' ' + date.getUTCFullYear());
+  }
+  put('schedule', stream?.schedule);
+  const price = model.streams.length === 1 && open.items.length === 1 ? open.items[0].price.sale : null;
   const link = document.querySelector('[data-pay-order-link]');
-  if (link) link.setAttribute('href', (link.getAttribute('href') || '').replace(/=[^=]*$/, `=${Math.round(price)}`));
-})();
+  const button = document.querySelector('[data-pay-submit]');
+  if (!Number.isFinite(price) || price <= 0) {
+    link.removeAttribute('href');
+    button.disabled = true;
+    document.getElementById('signup-tab-ask')?.click();
+    document.querySelector('[data-pay-caption]').textContent = 'Чтобы уточнить условия участия, оставьте заявку менеджеру.';
+    return null;
+  }
+  link.setAttribute('href', '#order:' + link.dataset.productName + '=' + price);
+  document.querySelector('[data-pay-caption]').textContent = 'Участие во всей программе стоит ' + price.toLocaleString('ru-RU') + ' ₽. Заполните поля, и откроется страница оплаты.';
+  button.disabled = false;
+  return price;
+}
+refreshActivationCourse().catch(() => {
+  document.querySelector('[data-pay-caption]').textContent = 'Не удалось загрузить цену. Обновите страницу или оставьте заявку менеджеру.';
+  document.getElementById('signup-tab-ask')?.click();
+});
 
 /* ---------- Оплата и заявка: переключатель «Оплатить сразу / Оставить заявку» ----------
    Табы v1 (academy-base/v1.css, раздел «Табы»), перекрашенные под тёмную карточку (page.css, раздел 14).
@@ -503,7 +527,21 @@
       return;
     }
 
+    const quoted = orderLink.getAttribute('href');
     setBusy(true);
+    try {
+      const price = await refreshActivationCourse();
+      if (!price || quoted !== orderLink.getAttribute('href')) {
+        setBusy(false);
+        if (!price) form.querySelector('[data-pay-submit]').disabled = true;
+        setStatus('Условия участия изменились. Проверьте стоимость перед оплатой.', 'info');
+        return;
+      }
+    } catch {
+      setBusy(false);
+      setStatus('Не удалось проверить цену. Попробуйте ещё раз.', 'error');
+      return;
+    }
     setStatus();
     document.documentElement.classList.add(SILENT);
 
@@ -512,6 +550,12 @@
       const productName = (orderLink.getAttribute('href') || '').replace(/^#order:/, '').split('=')[0].trim();
       const live = () => (window.tcart.products || []).filter(product => product && product.deleted !== 'yes');
       const ours = live().find(product => product.name === productName);
+      if (ours && Number(ours.price) !== Number(quoted.split('=').pop())) {
+        setBusy(false);
+        setStatus('В корзине курс по прежней цене. Удалите его и повторите оплату.', 'info');
+        showCart();
+        return;
+      }
       if (!ours) orderLink.click();
       else ours.quantity = 1;
       if (typeof window.tcart__unlockScroll === 'function') window.tcart__unlockScroll();

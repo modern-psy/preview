@@ -14,7 +14,6 @@ const ASSETS = {
 const sourceRaw = await read('index.html');
 const source = Object.entries(ASSETS).reduce((text, [local, cdn]) => text.split(`src="${local}"`).join(`src="${cdn}"`), sourceRaw);
 const css = await read('page.css');
-const priceCss = await read('price-auto.css');
 const academyCss = await read('academy.css');
 const diplomaCss = await read('diploma.css');
 const requestFormCss = await read('request-form.css');
@@ -30,17 +29,15 @@ const requestFormJsTilda = stripComments(requestFormJs).trim();
 new Function(requestFormJsTilda);
 
 // Картинки должны быть с CDN: локальные файлы в Тильду не переносятся.
-const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|price-auto|academy|diploma|request-form)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + priceCss + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
+const local = [...source.matchAll(/(?:src|href)="(\.\/(?!(?:page|price-auto|academy|diploma|request-form)\.(?:css|js))[^"]+|img\/[^"]+)"/g), ...(css + academyCss + diplomaCss + requestFormCss).matchAll(/url\((['"]?)(\.\/|img\/)[^)]*\)/g)];
 if (local.length) throw new Error(`Локальные файлы: ${local.map(m => m[1] || m[0]).join(', ')}. Нужны ссылки на CDN (S3), см. ASSETS.`);
 
 // Содержимое <main>: секции и кнопка внизу экрана.
 const main = source.match(/<main class="main-wrapper academy-page activation-page"[^>]*>([\s\S]*)<\/main>/);
 if (!main) throw new Error('index.html: не найден <main class="main-wrapper academy-page activation-page">');
-const mainCode = main[1].replace(/<!--[\s\S]*?-->/g, '');
-if (/<section\b[^>]*\bdata-price-auto\b/.test(mainCode)) throw new Error('В index.html появился блок цены из CMS: собрать его отдельным T123 перед формой, как на /terapevticheskiy-alyans, а статичную цену убрать');
-// Комментарии, где упомянут тег <section> (например, про будущий блок цены из CMS), мешают делить разметку на секции:
-// их убираем, остальные комментарии внутри секций остаются.
-const sections = [...main[1].replace(/<!--(?:(?!-->)[\s\S])*?<section[\s\S]*?-->/g, '').matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m => m[0]);
+const priceMatch = main[1].match(/<!-- price:start[^>]*-->([\s\S]*?)<!-- price:end -->/);
+if (!priceMatch?.[1].includes('data-price-auto')) throw new Error('Сначала запустите price-sync.mjs');
+const sections = [...main[1].replace(priceMatch[0], '<section id="price"></section>').replace(/<!--(?:(?!-->)[\s\S])*?<section[\s\S]*?-->/g, '').matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m => m[0]);
 const sectionId = markup => markup.match(/<section\b[^>]*\bid="([a-z-]+)"/)?.[1] || markup.match(/<section\b[^>]*\bclass="activation-([a-z-]+)_component/)?.[1];
 const dock = main[1].match(/<div class="activation-dock"[\s\S]*?<\/div>/)?.[0];
 if (!dock) throw new Error('index.html: нет кнопки внизу экрана (activation-dock)');
@@ -57,13 +54,14 @@ const titles = {
   credential: 'Документы: удостоверение и сертификат',
   why: 'Почему выбирают нас',
   academy: 'Об Академии',
-  price: 'Стоимость обучения (статичная, курса нет в CMS; data-price-value питает форму оплаты)',
+  price: 'Стоимость обучения из CMS',
   signup: 'Оплата через корзину и заявка менеджеру (табы, общий компонент request-form)',
   faq: 'Ответы на популярные вопросы',
 };
 if (sections.length !== Object.keys(titles).length) throw new Error(`Ожидалось ${Object.keys(titles).length} секций, найдено ${sections.length}`);
 for (const markup of sections) if ((markup.match(/<section\b/g) || []).length !== 1) throw new Error('Вложенные <section> не поддерживаются');
-const body = sections.join('\n') + dock;
+const sectionCode = markup => sectionId(markup) === 'price' ? priceMatch[1].trim() : markup;
+const body = sections.map(sectionCode).join('\n') + dock;
 
 await fs.mkdir(out, {recursive: true});
 for (const name of await fs.readdir(out)) if (/^\d\d-.*\.html$|^preview\.html$|^manifest\.json$/.test(name)) await fs.rm(new URL(name, out));
@@ -111,7 +109,7 @@ const v1Missing = V1_NOT_ON_SITE.map(prefix => {
   return `/* ---------- Из общих стилей v1: ${prefix} (в custom.css сайта их пока нет) */\n${rules.join('\n')}`;
 });
 const links = [...source.matchAll(/<link rel="(?:preconnect|stylesheet)"[^>]*>/g)].map(m => m[0]).filter(link => !link.includes('href="./') && !link.includes('/academy-base/'));
-const cssParts = [...v1Missing, ...css.trim().split(/\n(?=\/\* -{10} )/), priceCss.trim(), diplomaCss.trim(), academyCss.trim(), requestFormCss.trim()];
+const cssParts = [...v1Missing, ...css.trim().split(/\n(?=\/\* -{10} )/), diplomaCss.trim(), academyCss.trim(), requestFormCss.trim()];
 const cssChunks = [];
 for (const part of cssParts) {
   const last = cssChunks[cssChunks.length - 1];
@@ -132,7 +130,7 @@ for (const markup of sections) {
   const id = sectionId(markup);
   const title = titles[id];
   if (!title) throw new Error(`Нет названия для секции ${id}`);
-  await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${wrap(id, `\n${markup}\n`)}`, title, 'BODY');
+  await write(id, `<!-- СЕКЦИЯ ${id}: ${title}. Вставить целиком в отдельный T123 с нулевыми отступами. -->\n${wrap(id, `\n${sectionCode(markup)}\n`)}`, title, 'BODY');
 }
 await write('dock', `<!-- КНОПКА «ЗАПИСАТЬСЯ» ВНИЗУ ЭКРАНА на телефоне (до 767 px). Показывает и прячет её скрипт страницы. После всех секций. -->\n${wrap('dock', `\n${dock}\n`)}`, 'Кнопка «Записаться» внизу экрана на телефоне', 'BODY');
 
@@ -145,21 +143,18 @@ await write('scripts', `<!-- СКРИПТ СТРАНИЦЫ. После всех 
 await write('request-form', `<!-- СКРИПТ ФОРМЫ ЗАЯВКИ (общий компонент request-form). После блока с формой Тильды, сразу за скриптом страницы. -->\n<script>\n${requestFormJsTilda}\n</script>\n`, 'Скрипт формы заявки', 'FOOTER');
 
 // 5. Микроразметка: курс (с ценой 6 500 ₽, как в блоке цены) и FAQ, как в index.html.
-const ld = [...source.matchAll(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g)].map(m => m[0]);
-const courseLd = ld.filter(block => block.includes('"@type": "Course"'));
+const ld = [...source.matchAll(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g)].map(m => m[0]);
+const courseLd = ld.filter(block => block.includes('data-price-auto-ld'));
 const faqLd = ld.filter(block => block.includes('"FAQPage"'));
-if (courseLd.length !== 1 || faqLd.length !== 1) throw new Error('В index.html нужна ровно одна микроразметка Course и одна FAQPage');
-for (const block of [...courseLd, ...faqLd]) JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/g, ''));
-const pagePrice = source.match(/data-price-value="(\d+)"/)?.[1];
-const ldPrice = courseLd[0].match(/"price":\s*"(\d+)"/)?.[1];
-if (!pagePrice || pagePrice !== ldPrice) throw new Error(`Цена в микроразметке (${ldPrice}) не совпадает с ценой на странице (${pagePrice})`);
+if (courseLd.length !== 1 || faqLd.length !== 1) throw new Error('Нужны Course и FAQPage');
+for (const block of ld) JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/g, ''));
 await write('seo', `<!-- МИКРОРАЗМЕТКА: курс и FAQ. Отдельный T123 в конце страницы. Тексты FAQ совпадают с секцией faq,\n     цена — с блоком «Стоимость обучения». Меняете цену — меняете её и в блоке, и здесь (в index.html), и пересобираете. -->\n${courseLd[0]}\n${faqLd[0]}\n`, 'Микроразметка курса и FAQ', 'FOOTER');
 
 // Проверки: локальные ссылки, сохранность и уникальность id, целостность якорей, ссылка на корзину.
 const all = blocks.join('\n');
 if (/(?:src|href)="\.\/|url\((['"]?)\.\/|localhost|127\.0\.0\.1/.test(all)) throw new Error('В блоках остались локальные ссылки');
 if (/fonts\.googleapis/.test(all)) throw new Error('В блоках осталась ссылка на Google Fonts');
-if (!/href="#order:[^"=]+=\d+"/.test(all)) throw new Error('Нет скрытой ссылки #order:…=цена для корзины Тильды');
+if (!all.includes('data-pay-order-link')) throw new Error('Нет скрытой ссылки #order:…=цена для корзины Тильды');
 const ids = text => [...text.matchAll(/(?<![\w-])id="([^"]+)"/g)].map(m => m[1]);
 const sourceIds = ids(body).sort().join();
 const exportIds = ids(blocks.filter(b => b.startsWith('<!-- СЕКЦИЯ') || b.startsWith('<!-- КНОПКА')).join(''));
@@ -192,5 +187,5 @@ const preview = `<!doctype html>\n<html lang="ru"><head><meta charset="UTF-8"><m
 <style>body { margin: 0; background: #f5f5f5; }</style></head><body><div id="allrecords">\n${blocks.map(block => `<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">\n${block}</div></div></div></div>\n`).join('')}</div></body></html>\n`;
 await fs.writeFile(new URL('preview.html', out), preview);
 await fs.writeFile(new URL('manifest.json', out), JSON.stringify(files, null, 2) + '\n');
-console.log(`Готово: ${sections.length} секций, ${files.length} блоков T123, каждый меньше ${LIMIT} символов. Цена ${pagePrice} ₽ статичная: курс не в CMS.`);
+console.log(`Готово: ${sections.length} секций, ${files.length} блоков T123, каждый меньше ${LIMIT} символов. Цена подключена к CMS.`);
 for (const file of files) console.log(`  ${file.file}  ${file.characters}`);
