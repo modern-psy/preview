@@ -155,15 +155,19 @@
   observer.observe(cards);
 })();
 
-// Каждая схема оживает один раз, когда видна хотя бы наполовину.
+// За пределами экрана и в скрытой вкладке сохраняем текущий кадр.
 (() => {
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  const visible = new Set();
   const scenes = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio < 0.5) continue;
-      entry.target.classList.add('is-visible');
-      scenes.unobserve(entry.target);
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+      target.classList.toggle('is-visible', isIntersecting && !document.hidden);
     }
-  }, { threshold: 0.5 });
+  });
   document.querySelectorAll('.neurodev-pain_scene').forEach(scene => scenes.observe(scene));
+  document.addEventListener('visibilitychange', () => {
+    visible.forEach(scene => scene.classList.toggle('is-visible', !document.hidden));
+  });
 })();
