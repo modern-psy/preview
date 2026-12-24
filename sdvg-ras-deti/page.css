@@ -316,34 +316,77 @@
 
 
 /* ---------- 3. Узнаёте эти ситуации ----------
-   Свой блок. Структура — «FAQ Snapshot Grid» (21st.dev/@diarmuradi/components/faq-13), стиль v1:
-   одна белая плашка, в ней шесть ситуаций. Телефон — столбиком, от 768 px в две колонки. Между ситуациями
-   тонкие линии, без карточек и иконок-кружков: блок читается как список наблюдений из практики.
-   В ситуации заголовок (что специалист видит, content-heading is-card) и вопрос (body-text) со стрелкой
-   «отсюда — вопрос»: иконка Lucide corner-down-right, серая, 20 px.
-   Можно править: поля плашки и расстояние между колонками. */
-.neurodev-page .neurodev-pain_grid {
+   По примеру «Теории привязанности». Высоту рисунка можно менять отдельно от текста. */
+.neurodev-page .neurodev-pain_grid { display: grid; gap: var(--card-grid-gap); }
+.neurodev-page .neurodev-pain_item {
   display: grid;
-  padding: 0.25rem var(--card-padding);
+  align-content: start;
+  gap: 0.75rem;
+  padding: var(--card-padding);
   border-radius: var(--radius-card);
   background: var(--color-surface-primary);
+  min-width: 0;
 }
-.neurodev-page .neurodev-pain_item { display: grid; align-content: start; gap: 0.75rem; padding-block: 1.25rem; border-top: 1px solid var(--neurodev-line-soft); }
-.neurodev-page .neurodev-pain_item:first-child { border-top: 0; }
 .neurodev-page .neurodev-pain_item .content-heading_component { color: var(--color-text-primary); text-wrap: balance; }
 .neurodev-page .neurodev-pain_question { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.625rem; text-wrap: pretty; }
-/* Стрелка по середине первой строки вопроса: у текста межстрочный 1,2, поэтому сдвиг считаем от кегля (em) */
-.neurodev-page .neurodev-pain_arrow { display: block; width: 1.25rem; height: 1.25rem; margin-top: calc(0.6em - 0.625rem); color: var(--neurodev-muted); }
+.neurodev-page .neurodev-pain_arrow { width: 1.25rem; height: 1.25rem; margin-top: calc(0.6em - 0.625rem); color: var(--color-accent-text); }
+.neurodev-page .neurodev-pain_scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1rem 0 0.25rem;
+  border-radius: calc(var(--radius-card) * 0.75);
+  background: var(--color-page-background);
+}
+.neurodev-page .neurodev-pain_number { position: absolute; top: 0.5rem; left: 0.75rem; color: var(--neurodev-muted); }
+.neurodev-page .neurodev-pain_scheme { display: block; width: 100%; height: 6rem; fill: var(--color-accent-primary); }
+.neurodev-page .neurodev-pain_scheme .is-soft { fill: var(--color-accent-soft); }
+.neurodev-page .neurodev-pain_scheme .is-ink { fill: var(--color-text-primary); }
+.neurodev-page .neurodev-pain_scheme .is-ring { stroke: var(--color-text-primary); fill: var(--color-surface-primary); }
+.neurodev-page .neurodev-pain_scheme .is-outline { stroke: var(--color-text-primary); fill: none; }
+.neurodev-page .neurodev-pain_scheme .is-route { fill: none; stroke: var(--color-accent-primary); }
+.neurodev-page .neurodev-pain_scheme .is-guide { fill: none; stroke: var(--neurodev-muted); stroke-dasharray: 0.1 7; opacity: 0.6; }
 @media (min-width: 48rem) {
-  .neurodev-page .neurodev-pain_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; padding: 0.5rem 2rem; }
-  .neurodev-page .neurodev-pain_item { padding-block: 1.75rem; }
-  .neurodev-page .neurodev-pain_item:nth-child(2) { border-top: 0; }
+  .neurodev-page .neurodev-pain_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .neurodev-page .neurodev-pain_scheme { height: 8rem; }
 }
 @media (min-width: 64.0625rem) {
-  .neurodev-page .neurodev-pain_grid { column-gap: 4rem; padding: 0.75rem 2.5rem; }
-  .neurodev-page .neurodev-pain_item { padding-block: 2rem; }
+  .neurodev-page .neurodev-pain_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Точки движутся по линиям схемы. Все смещения в долях её ширины и высоты. */
+@media (prefers-reduced-motion: no-preference) {
+  .neurodev-page .neurodev-pain_scene.is-visible .is-focus { animation: neurodev-focus 3.6s ease-in-out; }
+  .neurodev-page .neurodev-pain_scene.is-visible .is-distance { animation: neurodev-distance 3s ease-in-out 0.4s; }
+  .neurodev-page .neurodev-pain_scene.is-visible .is-via { animation: neurodev-via 3.6s ease-in-out 0.8s; }
+  .neurodev-page .neurodev-pain_scene.is-visible .is-step { animation: neurodev-step 3.6s ease-in-out; }
+  .neurodev-page .neurodev-pain_scene.is-visible .is-orbit { transform-origin: 30.333% 51.724%; animation: neurodev-orbit 3s ease-in-out 0.4s; }
+  .neurodev-page .neurodev-pain_scene.is-visible .is-link { animation: neurodev-link 3.6s ease-in-out 0.8s; }
+}
+@keyframes neurodev-focus {
+  25% { transform: translate(-14.333%, 34.483%); }
+  50% { transform: translate(0, 0); }
+  75% { transform: translate(14.333%, 34.483%); }
+}
+@keyframes neurodev-distance { 45%, 55% { transform: translateX(-19%); } }
+.neurodev-page .neurodev-pain_scheme .is-upper { --via-shift: 25%; }
+.neurodev-page .neurodev-pain_scheme .is-lower { --via-shift: -25%; }
+@keyframes neurodev-via {
+  35%, 65% { transform: translate(28.333%, var(--via-shift, 0%)); }
+  50% { transform: translate(40%, var(--via-shift, 0%)); }
+}
+@keyframes neurodev-step {
+  15% { transform: translate(18.333%, 0); }
+  25% { transform: translate(18.333%, -15.517%); }
+  40% { transform: translate(36.667%, -15.517%); }
+  50% { transform: translate(36.667%, -31.034%); opacity: 1; }
+  60% { transform: translate(36.667%, -31.034%); opacity: 0; }
+  61% { transform: translate(-18.333%, 15.517%); opacity: 0; }
+  70% { transform: translate(-18.333%, 15.517%); opacity: 1; }
+  90% { transform: translate(0, 15.517%); }
+}
+@keyframes neurodev-orbit { to { transform: rotate(1turn); } }
+@keyframes neurodev-link { 25% { transform: translateX(-14%); } 75% { transform: translateX(14%); } }
 
 /* ---------- Средняя ширина: преподаватели ----------
    Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).

@@ -154,3 +154,16 @@
   }, { threshold: 0.35 });
   observer.observe(cards);
 })();
+
+// Каждая схема оживает один раз, когда видна хотя бы наполовину.
+(() => {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const scenes = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.5) continue;
+      entry.target.classList.add('is-visible');
+      scenes.unobserve(entry.target);
+    }
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.neurodev-pain_scene').forEach(scene => scenes.observe(scene));
+})();
