@@ -1,205 +1,226 @@
-"""Два кадра (мальчик вскочил, кубики на полу / сидит за столом и строит башню) -> точки для scene-dots.js.
-Скрипт по образцу /battle-trauma-ptsd (а там — /sexology), сцена своя: специалист с опросником и ребёнок.
-usage: python3 build_dots.py OUT.js restless.png calm.png
-
-room  — столик целиком из первого кадра (рамка TABLE, там его никто не заслоняет): стоит. Во втором кадре линии
-        столика вырезаются, чтобы мальчик не тащил с собой куски ножек (правка Дарьи 18.12.2026: двигаются только
-        мальчик и его стульчик). Линию пола из кадров вырезаем (FLOOR): сцена без пола;
-you   — специалист в кресле с опросником из первого кадра: всё левее PSY_X и носок туфли (рамка SHOE), стоит.
-        Светлые блики на ней, которые не прошли проверку на сиреневый, тоже идут к ней и рисуются сиреневым;
-child — всё остальное: белые линии мальчика, его стульчика и кубиков из каждого кадра. Кубики сопоставлены
-        отдельно от мальчика: с пола (рамка CUBES_A) они собираются в башню на столике (рамка CUBES_B).
-        У каждой точки самый короткий путь; затем доля MIX точек меняется целями с соседями (не дальше NEAR
-        ближайших), чтобы по дороге фигура перемешивалась, но не улетала через всю сцену.
-Ножки и стойки стульчика нарисованы тремя линиями через 5 px (два края и штрих тени): точки скакали между ними,
-и линии кривили. Поэтому каждый брусок из BARS заменён двумя прямыми краями (они подогнаны по рисунку), точки
-на краях стоят с ровным шагом, как на ножках столика. Штрих тени убран."""
-import sys, json, random
+"""Контуры по исходным кадрам restless.png и calm.png. Каждая строка начинается с новой точки."""
 import numpy as np
-from PIL import Image
-from skimage.morphology import skeletonize
+import re, json
+from pathlib import Path
 from scipy.optimize import linear_sum_assignment
-from scipy.ndimage import distance_transform_edt
-from scipy.spatial import cKDTree
 
-out, fa, fb = sys.argv[1], sys.argv[2], sys.argv[3]
+# Кресло, одежда, поза, туфли и опросник.
+woman="""
+162 339 C131 337 104 338 113 369 L139 490 Q141 505 154 506 Q232 509 296 506
+114 349 C131 420 164 398 198 406 C228 412 209 487 220 506
+128 341 C146 410 154 390 200 399 Q229 403 227 457
+217 483 Q212 443 287 459
+218 484 Q228 491 293 487
+152 506 Q147 542 129 596 L138 596 Q151 565 165 506
+222 507 Q230 547 230 596 L239 596 Q239 555 235 507
+175 397 C160 351 151 309 174 298 L196 280 Q202 271 202 258
+225 294 Q225 279 232 271
+174 299 C196 299 192 332 199 374
+168 371 Q176 414 221 398 L264 378 Q274 368 277 355 Q279 344 260 350 Q251 353 246 367 L192 379
+182 390 Q186 376 198 377
+245 371 L251 386
+234 372 Q237 351 234 327
+266 356 Q288 352 278 367 L268 367
+264 363 L277 363
+267 350 L253 335 L272 346
+191 285 L198 307 L207 310 L202 317 Q218 339 225 371
+199 279 Q213 322 234 326
+211 301 Q222 308 230 302
+205 298 Q233 350 227 370
+225 293 Q246 318 246 366
+227 296 Q259 318 247 363
+220 397 L221 410 L269 391
+247 456 L289 420 Q314 402 322 430 L351 533 L305 547 Q280 448 294 432
+321 396 Q345 449 369 494 L344 508
+309 546 L311 558 Q301 571 305 580 L309 596 L317 596 L317 583 Q327 588 334 596 L361 596 Q380 594 356 585 Q336 567 329 538
+308 563 Q326 592 352 582
+347 508 L351 524 Q345 537 351 542 L353 554 L360 554 L360 545 Q369 548 375 557 Q385 564 405 560 Q417 556 395 548 Q380 535 363 497
+350 526 Q376 556 395 548
+268 392 L300 333 L349 335 Q356 336 352 342 L334 373
+325 391 L321 396 L268 392
+326 391 Q319 367 336 372 Q344 378 326 391
+313 336 L318 328 L336 328 L340 337
+295 352 L301 343 L309 344 L304 353 Z
+288 366 L293 358 L302 359 L297 367 Z
+281 380 L286 373 L295 374 L290 382 Z
+314 349 L337 350
+308 364 L329 365
+302 378 L317 379
+184 238 C187 182 254 194 252 222 Q249 235 257 248 Q261 252 253 253 L252 262 Q252 281 232 271 Q218 268 216 256
+185 239 C217 247 233 194 250 217
+188 247 Q194 258 211 253
+193 237 Q224 233 236 207
+187 234 C202 212 212 202 235 204
+184 239 Q190 274 216 256
+184 231 C153 228 165 277 193 259
+178 237 Q164 246 182 256
+213 257 Q201 236 220 243
+221 246 Q238 230 242 217
+238 235 Q244 231 249 235
+242 241 L245 241
+245 260 L252 260
+"""
+# Передние ножки расходятся, дальняя пара короче.
+table="""
+413 458 Q475 461 547 458 L547 469 Q484 472 413 469 Z
+413 458 L427 446 Q479 444 534 446 L547 458
+425 470 Q422 533 411 596 L420 596 Q430 549 436 470
+446 470 Q446 519 440 573 L449 573 Q456 531 457 470
+503 470 Q503 531 510 573 L519 573 Q514 527 514 470
+524 470 Q526 539 536 596 L545 596 Q536 535 535 470
+"""
+# Мальчик встаёт и отвлекается.
+boyA="""
+698 284 Q691 276 684 259 C675 230 705 215 729 224 L738 219 L736 227 L746 226 L742 235 Q754 240 745 247
+689 259 Q681 246 693 231
+696 274 Q700 265 711 268
+686 247 Q704 224 727 236 L739 233
+744 242 L752 263 L746 266 Q747 289 737 288 L724 284 L720 297
+742 241 Q729 243 725 263 Q712 252 714 268 L721 273
+714 272 Q710 281 699 283
+737 253 L744 252
+741 258 L743 258
+740 275 L746 274
+699 282 C698 300 720 308 722 292
+691 280 Q710 315 730 298
+698 284 L662 259 L646 291 L666 311 Q662 348 644 390 Q677 393 726 407 L728 374
+666 312 Q681 305 681 279
+685 339 Q701 350 716 352
+646 390 L644 398 Q680 400 724 414 L726 407
+664 262 Q665 281 651 296
+649 280 Q630 249 617 213 L597 199 Q598 194 612 201 L599 187 Q599 182 617 195 L605 179 Q609 176 622 193 L618 176 Q624 172 628 195 Q645 174 629 208 Q643 228 656 251 L662 259
+617 212 L628 206
+723 293 Q754 299 771 334 L741 351 L752 308
+741 345 L766 329
+765 338 Q792 359 740 367 Q720 382 718 361 Q721 347 740 351 L752 345
+720 363 L733 357
+719 367 L735 363
+727 351 Q698 347 683 318
+715 359 Q691 369 666 366
+716 369 Q706 390 679 389
+652 397 Q631 438 613 514 L641 521 Q662 483 685 435 Q701 463 712 517 L741 513 Q732 446 718 413
+650 398 Q649 406 640 411
+616 504 L642 511
+713 508 L739 503
+684 435 L691 405
+636 422 L655 428 L642 470 L624 465
+726 428 L711 431 L721 472 L738 468
+617 515 L615 543 Q597 557 602 574 Q620 578 636 572 L636 553 L633 541 L639 521
+615 540 Q633 539 635 550
+603 565 Q621 572 636 563
+611 549 L625 553
+714 518 L720 540 Q712 551 716 566 Q735 579 758 574 Q767 562 740 546 L737 515
+720 540 Q733 548 741 542
+717 557 Q743 573 758 565
+732 555 L742 550
+"""
+boyB="""
+591 324 Q563 317 605 304 C633 290 663 311 645 342 L638 362 L637 374
+584 332 L582 345 Q575 352 586 353 Q585 377 608 369 L611 381
+582 335 Q596 309 613 331 L615 341 Q630 327 625 347 Q637 355 647 341
+593 321 Q604 309 622 310
+632 349 L641 342
+588 340 L591 340
+588 360 L594 359
+604 369 L613 362
+606 377 L581 383 L584 410 L601 411
+581 383 L568 381 L531 360 Q508 348 495 369 L510 369 Q520 365 529 372 Q555 402 583 401
+611 381 L637 373 Q659 392 658 478 Q635 482 598 465 L600 450
+608 381 Q621 392 639 378
+643 395 Q633 376 614 400 L600 424 L622 439 Q652 411 643 395
+603 419 L627 434
+602 425 L592 429 L541 429 Q507 419 510 434 Q509 449 539 443 Q594 458 614 435
+510 434 L525 433
+511 441 L524 440
+610 453 Q631 466 654 467
+601 464 Q544 472 548 496 L557 538 Q573 547 594 538 L583 509 Q653 510 657 479
+612 469 Q548 479 558 502 L566 537
+586 485 L608 478 L614 496 L591 502 Z
+562 541 L566 562 L550 577 Q539 592 555 595 L597 594 L598 574 L591 562 L590 541
+566 562 Q579 572 591 562
+548 589 L598 586
+560 568 L572 579
+"""
+chairA="""
+775 459 Q805 462 836 459 L891 478 Q858 482 831 480 Z
+775 459 L773 469 L829 490 Q860 493 889 488 L891 478
+831 480 L829 490
+827 460 L846 384 Q848 378 856 383 L837 459
+884 476 L907 397 Q911 392 917 397 L894 481
+854 384 L906 397
+849 403 L902 416
+844 423 L896 436
+778 471 Q770 507 757 544 L765 546 Q777 517 788 475
+822 489 Q817 516 811 566 L820 567 Q824 529 834 491
+882 490 Q883 531 879 568 L888 569 Q894 531 893 485
+"""
+chairB="""
+591 505 Q644 505 672 502
+591 505 L596 516 Q635 518 672 513 L672 502 L650 493
+663 499 L678 411 Q680 405 688 409 L673 509
+655 408 L678 412
+657 427 L674 431
+658 451 L670 453
+604 516 Q601 555 599 596 L607 596 Q613 556 615 516
+663 514 Q663 550 671 596 L681 596 Q673 552 674 513
+"""
+def trace(src,step):
+    dots=[]
+    for line in src.strip().splitlines():
+        tokens=iter(re.findall('[MLQCZ]|-?[0-9]+',line))
+        def pair(): return np.array([float(next(tokens)),float(next(tokens))])
+        a=origin=pair()
+        for cmd in tokens:
+            pts=[a,origin] if cmd=='Z' else [a]+[pair() for _ in range('LQC'.index(cmd)+1)]
+            t=np.linspace(0,1,90)[:,None]
+            a=pts[-1]
+            while len(pts)>1: pts=[u*(1-t)+v*t for u,v in zip(pts,pts[1:])]
+            curve=pts[0]
+            arc=np.r_[0,np.linalg.norm(np.diff(curve,axis=0),axis=1).cumsum()]
+            n=max(1,round(arc[-1]/step))
+            for p in np.column_stack([np.interp(np.linspace(0,arc[-1],n+1),arc,x) for x in curve.T]):
+                if not dots or np.linalg.norm(dots-p,axis=1).min()>=step*.72: dots.append(p)
+    return np.array(dots)
 
-FLOOR = (594, 598)            # строки линии пола в кадрах (сама линия — 596–597, по краям сглаживание)
-# Бруски стульчика: середина сверху (x, y), середина снизу (x, y), полуширина поиска краёв. Числа сняты с рисунка,
-# точные края скрипт подгоняет сам. Сиденье и перекладины спинки — одиночные линии, их не трогаем
-BARS = {
-    'restless': [                             # стоит справа, наклонён
-        ((849.5, 383), (833, 456), 7),        # левая стойка спинки
-        ((911.5, 396), (891.5, 476), 7),      # правая стойка спинки
-        ((886.5, 493), (884, 567), 7),        # задняя правая ножка
-        ((781.5, 471), (762.5, 543), 7),      # передняя левая ножка
-        ((828, 490), (816.5, 565), 9),        # передняя правая ножка (книзу уже)
-    ],
-    'calm': [                                 # стоит за мальчиком, вид сбоку
-        ((681.5, 411), (670.5, 511), 7),      # стойка спинки
-        ((668.5, 517), (673, 593), 8),        # задние ножки (две рядом — одним бруском)
-        ((609.5, 516), (602.5, 593), 7),      # передняя ножка
-    ],
-}
+def cube(x,y):
+    return f"""
+{x-14} {y+5} L{x} {y} L{x+14} {y+5} L{x} {y+10} Z
+{x-14} {y+5} L{x-14} {y+23} L{x} {y+28} L{x+14} {y+23} L{x+14} {y+5}
+{x} {y+10} L{x} {y+28}
+"""
+def tower(y):
+    return f"""
+491 {y} L511 {y+1} L511 {y+21} L491 {y+20} Z
+511 {y+1} L519 {y-4} L519 {y+16} L511 {y+21}
+"""
+def match(a,b):
+    # Сопоставляем только точки одного предмета.
+    def fill(x):
+        return np.vstack([x,x[np.linspace(0,len(x)-1,max(len(a),len(b))-len(x),dtype=int)]])
+    a,b=fill(a),fill(b)
+    i,j=linear_sum_assignment(np.linalg.norm(a[:,None]-b,axis=2))
+    return np.array([a[i],b[j]])
+def build(step):
+    def draw(src):return trace(src,step)
+    # Сиденье, спинка, перекладины и ножки переходят в одноимённые детали.
+    a,b=chairA.strip().splitlines(),chairB.strip().splitlines()
+    def part(lines, indices): return draw('\n'.join(lines[i] for i in indices))
+    chair=np.concatenate([match(part(a,ia),part(b,ib)) for ia,ib in [
+        ([0,1,2],[0,1]),([3,4],[2]),([5],[3]),([6],[4]),([7],[5]),([8,9],[6]),([10],[7])
+    ]],axis=1)
+    groups=[chair,match(draw(boyA),draw(boyB))]
+    for i,xy in enumerate([(579,564),(668,558),(710,578),(790,562)]):
+        groups.append(match(draw(cube(*xy)),draw(tower(431-i*20))))
+    def data(x):return np.round(x,1).tolist()
+    return dict(box=[34,172,955,438],poses=['restless','calm'],room=data(draw(table)),you=data(draw(woman)),child=data(np.concatenate(groups,axis=1)))
 
-def unfloor(w):
-    """Убирает линию пола: гасит столбцы её длинного отрезка в строках FLOOR (ножки и ступни теряют 2–4 px снизу)."""
-    cols = np.zeros(w.shape[1], bool)
-    for y in (596, 597):
-        row = w[y]; x = 0
-        while x < len(row):
-            if row[x]:
-                e = x
-                while e < len(row) and row[e]: e += 1
-                if e - x >= 40: cols[x:e] = True
-                x = e
-            else: x += 1
-    w[FLOOR[0]:FLOOR[1] + 1, cols] = False
-    return w
 
-def runs(row, x0, x1):
-    out, x = [], x0
-    while x < x1:
-        if row[x]:
-            e = x
-            while e < x1 and row[e]: e += 1
-            out.append((x + e - 1) / 2); x = e
-        else: x += 1
-    return out
 
-def fit_bar(w, top, bot, hw):
-    """Края бруска: в каждой строке берём крайние линии около середины, по ним прямая (выбросы отсеиваются)."""
-    (xt, yt), (xb, yb) = top, bot
-    Y, L, R = [], [], []
-    for y in range(int(yt) + 2, int(yb) - 1):
-        c = xt + (xb - xt) * (y - yt) / (yb - yt)
-        r = runs(w[y], int(c - hw - 2), int(c + hw + 3))
-        if len(r) >= 2: Y.append(y); L.append(r[0]); R.append(r[-1])
-    def line(ys, xs):
-        ys, xs = np.array(ys, float), np.array(xs, float); keep = np.ones(len(ys), bool)
-        for _ in range(3):
-            a, b = np.polyfit(ys[keep], xs[keep], 1)
-            keep = np.abs(xs - (a * ys + b)) <= 1.5
-        return a, b
-    return yt, yb, line(Y, L), line(Y, R)
-
-def unbar(w, bars):
-    """Гасит в кадре сами бруски (края и штрих тени между ними): вместо них встанут прямые края."""
-    for yt, yb, (aL, bL), (aR, bR) in bars:
-        for y in range(int(round(yt)), int(round(yb)) + 1):
-            w[y, int(aL * y + bL - 2.5):int(aR * y + bR + 3.5)] = False
-    return w
-
-def bar_points(bars, d):
-    pts = []
-    for yt, yb, *edges in bars:
-        for a, b in edges:
-            n = max(1, round(np.hypot(1, a) * (yb - yt) / d))
-            pts += [((a * y + b), y) for y in np.linspace(yt, yb, n + 1)]
-    return np.array(pts)
-
-def masks(path, dy=0):
-    a = np.asarray(Image.open(path).convert('RGB')).astype(int)
-    if dy:                                   # сдвиг кадра по вертикали, пустая полоса заливается фоном
-        a = np.roll(a, dy, 0); a[:dy] = a[dy:dy + 1].mean(1, keepdims=True).astype(int)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    line = (r + g + b) / 3 > 95
-    lilac = line & (b - g > 28) & (r - g > 5)
-    return line & ~lilac, lilac
-
-def sample(sk, d, seed):
-    rng = random.Random(seed)
-    ys, xs = np.nonzero(sk)
-    idx = list(range(len(xs))); rng.shuffle(idx)
-    cell = d / 1.5; grid = {}; pts = []
-    for i in idx:
-        x, y = xs[i], ys[i]; cx, cy = int(x // cell), int(y // cell); ok = True
-        for gx in range(cx - 2, cx + 3):
-            for gy in range(cy - 2, cy + 3):
-                for (px, py) in grid.get((gx, gy), ()):
-                    if (px - x) ** 2 + (py - y) ** 2 < d * d: ok = False; break
-                if not ok: break
-            if not ok: break
-        if ok:
-            grid.setdefault((cx, cy), []).append((x, y)); pts.append((float(x), float(y)))
-    return np.array(pts) if pts else np.zeros((0, 2))
-
-SHIFT_B = 1                   # второй кадр нарисован на 1 px выше первого: сдвигаем его вниз (подобрано по столику и полу)
-wA, lA = masks(fa)
-wB, _ = masks(fb, SHIFT_B)
-wA, wB = unfloor(wA), unfloor(wB)
-barsA = [fit_bar(wA, *b) for b in BARS['restless']]
-barsB = [fit_bar(wB, *b) for b in BARS['calm']]
-for name, bars in (('restless', barsA), ('calm', barsB)):
-    for yt, yb, (aL, bL), (aR, bR) in bars:
-        print(name, 'брусок y', yt, '-', yb, 'левый край', round(aL * yt + bL, 1), '->', round(aL * yb + bL, 1),
-              'правый', round(aR * yt + bR, 1), '->', round(aR * yb + bR, 1))
-wA, wB = unbar(wA, barsA), unbar(wB, barsB)
-lA[FLOOR[0] + 2:FLOOR[1] + 1] = False   # под туфлями линия пола подкрашена сиреневым: её тоже убираем
-PSY_X = 400                   # левее — специалист и кресло: стоят, берутся из первого кадра (белое там — блики)
-SHOE = (395, 530, 418, 570)   # носок её туфли заходит правее PSY_X: он тоже её, а не мальчика
-TABLE = (405, 440, 552, 597)  # столик в первом кадре: x0, y0, x1, y1 (в рамке ещё носок туфли — его вырезаем ниже)
-TABLE_TOL = 2.5               # во втором кадре линии ближе этого к столику первого кадра считаются столиком
-table = np.zeros_like(wA); x0, y0, x1, y1 = TABLE
-table[y0:y1, x0:x1] = wA[y0:y1, x0:x1]
-table[SHOE[1]:SHOE[3], SHOE[0]:SHOE[2]] = False
-on_table = distance_transform_edt(~table) <= TABLE_TOL
-skA, skB, skL, skT = skeletonize(wA & ~table), skeletonize(wB & ~on_table), skeletonize(lA), skeletonize(table)
-CUBES_A = (555, 555, 815, 612)    # кубики на полу в первом кадре: x0, y0, x1, y1
-CUBES_B = (484, 360, 522, 456)    # башня из кубиков на столике во втором кадре
-MIX, NEAR = 0.45, 8           # доля точек, которые меняются целями, и среди скольких ближайших соседей
-
-def inside(p, box):
-    x0, y0, x1, y1 = box
-    return (p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)
-
-def near_bars(p, bars):
-    """Точки рисунка ближе 0.7 шага к точкам брусков или столика убираем, чтобы на стыках не было комков."""
-    if not len(bars): return p
-    dist, _ = cKDTree(bars).query(p)
-    return p[dist >= 0.7 * D_NOW[0]]
-
-D_NOW = [6.0]
-
-def build(d, seed):
-    D_NOW[0] = d
-    bA, bB = bar_points(barsA, d), bar_points(barsB, d)
-    pA = sample(skA, d, seed); pB = sample(skB, d, seed + 1); pL = sample(skL, d, seed + 2)
-    pA = np.vstack([near_bars(pA, bA), bA]); pB = np.vstack([near_bars(pB, bB), bB])
-    room = sample(skT, d, seed + 3)                         # столик
-    psy = lambda p: (p[:, 0] < PSY_X) | inside(p, SHOE)
-    fixA, fixB = psy(pA), psy(pB)                           # во втором кадре специалист не нужен: она из первого
-    pL = pL[pL[:, 0] < PSY_X + 40]                          # сиреневое правее специалиста — случайный блик на мальчике
-    you = np.vstack([pL, near_bars(pA[fixA], pL)])          # белые блики на ней, без тех, что легли на сиреневое
-    movA, movB = near_bars(pA[~fixA], room), near_bars(pB[~fixB], room)
-    cubA, cubB = inside(movA, CUBES_A), inside(movB, CUBES_B)
-    rng = np.random.default_rng(seed)
-    def fill(s, n): return np.vstack([s, s[rng.integers(0, len(s), n - len(s))]]) if n > len(s) else s
-    outA, outB = [], []
-    for ga, gb in ((movA[cubA], movB[cubB]), (movA[~cubA], movB[~cubB])):
-        n = max(len(ga), len(gb)); ga, gb = fill(ga, n), fill(gb, n)
-        r, c = linear_sum_assignment(((ga[:, None, :] - gb[None, :, :]) ** 2).sum(-1))
-        gb2 = np.zeros_like(gb); gb2[r] = gb[c]
-        _, nb = cKDTree(gb2).query(gb2, k=min(NEAR + 1, n))
-        for i in range(n):
-            if rng.random() < MIX:
-                j = nb[i][rng.integers(1, nb.shape[1])]
-                gb2[[i, j]] = gb2[[j, i]]
-        outA.append(ga); outB.append(gb2)
-    return room, you, np.vstack(outA), np.vstack(outB)
-
-sets = {'lg': build(6.0, 7), 'sm': build(8.5, 11)}
-# Рамка сцены: та же, что была с линией пола, чтобы без пола сцена не выросла и не сдвинулась (page.css держит пропорцию)
-box = [34.0, 172.0, 955.0, 438.0]
-allp = np.vstack([np.vstack(s) for s in sets['lg']])
-assert (allp.min(0) >= [box[0], box[1]]).all() and (allp.max(0) <= [box[0] + box[2], box[1] + box[3]]).all()
-def pts(s): return [[round(float(x), 1), round(float(y), 1)] for x, y in s]
-data = {}
-for k, (room, you, a, b) in sets.items():
-    data[k] = {'box': box, 'poses': ['restless', 'calm'], 'room': pts(room), 'you': pts(you), 'child': [pts(a), pts(b)]}
-    print(k, 'room', len(room), 'you', len(you), 'child', len(a))
-print('box', box, 'aspect', round(box[2] / box[3], 4))
-head = ('/* Точки сцены первого экрана для scene-dots.js. Файл собран скриптом scene-src/build_dots.py (README лендинга,\n'
-        '   «Сцена первого экрана»), руками не править: координаты точек в единицах сцены, наборы lg (планшет и компьютер)\n'
-        '   и sm (телефон). Подключён в index.html обычным скриптом с defer перед scene-dots.js. */\n')
-open(out, 'w').write(head + 'window.neurodevSceneDots=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n')
+if __name__ == '__main__':
+    target = Path(__file__).resolve().parents[1] / 'scene-dots-data.js'
+    sets = dict(lg=build(6.25), sm=build(8.8))
+    for name, data in sets.items():
+        a, b = data['child']
+        assert len(a) == len(b)
+        print(name, 'стол', len(data['room']), 'специалист', len(data['you']), 'подвижные точки', len(a))
+    target.write_text('window.neurodevSceneDots=' + json.dumps(sets, separators=(',', ':')) + ';\n', encoding='utf-8')
