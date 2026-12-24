@@ -1,154 +1,100 @@
-/* ---------- Первый экран: сцена «Кубики на столе» из точек ----------
-   Движок сцены /battle-trauma-ptsd (а там — /sexology, /teoriya-privyazannosti и /ifs), сцена своя.
-   Холст встаёт в .neurodev-hero_scene, размер и место сцены задаёт page.css (раздел 1).
-
-   Что на холсте. Слева детский специалист в кресле с опросником на коленях — сиреневая («вы»), стоит.
-   В середине детский столик, справа мальчик лет семи. У него две позы: вскочил со стульчика, рука вверх,
-   кубики раскиданы по полу; сидит за столиком и спокойно строит башню из тех же кубиков.
-   Между позами фигура рассыпается на перемешанные точки, они на миг повисают облаком и собираются
-   во второй позе; кубики перелетают с пола на столик. Поза «строит башню» стоит дольше: это итог.
-   Специалист и белый столик неподвижны. Когда мальчик стоит, стульчик наклонён.
-   Точки стульчика рассыпаются и собираются так же, как точки мальчика.
-
-   Контуры по двум кадрам из Higgsfield собраны в scene-src/build_dots.py.
-   Скрипт распределяет точки по длине линий и сопоставляет их между позами.
-   Два набора: lg для планшета и компьютера, sm (точек меньше) для телефона. Координаты в единицах сцены,
-   рамка сцены — поле box (пропорция 2.1804, её держит page.css).
-
-   Рисует только пока первый экран на экране и вкладка открыта, и только во время перехода: пока поза стоит,
-   холст не перерисовывается. При «уменьшить движение» — одна поза «строит башню». Анимируется только холст,
-   без фильтров и размытия (правила Safari).
-
-   ✏️ Можно править: STEPS (поза и сколько секунд она стоит), MOVE (сколько длится переход),
-   SCATTER (как далеко точки разлетаются), R и яркость слоёв в DOT. Цвета — переменные --dot и --dot-accent
-   у .neurodev-hero в page.css. */
+// Геометрия в координатах иллюстрации. Лица и руки остаются неподвижны.
 (() => {
-  const scene = document.querySelector('[data-scene]');
-  if (!scene) return;
-  const card = scene.closest('.neurodev-hero_card') || scene;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* Сюжет: вскочил, кубики на полу → рассыпался и собрался за столиком → строит башню, стоит подольше → снова вскочил.
-     Число — сколько секунд поза стоит; между позами переход MOVE */
-  const STEPS = [
-    ['restless', 2.8],                                /* вскочил со стульчика, кубики раскиданы */
-    ['calm', 4.4]                                     /* сидит за столиком и строит башню */
-  ];
-  const MOVE = 2.4;                                   /* переход: рассыпался, повисел облаком, собрался; секунды */
-  const SCATTER = 0.025;                              /* как далеко разлетаются точки, доля ширины сцены */
-  /* радиус точки в px (lg / sm) и непрозрачность. Радиус у всех слоёв один, как на /sexology:
-     разный размер точек выглядит пёстро. Столик такой же белый и яркий, как мальчик */
-  const R = [0.95, 0.8];
-  const cs = getComputedStyle(card);
-  const white = 'rgb(' + (cs.getPropertyValue('--dot').trim() || '230, 229, 235') + ')';
-  const lilac = cs.getPropertyValue('--dot-accent').trim() || '#a993f0';
-  const DOT = {
-    room:  { r: R, a: 1, color: white },            /* столик: стоит */
-    you:   { r: R, a: 1, color: lilac },            /* специалист */
-    child: { r: R, a: 1, color: white }             /* мальчик, его стульчик и кубики: движутся */
-  };
-
-  const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-  const rnd = i => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); };
-  const cycle = STEPS.reduce((sum, st) => sum + st[1] + MOVE, 0);
-
-  const all = window.neurodevSceneDots;                           /* точки из scene-dots-data.js (подключён раньше) */
-  if (!all || !all.lg || !all.sm) return;                    /* нет данных: сцена пустая, страница работает */
-
-  const cv = document.createElement('canvas');
-  cv.className = 'neurodev-hero_dots';
-  scene.appendChild(cv);
-  const c = cv.getContext('2d');
-  if (!c) { cv.remove(); return; }
-  let d = all.lg, small = 0, W = 0, H = 0, sc = 1, time = 0, drawnKey = '';
-  const poseIndex = name => d.poses.indexOf(name);
-  const nMax = Math.max(all.lg.child[0].length, all.sm.child[0].length);
-  const delay = Array.from({ length: nMax }, (_, i) => rnd(i) * 0.45);
-  const dir = Array.from({ length: nMax }, (_, i) => rnd(i + 7.3) * 6.283);
-  const far = Array.from({ length: nMax }, (_, i) => 0.35 + 0.65 * rnd(i + 5.7));   /* у каждой точки свой разлёт */
-  /* ход точки: разгон, остановка в облаке посередине, снова разгон к новой позе */
-  const ease = t => t < 0.5 ? 0.5 * ss(0, 1, t * 2) : 0.5 + 0.5 * ss(0, 1, t * 2 - 1);
-
-  /* где мы в цикле: поза a стоит (p = 0) или перетекает в позу b (p от 0 до 1) */
-  const state = () => {
-    if (reduce) return { a: poseIndex('calm'), b: poseIndex('calm'), p: 0 };
-    let t = time % cycle;
-    for (let s = 0; s < STEPS.length; s++) {
-      const a = poseIndex(STEPS[s][0]), b = poseIndex(STEPS[(s + 1) % STEPS.length][0]);
-      if (t < STEPS[s][1]) return { a, b, p: 0 };
-      t -= STEPS[s][1];
-      if (t < MOVE) return { a, b, p: t / MOVE };
-      t -= MOVE;
+  const root = document.querySelector('.neurodev-hero_scene[data-scene]');
+  if (!root) return;
+  const canvas = root.querySelector('.neurodev-hero_dots');
+  const c = canvas?.getContext('2d');
+  if (!c) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const tau = 2*Math.PI, loop = 7.6;
+  const clamp = x => Math.min(1,Math.max(0,x));
+  const smooth = x => clamp(x)**2*(3-2*clamp(x));
+  const fract = x => x-Math.floor(x);
+  const rand = n => fract(Math.sin(n*73.37+21)*54672.43);
+  const style = getComputedStyle(root);
+  const ink = ['light','rim','tint','shadow'].map(key => style.getPropertyValue('--bubble-' + key).trim());
+  let mobile=false, scale=1, visible=false, frame=0, last=0, time=2.5;
+  function dot(x,y,r,color,alpha){
+    c.globalAlpha=clamp(alpha);c.fillStyle=ink[color];
+    c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+  }
+  // Блики скользят по плёнке. При касании нижняя кромка рвётся первой.
+  function film(x,y,r,t,seed,alpha=1,pop=0,squeeze=0) {
+    if(alpha<=0 || r<1)return;
+    const s=mobile?1.35:1;
+    const size=(seed===1?3.8:seed===4?3.4:3.1)*s*clamp(r/21);
+    const total=Math.round(tau*(seed===1?90:seed===3?33:seed===4?43:seed===5?25:r)/((seed===1?3.8:3.25)*s*3.65));
+    const phase=seed*.39+.13*Math.sin(t*tau/loop);
+    const wobble=.013*Math.sin(t*tau*3/loop+seed)+squeeze;
+    function bead(angle,dist,rad,tone,a,k){
+      const jitter=rand(k+seed*83);
+      const life=clamp((pop-.20*(1-Math.sin(angle)))*1.65);
+      const drift=life*(.32+.68*jitter)*r;
+      const xx=x+Math.cos(angle)*(dist*(1+wobble)+drift)+life*(jitter-.5)*24;
+      const yy=y+Math.sin(angle)*(dist*(1-wobble)+drift*.66)+life*life*25;
+      dot(xx,yy,rad*(1-.45*life),tone,alpha*a*(1-smooth(life*life))*(1-smooth((pop-.8)*5)));
     }
-    return { a: 0, b: 0, p: 0 };
-  };
-
-  const X = x => (x - d.box[0]) * sc, Y = y => (y - d.box[1]) * sc;
-  /* неподвижный слой одним путём: столик, специалист */
-  const drawStatic = (pts, look) => {
-    const r = look.r[small];
-    c.fillStyle = look.color;
-    c.globalAlpha = look.a;
-    c.beginPath();
-    for (const [x, y] of pts) { c.moveTo(X(x) + r, Y(y)); c.arc(X(x), Y(y), r, 0, 6.283); }
-    c.fill();
-  };
-
-  const draw = () => {
-    const { a, b, p } = state();
-    const key = p === 0 ? 'hold-' + a : '';
-    if (key && key === drawnKey) return;          /* поза стоит и уже нарисована: холст не трогаем */
-    drawnKey = key;
-    c.clearRect(0, 0, W, H);
-    drawStatic(d.room, DOT.room);
-    drawStatic(d.you, DOT.you);
-    const A = d.child[a], B = d.child[b], look = DOT.child, r = look.r[small];
-    c.fillStyle = look.color; c.globalAlpha = look.a;
-    c.beginPath();
-    for (let i = 0; i < A.length; i++) {
-      let x = A[i][0], y = A[i][1];
-      if (p > 0) {
-        const q = ease(Math.min(1, Math.max(0, p * 1.45 - delay[i])));   /* у каждой точки своя задержка (как на /ifs) */
-        const off = Math.sin(Math.PI * q) * SCATTER * d.box[2] * far[i];  /* посередине пути точка дальше всего от линии */
-        x += (B[i][0] - x) * q + Math.cos(dir[i]) * off;
-        y += (B[i][1] - y) * q + Math.sin(dir[i]) * off;
+    for(let j=0;j<total;j++){
+      const a=tau*j/total+phase;
+      bead(a,r,size*(.8+.25*rand(j)),Math.cos(a-.3)>.45?2:1,.77+.21*Math.sin(a*2+t),j);
+    }
+    for(const [start,len,offset,tone] of [[3.61,.82,.85,0],[.15,1.05,.86,2],[.5,.55,.73,1]]){
+      if(seed>4 && offset<.8)continue;
+      const count=Math.max(2,Math.round(total*len/tau));
+      for(let j=0;j<count;j++){
+        const a=start+.18*Math.sin(t*tau/loop+seed)+len*j/count;
+        bead(a,r*offset,size*(.7+.24*Math.sin(j/count*Math.PI)),tone,.96,j+43);
       }
-      c.moveTo(X(x) + r, Y(y)); c.arc(X(x), Y(y), r, 0, 6.283);
     }
-    c.fill();
-    c.globalAlpha = 1;
-  };
-
-  const resize = () => {
-    const rect = cv.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = rect.width; H = rect.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    small = W < 400 ? 1 : 0;                              /* телефон: набор sm, точек меньше */
-    d = small ? all.sm : all.lg;
-    sc = W / d.box[2];
-    drawnKey = '';
-    draw();
-  };
-
-  let raf = 0, running = false, visible = false, last = 0;
-  const frame = now => {
-    if (!running) return;
-    time += Math.min(0.05, (now - last) / 1000 || 0); last = now;
-    draw();
-    raf = requestAnimationFrame(frame);
-  };
-  const start = () => { if (reduce || running || !visible || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };
-  const stop = () => { running = false; cancelAnimationFrame(raf); };
-
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    visible ? start() : stop();
-  }, { threshold: 0.05 }).observe(card);
-  else { visible = true; start(); }
-  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
-  resize();
+  }
+  function draw(t) {
+    c.clearRect(0,0,1862,845);
+    const u=t%loop;
+    // Плёнка на кольце растягивается, отделяется, чуть поднимается и касается пальца.
+    if(u<4.96) {
+      const grow=smooth(u/1.25), drift=smooth((u-1.04)/3.15);
+      const r=7+grow*73+drift*12;
+      const x=661+grow*82+drift*147;
+      const y=406-15*grow-35*Math.sin(Math.PI*drift)+drift*7;
+      film(x,y,r,u,1,smooth(u/.45),clamp((u-4.23)/.73),-.23*(1-grow));
+    }
+    // Струйка маленьких пузырей уходит вверх между профилями.
+    for(const [start,r,a,b,h,id] of [[3.07,33,768,1065,85,3],[4.28,43,718,870,62,4],[5.49,25,714,728,108,5]]){
+      const age=(t-start+loop)%loop;
+      const v=age/6.9;
+      if(v>=1)continue;
+      const fill=smooth(age/.65);
+      const x=664+fill*r+(a-664-r)*(1-(1-v)**3)+(b-a)*v*v+13*Math.sin(v*tau)*fill;
+      const y=406-(406-h)*(1-(1-v)**1.35);
+      film(x,y,r*fill,age,id,smooth(age/.32)*(1-smooth((v-.81)/.19)),0,-.15*(1-fill));
+    }
+    // Два дальних блика в просвете над руками.
+    for(const [x,y,r,k] of [[1057,253,25,6],[638,110,15,7]]){
+      const a=tau*u/loop+k;
+      film(x+13*Math.sin(a),y+21*Math.cos(a),r,u,k,.56);
+    }
+    c.globalAlpha=1;
+  }
+  function resize(){
+    const w=root.clientWidth;
+    if(!w)return;
+    mobile=w<400;
+    scale=2*w/1862;
+    canvas.width=Math.round(1862*scale);canvas.height=Math.round(845*scale);
+    c.setTransform(scale,0,0,scale,0,0);
+    draw(reduce.matches?2.65:time);
+  }
+  function animate(now){
+    if(now-last>=1000/40){time+=Math.min(.06,(now-last)/1000);last=now;draw(time)}
+    frame=requestAnimationFrame(animate);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    if(reduce.matches){draw(2.65);return}
+    if(visible&&!document.hidden){last=performance.now();frame=requestAnimationFrame(animate)}
+  }
+  resize(); new ResizeObserver(resize).observe(root);
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(root);
+  document.addEventListener('visibilitychange',sync);
+  reduce.addEventListener('change',sync);
 })();

@@ -86,7 +86,7 @@
 /* ---------- 1. Первый экран ----------
    С 26.11.2026 по образцу первого экрана /psychiatry-for-psy: тёмное поле, текст слева, факты строкой под карточкой.
    Старт и часы — крупными цифрами над кнопками (выбор Дарьи «крупно»).
-   Справа сцена из точек «Кубики на столе» (scene-dots.js), как сцены /battle-trauma-ptsd, /sexology
+   Справа сцена из точек «Мыльные пузыри» (scene-dots.js), как сцены /battle-trauma-ptsd, /sexology
    и /teoriya-privyazannosti: буквальная сцена из практики детского специалиста.
    Цвета менять только в переменных ниже. Переломы — системные: 521, 768 и 1025 px; раскладка «текст слева,
    сцена справа» — с 1280 px, как на /sexology и /teoriya-privyazannosti (см. ниже). */
@@ -97,8 +97,11 @@
   --fld-line: rgb(255 255 255 / 18%); /* линии между цифрами */
   --fld-chip-bg: #494250;   /* чип над заголовком: как белый 14 % поверх поля, но сплошной (см. ниже про Safari) */
   --fld-focus: #ffffff;     /* обводка кнопок при переходе с клавиатуры */
-  --dot: 230, 229, 235;     /* точки сцены: мальчик, стульчик и столик (r, g, b) */
-  --dot-accent: #a993f0;    /* сиреневый специалист в сцене, как на /sexology */
+  /* Цвета бликов из утверждённой иллюстрации для scene-dots.js */
+  --bubble-light: #fff1d9;
+  --bubble-rim: #e9defd;
+  --bubble-tint: #c5a2f9;
+  --bubble-shadow: #b995ee;
   --promo: #644ab2;         /* фиолетовая плашка мини-курса */
   --promo-hover: #5a42a2;
   --promo-text: #e6e5eb;
@@ -125,10 +128,17 @@
 /* Колонка minmax(0, 1fr): иначе сетка растягивается по самому широкому содержимому и кнопки вылезают за карточку */
 .neurodev-hero_card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 1.5rem; background: var(--fld-bg); color: var(--fld-head); }
 .neurodev-hero_art { position: relative; order: -1; padding: 1.25rem 1rem 0; }
-/* Сцена «Кубики на столе» из точек (scene-dots.js). Пропорция рамки 2.1804 посчитана при сборке точек
-   (README лендинга, «Сцена первого экрана»): не менять, иначе точки растянутся. Двигать и масштабировать
-   можно только .neurodev-hero_scene целиком. Телефон и планшет: сцена по центру полосы над текстом, не шире 40rem */
-.neurodev-hero_scene { position: relative; width: 100%; max-width: 40rem; margin-inline: auto; aspect-ratio: 2.1804; }
+/* Портреты и холст масштабируются вместе. Маска скрывает исходный пузырь под анимацией. */
+.neurodev-hero_scene {
+  position: relative; width: 100%; max-width: 40rem; margin-inline: auto;
+  aspect-ratio: 1862 / 845; isolation: isolate; background: var(--fld-bg);
+}
+.neurodev-hero_portraits {
+  --bubble-mask: radial-gradient(ellipse 5.2% 11.8% at 46.2% 45%, transparent 96%, black 100%);
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  filter: contrast(1.36) brightness(1.12); mix-blend-mode: lighten;
+  -webkit-mask-image: var(--bubble-mask); mask-image: var(--bubble-mask);
+}
 .neurodev-hero_dots { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .neurodev-hero_text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1.25rem 1.5rem; }
 .neurodev-hero_head { display: grid; gap: 0.875rem; }
