@@ -29,8 +29,6 @@
   --sport-line-soft: #e8e7ee;            /* линии между строками на белом. Как --color-line в v1, но своя:
                                           в custom.css Тильды --color-line нет */
   --sport-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
-  --sport-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
-  --sport-after-soft: #e8f5ef;           /* фон метки «Стало» */
   --sport-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
 }
 
@@ -278,7 +276,7 @@
 }
 
 
-/* ---------- 3. Рынок растёт: светлое фото, заголовок сверху, четыре тезиса снизу ----------
+/* ---------- 3. Почему спорту нужны психологи: светлое фото, заголовок сверху, четыре тезиса снизу ----------
    По референсу Дарьи 25.11.2026 (practicum.yandex.ru/qa-engineer, «Реальный опыт в Мастерской»).
    До 1024 px: белая плашка, заголовок, фото отдельной картинкой, ниже тезисы столбиком (на планшете по два).
    От 1025 px: фото на всю плашку, сверху и снизу высветлено белой растяжкой (неподвижной, без фильтров),
@@ -320,79 +318,79 @@
   .sport-page .sport-niche_card::after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; }
   .sport-page .sport-niche_card::before { top: 0; height: 12rem; background: linear-gradient(to bottom, rgb(255 255 255 / 85%), rgb(255 255 255 / 0%)); }
   .sport-page .sport-niche_card::after { top: calc(var(--niche-photo-h) - 10rem); height: 10rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0%), #fff); }
-  .sport-page .sport-niche_list { margin-top: 32rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
+  /* Номера начинаются внизу фото, ниже скамейки, независимо от переноса заголовка. */
+  .sport-page .sport-niche_card { grid-template-rows: minmax(calc(var(--niche-photo-h) - 3rem - 4rem), auto); }
+  .sport-page .sport-niche_title { align-self: start; }
+  .sport-page .sport-niche_list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
   .sport-page .sport-niche_item .body-text_component { max-width: 36rem; }
 }
 
-/* Диаграмма hh.индекса внизу блока «Рынок растёт» (08.12.2026).
-   Столбики — обычные блоки, высота пропорциональна числу из style="--bar: …", столбик со значением 9 занимает всю высоту.
-   Прошлые годы серые, текущий тёмный (фиолетовый на странице по минимуму). Анимации нет. */
+/* Дорожки показывают долю от всех участников. Без скрипта значения сразу видны. */
 .sport-page .sport-niche_chart {
-  order: 4;
-  display: grid;
-  gap: 1.5rem;
-  margin: 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--sport-line-soft);
-  --chart-h: 13rem;
+  order: 4; display: grid; gap: 2rem; margin: 0; padding-top: 2rem;
+  border-top: 1px solid var(--sport-line-soft); color: var(--color-text-primary);
 }
-.sport-page .sport-niche_chart-text { display: grid; gap: 0.75rem; align-content: start; }
-.sport-page .sport-niche_chart-text p { margin: 0; }
-.sport-page .sport-niche_chart-lead { font-size: max(1.25rem, var(--sport-showcase-size)); font-weight: 500; line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
-.sport-page .sport-niche_chart-title { margin-top: 0.5rem !important; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--color-text-primary); }
-.sport-page .sport-niche_chart-note,
-.sport-page .sport-niche_chart-source { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); text-wrap: pretty; }
-.sport-page .sport-niche_chart-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
-.sport-page .sport-niche_bars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.sport-page .sport-niche_chart-text { display: grid; gap: 1rem; align-content: start; text-wrap: pretty; }
+.sport-page .sport-niche_chart-text .content-heading_component { text-wrap: balance; }
+.sport-page .sport-niche_chart-link { display: block; margin-top: .5rem; color: var(--color-accent-text); text-decoration: underline; text-underline-offset: .15em; }
+.sport-page .sport-niche_bars { display: grid; align-content: center; gap: 2rem; padding: 0; margin: 0; list-style: none; }
+.sport-page .sport-niche_bar { display: grid; gap: .5rem; min-width: 0; }
+.sport-page .sport-niche_bar-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; --body-text-color: var(--color-text-primary); }
+.sport-page .sport-niche_bar-title .body-text_component { min-width: 0; text-wrap: pretty; }
+.sport-page .sport-niche_bar-title .content-heading_component { flex: none; color: var(--color-accent-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sport-page .sport-niche_bar-plot, .sport-page .sport-niche_bar-fill {
+  display: block; position: relative; height: 1.5rem;
+  background: radial-gradient(circle, currentColor .125rem, transparent .15rem) left center / .5rem .5rem;
 }
-.sport-page .sport-niche_bar { display: flex; flex-direction: column; gap: 0.5rem; }
-.sport-page .sport-niche_bar-year { order: 2; font-size: 1rem; line-height: 1; color: var(--color-text-secondary); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
-.sport-page .sport-niche_bar-plot {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  height: var(--chart-h);
-  border-bottom: 1px solid var(--sport-line);
+.sport-page .sport-niche_bar-plot { color: var(--sport-line); overflow: hidden; }
+.sport-page .sport-niche_bar-fill { width: var(--share); color: var(--color-accent-primary); }
+.sport-page .sport-niche_bar-fill::after {
+  content: ""; position: absolute; top: 50%; right: 0; transform: translate(50%,-50%);
+  width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-accent-text);
+  box-shadow: 0 0 0 .25rem var(--color-accent-soft);
 }
-.sport-page .sport-niche_bar-value { font-size: 1.5rem; font-weight: 500; line-height: 1; color: var(--color-text-primary); font-variant-numeric: tabular-nums lining-nums; }
-.sport-page .sport-niche_bar-fill {
-  display: block;
-  width: 100%;
-  max-width: 6rem;
-  height: calc((var(--chart-h) - 2.5rem) * var(--bar) / 9);
-  max-height: calc(var(--chart-h) - 2.5rem);
-  border-radius: 0.5rem 0.5rem 0 0;
-  background: var(--sport-line);
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-niche_chart.is-visible .sport-niche_bar-fill { animation: sport-lane-fill 1s ease-out both; }
 }
-.sport-page .sport-niche_bar.is-current .sport-niche_bar-fill { background: var(--color-surface-dark); }
-.sport-page .sport-niche_bar.is-current .sport-niche_bar-year { color: var(--color-text-primary); font-weight: 500; }
-@media (min-width: 48rem) {
-  .sport-page .sport-niche_chart { --chart-h: 15rem; padding-top: 2rem; }
-  .sport-page .sport-niche_bar-value { font-size: 2rem; }
-}
+@keyframes sport-lane-fill { from { transform: translateX(calc(-100% - 1rem)); } to { transform: translateX(0); } }
 @media (min-width: 64.0625rem) {
-  /* Слева вывод и пояснение, справа столбики; источник под текстом, на уровне подписей лет */
   .sport-page .sport-niche_chart {
-    --chart-h: 17rem;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0,5fr) minmax(0,6fr);
     grid-template-areas: "text bars" "source bars";
-    column-gap: 4rem;
-    margin-top: 4rem;
-    padding-top: 3rem;
+    column-gap: 4rem; margin-top: 4rem; padding-top: 3rem;
   }
-  .sport-page .sport-niche_chart-text { grid-area: text; max-width: 32rem; }
-  .sport-page .sport-niche_bars { grid-area: bars; gap: 2rem; }
+  .sport-page .sport-niche_chart > .sport-niche_chart-text { grid-area: text; max-width: 32rem; }
+  .sport-page .sport-niche_bars { grid-area: bars; }
   .sport-page .sport-niche_chart-source { grid-area: source; align-self: end; }
 }
 
+/* Общий рынок труда. Все столбцы начинаются с нуля, верх шкалы — 12 резюме. */
+.sport-page .sport-niche_growth {
+  display: block; margin-bottom: .5rem; --section-title-color: var(--color-accent-text); color: var(--color-accent-text);
+}
+.sport-page .sport-niche_market {
+  display: grid; align-content: start; gap: 1rem; margin: 0; min-width: 0;
+}
+.sport-page .sport-niche_columns {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+  list-style: none; margin: 0; padding: 0;
+}
+.sport-page .sport-niche_column {
+  display: flex; flex-direction: column-reverse; align-items: center; gap: .5rem;
+}
+.sport-page .sport-niche_plot {
+  width: 100%; height: 12rem; border-bottom: 1px solid var(--sport-line);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5rem;
+}
+.sport-page .sport-niche_fill {
+  background: var(--color-accent-soft); border-radius: .5rem .5rem 0 0;
+  width: 100%; max-width: 6rem; height: calc(100% * var(--index) / 12);
+}
+.sport-page .sport-niche_column:last-child .sport-niche_fill { background: var(--color-accent-primary); }
+@media (min-width: 64.0625rem) {
+  .sport-page .sport-niche_market { grid-area: bars; }
+  .sport-page .sport-niche_chart.is-market { grid-template-areas: "text bars"; align-items: center; }
+}
 
 /* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
    Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
@@ -464,84 +462,69 @@
 }
 
 
-/* ---------- 5. Что даст обучение: было → стало ----------
-   Одна разметка, два вида.
-   От 768 px — таблица на белом листе: шапка «Было / Стало», строки через линии, слева «было» серым,
-   в середине стрелка, справа «стало» основным цветом.
-   До 767 px — каждая строка отдельная белая карточка: подпись «Было», текст, линия, подпись «Стало», текст (без стрелки).
-   Шапка таблицы на телефоне скрыта, вместо неё метки в каждой карточке (для скринридера они скрыты,
-   у него остаётся шапка таблицы). «Стало» отмечено зелёным успеха — единственный цвет блока. */
-.sport-page .sport-result_table { display: grid; gap: var(--card-grid-gap); }
-.sport-page .sport-result_head { display: none; }
-.sport-page .sport-result_row {
-  display: grid;
-  gap: 0.75rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-primary);
+/* Тактическая доска. Точки и список открывают одни и те же ответы. */
+.sport-page .sport-result_board {
+  display: grid; gap: 1rem; padding: var(--card-padding);
+  background: var(--color-surface-primary); border-radius: var(--radius-card);
 }
-.sport-page .sport-result_cell { display: grid; gap: 0.5rem; justify-items: start; }
-.sport-page .sport-result_cell.is-after .body-text_component { --body-text-color: var(--color-text-primary); }
-.sport-page :is(.sport-result_tag, .sport-result_label) {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.5rem;
-  background: var(--color-page-background);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--sport-muted);
+.sport-page .sport-result_board [hidden] { display: none; }
+.sport-page .sport-result_field {
+  position: relative; align-self: start; width: 100%; max-width: 32rem; margin-inline: auto;
+  background: var(--color-surface-dark); color: var(--color-accent-soft); border-radius: var(--radius-card);
 }
-.sport-page .sport-result_cell.is-after .sport-result_tag,
-.sport-page .sport-result_label.is-after { background: var(--sport-after-soft); color: var(--sport-after); }
-.sport-page .sport-result_arrow {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--color-page-background);
-  color: var(--color-text-primary);
+.sport-page .sport-result_pitch { display: block; width: 100%; height: auto; }
+.sport-page .sport-result_route { stroke-dasharray: 5 9; }
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-result_field.is-active .sport-result_route { animation: sport-pass 16s linear infinite; }
 }
-.sport-page .sport-result_arrow svg { display: block; width: 1rem; height: 1rem; transform: rotate(90deg); }
-/* Телефон (до 767 px): без стрелки и плашек — акцент на тексте (правка Дарьи 25.11.2026).
-   «Было» и «Стало» — маленькие подписи без заливки («Стало» зелёным текстом), половины разделены тонкой линией;
-   текст «было» серый, текст «стало» тёмный и чуть плотнее. */
-@media (max-width: 47.9375rem) {
-  .sport-page .sport-result_row { gap: 0; }
-  .sport-page .sport-result_arrow { display: none; }
-  .sport-page .sport-result_tag { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-weight: 500; color: var(--sport-muted); }
-  .sport-page .sport-result_cell.is-after .sport-result_tag { background: none; color: var(--sport-after); }
-  .sport-page .sport-result_cell { gap: 0.375rem; }
-  .sport-page .sport-result_cell:not(.is-after) { padding-bottom: 0.875rem; }
-  .sport-page .sport-result_cell:not(.is-after) .body-text_component { --body-text-color: var(--color-text-secondary); }
-  .sport-page .sport-result_cell.is-after { padding-top: 0.875rem; border-top: 1px solid var(--sport-line-soft); }
-  .sport-page .sport-result_cell.is-after .body-text_component { font-weight: 500; }
+@keyframes sport-pass { to { stroke-dashoffset: -140; } }
+.sport-page :is(.sport-result_pin, .sport-result_topic) {
+  display: flex; align-items: center; cursor: pointer; margin: 0; padding: 0; border: 0;
+  font: inherit; color: var(--color-text-primary); background: transparent;
 }
-@media (min-width: 48rem) {
-  .sport-page .sport-result_table {
-    gap: 0;
-    padding: 0 1.5rem;
-    border-radius: var(--radius-card, 1rem);
-    background: var(--color-surface-primary);
+.sport-page .sport-result_pin {
+  position: absolute; transform: translate(-50%,-50%); width: 3rem; height: 3rem;
+  justify-content: center; border-radius: 50%; background: var(--color-surface-primary);
+}
+.sport-page .sport-result_pin[aria-expanded="true"] {
+  background: var(--color-accent-soft); box-shadow: 0 0 0 .5rem var(--sport-dark-card);
+}
+.sport-page .sport-result_list { align-self: start; min-width: 0; min-height: var(--result-height, auto); overflow-anchor: none; }
+.sport-page .sport-result_row { border-bottom: 1px solid var(--sport-line-soft); }
+.sport-page .sport-result_topic {
+  width: 100%; text-align: left; min-height: 4rem; gap: 1rem; padding-block: .5rem;
+}
+.sport-page .sport-result_arrow { width: 1.5rem; flex: none; margin-left: auto; }
+.sport-page .sport-result_topic[aria-expanded="true"] .sport-result_arrow { transform: rotate(180deg); }
+.sport-page .sport-result_topic[aria-expanded="true"], .sport-page .sport-result_topic.is-focused {
+  color: var(--color-accent-text); --body-text-color: var(--color-accent-text);
+}
+.sport-page .sport-result_pin.is-focused { outline: .125rem solid var(--color-accent-soft); outline-offset: .25rem; }
+@media (hover: hover) and (pointer: fine) {
+  .sport-page .sport-result_pin.is-preview { outline: .125rem solid var(--color-accent-soft); outline-offset: .25rem; }
+  .sport-page .sport-result_topic.is-preview { color: var(--color-accent-text); --body-text-color: var(--color-accent-text); }
+}
+/* Ответы остаются в разметке для измерения высоты при смене ширины. */
+.sport-page .sport-result_panel { overflow: hidden; }
+.sport-page .sport-result_panel[aria-hidden="true"] { height: 0; }
+.sport-page .sport-result_pair {
+  display: grid; gap: 1rem; padding: 1rem; margin-bottom: 1rem;
+  border-radius: var(--radius-card); background: var(--color-page-background);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-result_arrow {
+    transition: transform var(--accordion-duration, var(--motion-duration, 300ms)) var(--motion-easing, cubic-bezier(.22,1,.36,1));
   }
-  .sport-page .sport-result_head,
-  .sport-page .sport-result_row { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
-  .sport-page .sport-result_head { padding-block: 1.25rem 1rem; }
-  .sport-page .sport-result_label.is-after { grid-column: 3; justify-self: start; }
-  .sport-page .sport-result_label:not(.is-after) { justify-self: start; }
-  .sport-page .sport-result_row { padding: 1.25rem 0; border-radius: 0; background: none; border-top: 1px solid var(--sport-line-soft); }
-  .sport-page .sport-result_tag { display: none; }
-  .sport-page .sport-result_arrow { width: 2.5rem; height: 2.5rem; }
-  .sport-page .sport-result_arrow svg { transform: none; }
 }
-@media (min-width: 64.0625rem) {
-  .sport-page .sport-result_table { padding: 0.5rem 2rem; }
-  .sport-page .sport-result_head,
-  .sport-page .sport-result_row { gap: 2.5rem; }
-  .sport-page .sport-result_row { padding-block: 1.5rem; }
+.sport-page .sport-result_cell { display: grid; gap: .5rem; }
+.sport-page .sport-result_cell.is-after {
+  border-top: 1px solid var(--sport-line); padding-top: 1rem; --body-text-color: var(--color-text-primary);
 }
-
+.sport-page .sport-result_cell.is-after .is-caption { --body-text-color: var(--color-accent-text); }
+@media (min-width: 48.0625rem) {
+  .sport-page .sport-result_layout .section-header_component,
+  .sport-page .sport-result_board { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 2rem; }
+}
 
 /* ---------- 6. Как будет проходить обучение ----------
    Стили блока с 08.12.2026 в отдельном файле practice.css (в Тильде идут внутри T123 секции practice).

@@ -38,8 +38,6 @@
   --sport-line-soft: #e8e7ee;            /* линии между строками на белом. Как --color-line в v1, но своя:
                                           в custom.css Тильды --color-line нет */
   --sport-dark-line: rgb(255 255 255 / 16%); /* линии и обводки на тёмной плашке */
-  --sport-after: #0a6b4e;                /* «Стало» в таблице: зелёный успеха из блока цены, на белом 6,6:1 */
-  --sport-after-soft: #e8f5ef;           /* фон метки «Стало» */
   --sport-star: #f5b400;                 /* звёзды оценок (иконка, не текст) */
 }
 
@@ -287,7 +285,7 @@
 }
 
 
-/* ---------- 3. Рынок растёт: светлое фото, заголовок сверху, четыре тезиса снизу ----------
+/* ---------- 3. Почему спорту нужны психологи: светлое фото, заголовок сверху, четыре тезиса снизу ----------
    По референсу Дарьи 25.11.2026 (practicum.yandex.ru/qa-engineer, «Реальный опыт в Мастерской»).
    До 1024 px: белая плашка, заголовок, фото отдельной картинкой, ниже тезисы столбиком (на планшете по два).
    От 1025 px: фото на всю плашку, сверху и снизу высветлено белой растяжкой (неподвижной, без фильтров),
@@ -329,79 +327,79 @@
   .sport-page .sport-niche_card::after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; }
   .sport-page .sport-niche_card::before { top: 0; height: 12rem; background: linear-gradient(to bottom, rgb(255 255 255 / 85%), rgb(255 255 255 / 0%)); }
   .sport-page .sport-niche_card::after { top: calc(var(--niche-photo-h) - 10rem); height: 10rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0%), #fff); }
-  .sport-page .sport-niche_list { margin-top: 32rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
+  /* Номера начинаются внизу фото, ниже скамейки, независимо от переноса заголовка. */
+  .sport-page .sport-niche_card { grid-template-rows: minmax(calc(var(--niche-photo-h) - 3rem - 4rem), auto); }
+  .sport-page .sport-niche_title { align-self: start; }
+  .sport-page .sport-niche_list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
   .sport-page .sport-niche_item .body-text_component { max-width: 36rem; }
 }
 
-/* Диаграмма hh.индекса внизу блока «Рынок растёт» (08.12.2026).
-   Столбики — обычные блоки, высота пропорциональна числу из style="--bar: …", столбик со значением 9 занимает всю высоту.
-   Прошлые годы серые, текущий тёмный (фиолетовый на странице по минимуму). Анимации нет. */
+/* Дорожки показывают долю от всех участников. Без скрипта значения сразу видны. */
 .sport-page .sport-niche_chart {
-  order: 4;
-  display: grid;
-  gap: 1.5rem;
-  margin: 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--sport-line-soft);
-  --chart-h: 13rem;
+  order: 4; display: grid; gap: 2rem; margin: 0; padding-top: 2rem;
+  border-top: 1px solid var(--sport-line-soft); color: var(--color-text-primary);
 }
-.sport-page .sport-niche_chart-text { display: grid; gap: 0.75rem; align-content: start; }
-.sport-page .sport-niche_chart-text p { margin: 0; }
-.sport-page .sport-niche_chart-lead { font-size: max(1.25rem, var(--sport-showcase-size)); font-weight: 500; line-height: 1.15; color: var(--color-text-primary); text-wrap: balance; }
-.sport-page .sport-niche_chart-title { margin-top: 0.5rem !important; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--color-text-primary); }
-.sport-page .sport-niche_chart-note,
-.sport-page .sport-niche_chart-source { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); text-wrap: pretty; }
-.sport-page .sport-niche_chart-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
-.sport-page .sport-niche_bars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.sport-page .sport-niche_chart-text { display: grid; gap: 1rem; align-content: start; text-wrap: pretty; }
+.sport-page .sport-niche_chart-text .content-heading_component { text-wrap: balance; }
+.sport-page .sport-niche_chart-link { display: block; margin-top: .5rem; color: var(--color-accent-text); text-decoration: underline; text-underline-offset: .15em; }
+.sport-page .sport-niche_bars { display: grid; align-content: center; gap: 2rem; padding: 0; margin: 0; list-style: none; }
+.sport-page .sport-niche_bar { display: grid; gap: .5rem; min-width: 0; }
+.sport-page .sport-niche_bar-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; --body-text-color: var(--color-text-primary); }
+.sport-page .sport-niche_bar-title .body-text_component { min-width: 0; text-wrap: pretty; }
+.sport-page .sport-niche_bar-title .content-heading_component { flex: none; color: var(--color-accent-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sport-page .sport-niche_bar-plot, .sport-page .sport-niche_bar-fill {
+  display: block; position: relative; height: 1.5rem;
+  background: radial-gradient(circle, currentColor .125rem, transparent .15rem) left center / .5rem .5rem;
 }
-.sport-page .sport-niche_bar { display: flex; flex-direction: column; gap: 0.5rem; }
-.sport-page .sport-niche_bar-year { order: 2; font-size: 1rem; line-height: 1; color: var(--color-text-secondary); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
-.sport-page .sport-niche_bar-plot {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  height: var(--chart-h);
-  border-bottom: 1px solid var(--sport-line);
+.sport-page .sport-niche_bar-plot { color: var(--sport-line); overflow: hidden; }
+.sport-page .sport-niche_bar-fill { width: var(--share); color: var(--color-accent-primary); }
+.sport-page .sport-niche_bar-fill::after {
+  content: ""; position: absolute; top: 50%; right: 0; transform: translate(50%,-50%);
+  width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-accent-text);
+  box-shadow: 0 0 0 .25rem var(--color-accent-soft);
 }
-.sport-page .sport-niche_bar-value { font-size: 1.5rem; font-weight: 500; line-height: 1; color: var(--color-text-primary); font-variant-numeric: tabular-nums lining-nums; }
-.sport-page .sport-niche_bar-fill {
-  display: block;
-  width: 100%;
-  max-width: 6rem;
-  height: calc((var(--chart-h) - 2.5rem) * var(--bar) / 9);
-  max-height: calc(var(--chart-h) - 2.5rem);
-  border-radius: 0.5rem 0.5rem 0 0;
-  background: var(--sport-line);
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-niche_chart.is-visible .sport-niche_bar-fill { animation: sport-lane-fill 1s ease-out both; }
 }
-.sport-page .sport-niche_bar.is-current .sport-niche_bar-fill { background: var(--color-surface-dark); }
-.sport-page .sport-niche_bar.is-current .sport-niche_bar-year { color: var(--color-text-primary); font-weight: 500; }
-@media (min-width: 48rem) {
-  .sport-page .sport-niche_chart { --chart-h: 15rem; padding-top: 2rem; }
-  .sport-page .sport-niche_bar-value { font-size: 2rem; }
-}
+@keyframes sport-lane-fill { from { transform: translateX(calc(-100% - 1rem)); } to { transform: translateX(0); } }
 @media (min-width: 64.0625rem) {
-  /* Слева вывод и пояснение, справа столбики; источник под текстом, на уровне подписей лет */
   .sport-page .sport-niche_chart {
-    --chart-h: 17rem;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0,5fr) minmax(0,6fr);
     grid-template-areas: "text bars" "source bars";
-    column-gap: 4rem;
-    margin-top: 4rem;
-    padding-top: 3rem;
+    column-gap: 4rem; margin-top: 4rem; padding-top: 3rem;
   }
-  .sport-page .sport-niche_chart-text { grid-area: text; max-width: 32rem; }
-  .sport-page .sport-niche_bars { grid-area: bars; gap: 2rem; }
+  .sport-page .sport-niche_chart > .sport-niche_chart-text { grid-area: text; max-width: 32rem; }
+  .sport-page .sport-niche_bars { grid-area: bars; }
   .sport-page .sport-niche_chart-source { grid-area: source; align-self: end; }
 }
 
+/* Общий рынок труда. Все столбцы начинаются с нуля, верх шкалы — 12 резюме. */
+.sport-page .sport-niche_growth {
+  display: block; margin-bottom: .5rem; --section-title-color: var(--color-accent-text); color: var(--color-accent-text);
+}
+.sport-page .sport-niche_market {
+  display: grid; align-content: start; gap: 1rem; margin: 0; min-width: 0;
+}
+.sport-page .sport-niche_columns {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+  list-style: none; margin: 0; padding: 0;
+}
+.sport-page .sport-niche_column {
+  display: flex; flex-direction: column-reverse; align-items: center; gap: .5rem;
+}
+.sport-page .sport-niche_plot {
+  width: 100%; height: 12rem; border-bottom: 1px solid var(--sport-line);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5rem;
+}
+.sport-page .sport-niche_fill {
+  background: var(--color-accent-soft); border-radius: .5rem .5rem 0 0;
+  width: 100%; max-width: 6rem; height: calc(100% * var(--index) / 12);
+}
+.sport-page .sport-niche_column:last-child .sport-niche_fill { background: var(--color-accent-primary); }
+@media (min-width: 64.0625rem) {
+  .sport-page .sport-niche_market { grid-area: bars; }
+  .sport-page .sport-niche_chart.is-market { grid-template-areas: "text bars"; align-items: center; }
+}
 
 /* ---------- Средняя ширина: «Что изменится» и преподаватели ----------
    Уже основных блоков (во всю ширину контейнера) и шире цены и формы (63rem): 72rem, по центру (решение Дарьи 25.11.2026).
@@ -473,84 +471,69 @@
 }
 
 
-/* ---------- 5. Что даст обучение: было → стало ----------
-   Одна разметка, два вида.
-   От 768 px — таблица на белом листе: шапка «Было / Стало», строки через линии, слева «было» серым,
-   в середине стрелка, справа «стало» основным цветом.
-   До 767 px — каждая строка отдельная белая карточка: подпись «Было», текст, линия, подпись «Стало», текст (без стрелки).
-   Шапка таблицы на телефоне скрыта, вместо неё метки в каждой карточке (для скринридера они скрыты,
-   у него остаётся шапка таблицы). «Стало» отмечено зелёным успеха — единственный цвет блока. */
-.sport-page .sport-result_table { display: grid; gap: var(--card-grid-gap); }
-.sport-page .sport-result_head { display: none; }
-.sport-page .sport-result_row {
-  display: grid;
-  gap: 0.75rem;
-  padding: var(--card-padding);
-  border-radius: var(--radius-card, 1rem);
-  background: var(--color-surface-primary);
+/* Тактическая доска. Точки и список открывают одни и те же ответы. */
+.sport-page .sport-result_board {
+  display: grid; gap: 1rem; padding: var(--card-padding);
+  background: var(--color-surface-primary); border-radius: var(--radius-card);
 }
-.sport-page .sport-result_cell { display: grid; gap: 0.5rem; justify-items: start; }
-.sport-page .sport-result_cell.is-after .body-text_component { --body-text-color: var(--color-text-primary); }
-.sport-page :is(.sport-result_tag, .sport-result_label) {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.5rem;
-  background: var(--color-page-background);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--sport-muted);
+.sport-page .sport-result_board [hidden] { display: none; }
+.sport-page .sport-result_field {
+  position: relative; align-self: start; width: 100%; max-width: 32rem; margin-inline: auto;
+  background: var(--color-surface-dark); color: var(--color-accent-soft); border-radius: var(--radius-card);
 }
-.sport-page .sport-result_cell.is-after .sport-result_tag,
-.sport-page .sport-result_label.is-after { background: var(--sport-after-soft); color: var(--sport-after); }
-.sport-page .sport-result_arrow {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--color-page-background);
-  color: var(--color-text-primary);
+.sport-page .sport-result_pitch { display: block; width: 100%; height: auto; }
+.sport-page .sport-result_route { stroke-dasharray: 5 9; }
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-result_field.is-active .sport-result_route { animation: sport-pass 16s linear infinite; }
 }
-.sport-page .sport-result_arrow svg { display: block; width: 1rem; height: 1rem; transform: rotate(90deg); }
-/* Телефон (до 767 px): без стрелки и плашек — акцент на тексте (правка Дарьи 25.11.2026).
-   «Было» и «Стало» — маленькие подписи без заливки («Стало» зелёным текстом), половины разделены тонкой линией;
-   текст «было» серый, текст «стало» тёмный и чуть плотнее. */
-@media (max-width: 47.9375rem) {
-  .sport-page .sport-result_row { gap: 0; }
-  .sport-page .sport-result_arrow { display: none; }
-  .sport-page .sport-result_tag { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-weight: 500; color: var(--sport-muted); }
-  .sport-page .sport-result_cell.is-after .sport-result_tag { background: none; color: var(--sport-after); }
-  .sport-page .sport-result_cell { gap: 0.375rem; }
-  .sport-page .sport-result_cell:not(.is-after) { padding-bottom: 0.875rem; }
-  .sport-page .sport-result_cell:not(.is-after) .body-text_component { --body-text-color: var(--color-text-secondary); }
-  .sport-page .sport-result_cell.is-after { padding-top: 0.875rem; border-top: 1px solid var(--sport-line-soft); }
-  .sport-page .sport-result_cell.is-after .body-text_component { font-weight: 500; }
+@keyframes sport-pass { to { stroke-dashoffset: -140; } }
+.sport-page :is(.sport-result_pin, .sport-result_topic) {
+  display: flex; align-items: center; cursor: pointer; margin: 0; padding: 0; border: 0;
+  font: inherit; color: var(--color-text-primary); background: transparent;
 }
-@media (min-width: 48rem) {
-  .sport-page .sport-result_table {
-    gap: 0;
-    padding: 0 1.5rem;
-    border-radius: var(--radius-card, 1rem);
-    background: var(--color-surface-primary);
+.sport-page .sport-result_pin {
+  position: absolute; transform: translate(-50%,-50%); width: 3rem; height: 3rem;
+  justify-content: center; border-radius: 50%; background: var(--color-surface-primary);
+}
+.sport-page .sport-result_pin[aria-expanded="true"] {
+  background: var(--color-accent-soft); box-shadow: 0 0 0 .5rem var(--sport-dark-card);
+}
+.sport-page .sport-result_list { align-self: start; min-width: 0; min-height: var(--result-height, auto); overflow-anchor: none; }
+.sport-page .sport-result_row { border-bottom: 1px solid var(--sport-line-soft); }
+.sport-page .sport-result_topic {
+  width: 100%; text-align: left; min-height: 4rem; gap: 1rem; padding-block: .5rem;
+}
+.sport-page .sport-result_arrow { width: 1.5rem; flex: none; margin-left: auto; }
+.sport-page .sport-result_topic[aria-expanded="true"] .sport-result_arrow { transform: rotate(180deg); }
+.sport-page .sport-result_topic[aria-expanded="true"], .sport-page .sport-result_topic.is-focused {
+  color: var(--color-accent-text); --body-text-color: var(--color-accent-text);
+}
+.sport-page .sport-result_pin.is-focused { outline: .125rem solid var(--color-accent-soft); outline-offset: .25rem; }
+@media (hover: hover) and (pointer: fine) {
+  .sport-page .sport-result_pin.is-preview { outline: .125rem solid var(--color-accent-soft); outline-offset: .25rem; }
+  .sport-page .sport-result_topic.is-preview { color: var(--color-accent-text); --body-text-color: var(--color-accent-text); }
+}
+/* Ответы остаются в разметке для измерения высоты при смене ширины. */
+.sport-page .sport-result_panel { overflow: hidden; }
+.sport-page .sport-result_panel[aria-hidden="true"] { height: 0; }
+.sport-page .sport-result_pair {
+  display: grid; gap: 1rem; padding: 1rem; margin-bottom: 1rem;
+  border-radius: var(--radius-card); background: var(--color-page-background);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sport-page .sport-result_arrow {
+    transition: transform var(--accordion-duration, var(--motion-duration, 300ms)) var(--motion-easing, cubic-bezier(.22,1,.36,1));
   }
-  .sport-page .sport-result_head,
-  .sport-page .sport-result_row { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center; }
-  .sport-page .sport-result_head { padding-block: 1.25rem 1rem; }
-  .sport-page .sport-result_label.is-after { grid-column: 3; justify-self: start; }
-  .sport-page .sport-result_label:not(.is-after) { justify-self: start; }
-  .sport-page .sport-result_row { padding: 1.25rem 0; border-radius: 0; background: none; border-top: 1px solid var(--sport-line-soft); }
-  .sport-page .sport-result_tag { display: none; }
-  .sport-page .sport-result_arrow { width: 2.5rem; height: 2.5rem; }
-  .sport-page .sport-result_arrow svg { transform: none; }
 }
-@media (min-width: 64.0625rem) {
-  .sport-page .sport-result_table { padding: 0.5rem 2rem; }
-  .sport-page .sport-result_head,
-  .sport-page .sport-result_row { gap: 2.5rem; }
-  .sport-page .sport-result_row { padding-block: 1.5rem; }
+.sport-page .sport-result_cell { display: grid; gap: .5rem; }
+.sport-page .sport-result_cell.is-after {
+  border-top: 1px solid var(--sport-line); padding-top: 1rem; --body-text-color: var(--color-text-primary);
 }
-
+.sport-page .sport-result_cell.is-after .is-caption { --body-text-color: var(--color-accent-text); }
+@media (min-width: 48.0625rem) {
+  .sport-page .sport-result_layout .section-header_component,
+  .sport-page .sport-result_board { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 2rem; }
+}
 
 /* ---------- 6. Как будет проходить обучение ----------
    Стили блока с 08.12.2026 в отдельном файле practice.css (в Тильде идут внутри T123 секции practice).
@@ -1031,19 +1014,19 @@
 </div>
 </div></div></div></div>
 <div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
-<!-- СЕКЦИЯ niche: Уникальность ниши: четыре тезиса. Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<!-- СЕКЦИЯ niche: Рынок спортивной психологии — четыре тезиса и опрос пловцов. Вставить целиком в отдельный T123 с нулевыми отступами. -->
 <div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="niche">
 <section class="sport-niche_component section-spacing_component" id="niche" aria-labelledby="niche-heading">
         <div class="padding-global">
           <div class="container-xlarge">
             <div class="sport-niche_card">
               <img class="sport-niche_photo" src="https://s3.twcstorage.ru/asp-media/niche_arena_825d38d322.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-              <h2 class="section-title_component is-responsive sport-niche_title" id="niche-heading">Рынок растёт быстрее, чем появляются специалисты</h2>
+              <h2 class="section-title_component is-responsive sport-niche_title" id="niche-heading">Рынок растёт быстрее, чем&nbsp;появляются специалисты</h2>
               <ol class="sport-niche_list">
                   <li class="sport-niche_item">
                     <span class="sport-niche_number" aria-hidden="true">01</span>
-                    <h3 class="content-heading_component is-prominent">Спрос на&nbsp;спортивных психологов растёт</h3>
-                    <p class="body-text_component is-showcase">Психологическая подготовка становится частью тренировочного процесса. В&nbsp;специалистах заинтересованы спортивные клубы, сборные, фитнес&#8209;центры и&nbsp;спортсмены&#8209;любители.</p>
+                    <h3 class="content-heading_component is-prominent">Подготовка к&nbsp;соревнованиям</h3>
+                    <p class="body-text_component is-showcase">Спортсмен может уверенно выполнять упражнение на&nbsp;тренировке и&nbsp;теряться на&nbsp;соревнованиях. Психолог помогает ему справиться с&nbsp;волнением и&nbsp;сосредоточиться на&nbsp;старте.</p>
                   </li>
                   <li class="sport-niche_item">
                     <span class="sport-niche_number" aria-hidden="true">02</span>
@@ -1061,24 +1044,59 @@
                     <p class="body-text_component is-showcase">Можно специализироваться на&nbsp;детском спорте, фитнесе, единоборствах или подготовке профессиональных спортсменов. Узкая специализация поможет выделиться среди коллег и&nbsp;точнее позиционировать свои услуги.</p>
                   </li>
               </ol>
-              <!-- Диаграмма внизу блока (просьба Дарьи 08.12.2026): hh.индекс за три года.
-                   Числа из октябрьского отчёта hh.ru 2026 года, график «hh.индекс в октябре за последние 8 лет, Россия»:
-                   октябрь 2024 — 3,9; октябрь 2025 — 7,3; октябрь 2026 — 9,0. Это число активных резюме на одну вакансию
-                   по всем профессиям, а не только по спортивной психологии.
-                   Править можно тексты и числа. Высота столбика задаётся строкой style="--bar: 9" (9 = полная высота, остальные пропорционально; если появится число больше 9, поменять делитель в page.css):
-                   число в --bar и подпись над столбиком должны совпадать. -->
-              <figure class="sport-niche_chart" aria-labelledby="niche-chart-title">
+              <!-- Спрос и конкуренция — разные показатели. Данные hh.ru относятся ко всем профессиям. -->
+              <div class="sport-niche_chart is-market" id="market">
+                <div class="sport-niche_chart-text">
+                  <h3 class="content-heading_component is-card">
+                    <span class="section-title_component is-responsive is-left sport-niche_growth">+35&nbsp;%</span>
+                    Так вырос спрос на&nbsp;спортивных психологов в&nbsp;России с&nbsp;2023 по&nbsp;2026&nbsp;год
+                  </h3>
+                  <p class="body-text_component is-caption">По&nbsp;оценке учебного центра НЦПО</p>
+                  <p class="body-text_component is-reading">Специализация помогает выделиться среди других психологов. Например, клубу можно предложить программу подготовки команды к&nbsp;сезону, а&nbsp;спортсмену&nbsp;— сопровождение при возвращении после травмы.</p>
+                </div>
+                <figure class="sport-niche_market">
+                  <figcaption class="sport-niche_chart-text">
+                    <h4 class="content-heading_component is-card">Конкуренция на&nbsp;рынке труда России</h4>
+                    <p class="body-text_component is-caption">Активных резюме на&nbsp;одну вакансию в&nbsp;октябре каждого года. Все профессии.</p>
+                  </figcaption>
+                  <ol class="sport-niche_columns">
+                    <li class="sport-niche_column" style="--index: 3.9">
+                      <span class="body-text_component is-caption">2024</span>
+                      <span class="sport-niche_plot"><strong class="content-heading_component is-card">3,9</strong><span class="sport-niche_fill" aria-hidden="true"></span></span>
+                    </li>
+                    <li class="sport-niche_column" style="--index: 7.3">
+                      <span class="body-text_component is-caption">2025</span>
+                      <span class="sport-niche_plot"><strong class="content-heading_component is-card">7,3</strong><span class="sport-niche_fill" aria-hidden="true"></span></span>
+                    </li>
+                    <li class="sport-niche_column" style="--index: 9.0">
+                      <span class="body-text_component is-caption">2026</span>
+                      <span class="sport-niche_plot"><strong class="content-heading_component is-card">9,0</strong><span class="sport-niche_fill" aria-hidden="true"></span></span>
+                    </li>
+                  </ol>
+                  <p class="body-text_component is-caption">hh.ru, октябрьский отчёт 2026&nbsp;года</p>
+                </figure>
+              </div>
+              <!-- Опрос пловцов, с. 130. При правке процента меняйте и длину дорожки в --share. -->
+              <figure class="sport-niche_chart" id="survey" aria-labelledby="niche-chart-title">
                 <figcaption class="sport-niche_chart-text">
-                  <p class="sport-niche_chart-lead">По&nbsp;данным платформ по&nbsp;поиску работы спрос на&nbsp;рынке труда спортивного психолога в&nbsp;России прогрессивно растёт</p>
-                  <p class="sport-niche_chart-title" id="niche-chart-title">Конкуренция на&nbsp;рынке труда России</p>
-                  <p class="sport-niche_chart-note">hh.индекс: количество активных резюме на&nbsp;одну активную вакансию, все профессии, октябрь каждого года</p>
+                  <h3 class="content-heading_component is-prominent" id="niche-chart-title">С&nbsp;какими запросами работают спортивные психологи?</h3>
+                  <p class="body-text_component is-reading">Рассмотрим на&nbsp;примере плавания. В&nbsp;2024&nbsp;году исследователи Университета Лесгафта опросили 62&nbsp;студента-пловца и&nbsp;выяснили, какие психологические трудности они считают наиболее распространёнными в&nbsp;своём виде спорта.</p>
                 </figcaption>
-                <ol class="sport-niche_bars">
-                  <li class="sport-niche_bar" style="--bar: 3.9"><span class="sport-niche_bar-year">2024</span><span class="sport-niche_bar-plot"><span class="sport-niche_bar-value">3,9</span><span class="sport-niche_bar-fill" aria-hidden="true"></span></span></li>
-                  <li class="sport-niche_bar" style="--bar: 7.3"><span class="sport-niche_bar-year">2025</span><span class="sport-niche_bar-plot"><span class="sport-niche_bar-value">7,3</span><span class="sport-niche_bar-fill" aria-hidden="true"></span></span></li>
-                  <li class="sport-niche_bar is-current" style="--bar: 9"><span class="sport-niche_bar-year">2026</span><span class="sport-niche_bar-plot"><span class="sport-niche_bar-value">9,0</span><span class="sport-niche_bar-fill" aria-hidden="true"></span></span></li>
-                </ol>
-                <p class="sport-niche_chart-source">Источник: <a class="sport-niche_chart-link" href="https://stats.hh.ru/api/v1/monthly-report/f-b0883127-78b0-4d7c-b6b7-6e785020be20" target="_blank" rel="noopener">hh.ru, октябрьский отчёт 2026 года</a></p>
+                <ul class="sport-niche_bars" aria-label="Доля опрошенных, назвавших каждую трудность">
+                  <li class="sport-niche_bar" style="--share: 90.3%">
+                    <div class="sport-niche_bar-title"><span class="body-text_component is-callout">Эмоциональное выгорание</span><strong class="content-heading_component is-prominent">90,3&nbsp;%</strong></div>
+                    <span class="sport-niche_bar-plot" aria-hidden="true"><span class="sport-niche_bar-fill"></span></span>
+                  </li>
+                  <li class="sport-niche_bar" style="--share: 61.3%">
+                    <div class="sport-niche_bar-title"><span class="body-text_component is-callout">Страх перед стартом</span><strong class="content-heading_component is-prominent">61,3&nbsp;%</strong></div>
+                    <span class="sport-niche_bar-plot" aria-hidden="true"><span class="sport-niche_bar-fill"></span></span>
+                  </li>
+                  <li class="sport-niche_bar" style="--share: 58.1%">
+                    <div class="sport-niche_bar-title"><span class="body-text_component is-callout">Недостаток поддержки родителей или&nbsp;тренера</span><strong class="content-heading_component is-prominent">58,1&nbsp;%</strong></div>
+                    <span class="sport-niche_bar-plot" aria-hidden="true"><span class="sport-niche_bar-fill"></span></span>
+                  </li>
+                </ul>
+                <p class="sport-niche_chart-source body-text_component is-caption">Участники могли выбрать несколько ответов. <a class="sport-niche_chart-link" href="https://lesgaft.spb.ru/sites/default/files/u174/upload/sbornik_materialov_chvms_2024.pdf#page=130" target="_blank" rel="noopener">Исследование, 2024&nbsp;год (PDF)</a></p>
               </figure>
             </div>
           </div>
@@ -1302,59 +1320,7 @@
                 </div>
               </div>
               <div class="sport-career_actions">
-                <a class="button_component is-light sport-career_button" href="#audience-psychologists">Если вы психолог</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-</div>
-</div></div></div></div>
-<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
-<!-- СЕКЦИЯ result: Что изменится в вашей работе: было и стало. Вставить целиком в отдельный T123 с нулевыми отступами. -->
-<div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="result">
-<section class="sport-result_component section-spacing_component" id="result" aria-labelledby="result-heading">
-        <div class="padding-global">
-          <div class="container-xlarge">
-            <div class="section-layout_component is-responsive sport-result_layout">
-              <div class="section-header_component is-left is-responsive">
-                <h2 class="section-title_component is-left is-responsive" id="result-heading">Что изменится в&nbsp;вашей работе</h2>
-              </div>
-              <div class="sport-result_table" role="table" aria-label="Было и стало после обучения">
-                <div class="sport-result_head" role="row">
-                  <span class="sport-result_label" role="columnheader">Было</span>
-                  <span class="sport-result_label is-after" role="columnheader">Стало</span>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Размытый запрос «упали результаты», и&nbsp;непонятно, с&nbsp;чего начать</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Диагностируете психологические факторы и&nbsp;строите маршрут работы с&nbsp;клиентом</p></div>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Адаптируете общие методы «на&nbsp;ходу»</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Применяете инструменты спортивной психологии: целеполагание, визуализацию, регуляцию возбуждения, мотивационное интервью</p></div>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Клиент-спортсмен «не&nbsp;дотягивает» до&nbsp;старта</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Работаете с&nbsp;предстартовыми состояниями, концентрацией и&nbsp;оптимальным боевым состоянием</p></div>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Травма, РПП, выгорание: страшно брать</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Ведёте сложные кейсы и&nbsp;знаете, когда подключать врача и&nbsp;психиатра</p></div>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Конфликты в&nbsp;связке «спортсмен, тренер, родитель» мешают результату</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Работаете со&nbsp;всей системой: спортсменом, тренером и&nbsp;родителями</p></div>
-                </div>
-                <div class="sport-result_row" role="row">
-                  <div class="sport-result_cell" role="cell"><span class="sport-result_tag" aria-hidden="true">Было</span><p class="body-text_component">Отсылаете спортивные запросы коллегам</p></div>
-                  <span class="sport-result_arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-                  <div class="sport-result_cell is-after" role="cell"><span class="sport-result_tag" aria-hidden="true">Стало</span><p class="body-text_component">Берёте спортивных клиентов сами: в&nbsp;частной практике или в&nbsp;клубе</p></div>
-                </div>
+                <a class="button_component is-light sport-career_button" href="#result">Если вы психолог</a>
               </div>
             </div>
           </div>
@@ -1798,6 +1764,249 @@
                 <div class="sport-practice_outcome">
                   <span class="sport-practice_outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                   <p class="sport-practice_outcome-text">И&nbsp;главное: вы&nbsp;получите основу услуги, которую сможете предлагать клиентам за&nbsp;деньги, и&nbsp;диплом о&nbsp;профессиональной переподготовке</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+</div>
+</div></div></div></div>
+<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
+<!-- СЕКЦИЯ result: Если вы уже психолог — сейчас и после курса. Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="result">
+<section class="sport-result_component section-spacing_component" id="result" aria-labelledby="result-heading">
+        <div class="padding-global">
+          <div class="container-xlarge">
+            <div class="section-layout_component is-responsive sport-result_layout">
+              <div class="section-header_component is-left is-responsive">
+                <h2 class="section-title_component is-left is-responsive" id="result-heading">Если вы&nbsp;уже психолог</h2>
+                <p class="section-subtitle_component">Ваш опыт консультирования пригодится и&nbsp;в&nbsp;спорте. На&nbsp;курсе вы&nbsp;научитесь готовить спортсменов к&nbsp;соревнованиям и&nbsp;работать с&nbsp;командами.</p>
+              </div>
+              <div class="sport-result_board">
+                <div class="sport-result_field" role="group" aria-label="Выберите тему на тактической доске" hidden>
+                  <svg class="sport-result_pitch" viewBox="0 0 480 490" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <g opacity=".42">
+                      <rect x="30" y="24" width="420" height="442" rx="6"/>
+                      <path d="M30 245H450 M122 24V106H358V24 M122 466V384H358V466 M183 24V54H297V24 M183 466V436H297V466"/>
+                      <circle cx="240" cy="245" r="62"/>
+                      <path opacity=".12" d="M55 25v440M119 25v440M183 25v440M247 25v440M311 25v440M375 25v440"/>
+                    </g>
+                    <path class="sport-result_route" d="M124 378 Q62 270 144 206 Q208 122 318 153 L364 284 Q254 352 240 245 Q236 150 240 66"/>
+                    <path d="M226 108L239 87 252 108 M82 130l13 13m0 -13l-13 13 M342 354l13 13m0 -13l-13 13 M196 310l13 13m0 -13l-13 13 M387 200l13 13m0 -13l-13 13 M194 163l13 13m0 -13l-13 13 M284 361l13 13m0 -13l-13 13"/>
+                  </svg>
+                  <button type="button" class="sport-result_pin" style="left:26%;top:77%" aria-controls="result-panel-01" aria-labelledby="result-topic-01" aria-expanded="true">01</button>
+                  <button type="button" class="sport-result_pin" style="left:30%;top:42%" aria-controls="result-panel-02" aria-labelledby="result-topic-02" aria-expanded="true">02</button>
+                  <button type="button" class="sport-result_pin" style="left:66%;top:31%" aria-controls="result-panel-03" aria-labelledby="result-topic-03" aria-expanded="true">03</button>
+                  <button type="button" class="sport-result_pin" style="left:76%;top:58%" aria-controls="result-panel-04" aria-labelledby="result-topic-04" aria-expanded="true">04</button>
+                  <button type="button" class="sport-result_pin" style="left:50%;top:50%" aria-controls="result-panel-05" aria-labelledby="result-topic-05" aria-expanded="true">05</button>
+                  <button type="button" class="sport-result_pin" style="left:50%;top:14%" aria-controls="result-panel-06" aria-labelledby="result-topic-06" aria-expanded="true">06</button>
+                </div>
+                <div class="sport-result_list">
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-01" type="button" aria-controls="result-panel-01" aria-expanded="true">
+                        <span class="body-text_component is-caption">01</span>Запросы клиентов
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-01">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Работаете с&nbsp;привычными запросами клиентов</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Консультируете спортсменов и&nbsp;команды по&nbsp;вопросам мотивации, тревоги и&nbsp;выгорания</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-02" type="button" aria-controls="result-panel-02" aria-expanded="true">
+                        <span class="body-text_component is-caption">02</span>Техники в&nbsp;спорте
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-02">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Используете общие техники консультирования</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Учите спортсмена переключать внимание с&nbsp;ошибки на&nbsp;следующее действие в&nbsp;игре</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-03" type="button" aria-controls="result-panel-03" aria-expanded="true">
+                        <span class="body-text_component is-caption">03</span>Работа с&nbsp;командой
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-03">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Ведёте в&nbsp;основном индивидуальные консультации</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Работаете с&nbsp;командой, тренерами и&nbsp;родителями юных спортсменов</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-04" type="button" aria-controls="result-panel-04" aria-expanded="true">
+                        <span class="body-text_component is-caption">04</span>Перед стартом
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-04">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Не&nbsp;всегда знаете, как помочь спортсмену перед важным стартом</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Помогаете спортсмену справиться с&nbsp;тревогой и&nbsp;сохранить концентрацию под давлением</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-05" type="button" aria-controls="result-panel-05" aria-expanded="true">
+                        <span class="body-text_component is-caption">05</span>Программа подготовки
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-05">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Предлагаете отдельные консультации</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Составляете программу психологической подготовки для спортсмена или команды</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sport-result_row">
+                    <h3 class="content-heading_component is-compact">
+                      <button class="sport-result_topic" id="result-topic-06" type="button" aria-controls="result-panel-06" aria-expanded="true">
+                        <span class="body-text_component is-caption">06</span>Новая услуга
+                        <svg class="sport-result_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V21M5 14L12 21 19 14"/></svg>
+                      </button>
+                    </h3>
+                    <div class="sport-result_panel" id="result-panel-06">
+                      <div class="sport-result_pair">
+                        <div class="sport-result_cell"><span class="body-text_component is-caption">Сейчас</span><p class="body-text_component">Ищете способы увеличить доход от&nbsp;практики</p></div>
+                        <div class="sport-result_cell is-after"><span class="body-text_component is-caption">После курса</span><p class="body-text_component">Можете предложить спортсменам и&nbsp;клубам новую услугу&nbsp;— сопровождение при подготовке к&nbsp;соревнованиям</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+</div>
+</div></div></div></div>
+<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
+<!-- СЕКЦИЯ teachers: Авторы и преподаватели курса. Вставить целиком в отдельный T123 с нулевыми отступами. -->
+<div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="teachers">
+<section class="sport-staff_component section-spacing_component" id="teachers" aria-labelledby="teachers-heading">
+        <div class="padding-global">
+          <div class="container-xlarge">
+            <div class="sport-staff_plate" data-staff>
+              <div class="section-header_component is-left is-responsive">
+                <h2 class="section-title_component is-left is-responsive" id="teachers-heading">Авторы и&nbsp;преподаватели курса</h2>
+              </div>
+              <div class="sport-staff_layout">
+                <div class="sport-staff_tabs" role="tablist" aria-label="Преподаватели">
+                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-1" aria-controls="staff-panel-1" aria-selected="true" tabindex="0" data-staff-tab>
+                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild6361-6462-4162-a638-376138623038/avatar-batischeva.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Дарья Батищева</span><span class="sport-staff_tab-band">Спортивный психолог и&nbsp;тренер</span></span>
+                  </button>
+                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-2" aria-controls="staff-panel-2" aria-selected="false" tabindex="-1" data-staff-tab>
+                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild3661-3539-4162-a435-333834303038/Frame_2087329047_1.png" alt="" width="661" height="661" loading="lazy" decoding="async">
+                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Александра Горохова</span><span class="sport-staff_tab-band">Спортивный психолог</span></span>
+                  </button>
+                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-3" aria-controls="staff-panel-3" aria-selected="false" tabindex="-1" data-staff-tab>
+                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild6137-6135-4633-b066-623836306261/avatar-ozolin.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Марк Озолинь</span><span class="sport-staff_tab-band">Врач спортивной медицины</span></span>
+                  </button>
+                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-4" aria-controls="staff-panel-4" aria-selected="false" tabindex="-1" data-staff-tab>
+                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild3866-3237-4463-a238-303038316431/avatar-loginov.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Илья Логинов</span><span class="sport-staff_tab-band">Врач-психиатр</span></span>
+                  </button>
+                </div>
+                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-1" aria-labelledby="staff-tab-1" data-staff-panel>
+                  <div class="sport-staff_visual" aria-hidden="true">
+                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
+                      <g transform="rotate(-12 160 120)">
+                        <path id="staff-orbit-1" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-1"/></animateMotion></circle>
+                      </g>
+                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
+                    </svg>
+                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild6361-6462-4162-a638-376138623038/avatar-batischeva.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                  </div>
+                  <div class="sport-staff_info">
+                    <p class="sport-staff_band">Спортивный психолог и&nbsp;тренер</p>
+                    <h3 class="sport-staff_name">Дарья Батищева</h3>
+                    <p class="sport-staff_role">Ведущий преподаватель курса</p>
+                    <div class="sport-staff_bio">
+                      <p class="body-text_component">Спортивный психолог, специалист по&nbsp;РПП, КПТ- и&nbsp;ACT-терапевт. Член правления АРППС и&nbsp;Ассоциации спортивных психологов.</p>
+                      <p class="body-text_component">Кандидат в&nbsp;мастера спорта по&nbsp;пауэрлифтингу, больше 12&nbsp;лет работает тренером.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-2" aria-labelledby="staff-tab-2" data-staff-panel>
+                  <div class="sport-staff_visual" aria-hidden="true">
+                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
+                      <g transform="rotate(-12 160 120)">
+                        <path id="staff-orbit-2" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-2"/></animateMotion></circle>
+                      </g>
+                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
+                    </svg>
+                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild3661-3539-4162-a435-333834303038/Frame_2087329047_1.png" alt="" width="661" height="661" loading="lazy" decoding="async">
+                  </div>
+                  <div class="sport-staff_info">
+                    <p class="sport-staff_band">Спортивный психолог</p>
+                    <h3 class="sport-staff_name">Александра Горохова</h3>
+                    <p class="sport-staff_role">Модуль 3: возрастные особенности</p>
+                    <div class="sport-staff_bio">
+                      <p class="body-text_component">Окончила магистратуру СПбГУ «Психология физической культуры и&nbsp;спорта».</p>
+                      <p class="body-text_component">С&nbsp;2018 года работает в&nbsp;центре психологического развития детей и&nbsp;подростков, с&nbsp;2021 года консультирует спортсменов, их&nbsp;родителей и&nbsp;тренеров.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-3" aria-labelledby="staff-tab-3" data-staff-panel>
+                  <div class="sport-staff_visual" aria-hidden="true">
+                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
+                      <g transform="rotate(-12 160 120)">
+                        <path id="staff-orbit-3" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-3"/></animateMotion></circle>
+                      </g>
+                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
+                    </svg>
+                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild6137-6135-4633-b066-623836306261/avatar-ozolin.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                  </div>
+                  <div class="sport-staff_info">
+                    <p class="sport-staff_band">Врач спортивной медицины</p>
+                    <h3 class="sport-staff_name">Марк Озолинь</h3>
+                    <p class="sport-staff_role">Модуль 6: лекция спортивного врача</p>
+                    <div class="sport-staff_bio">
+                      <p class="body-text_component">Врач спортивной медицины и&nbsp;ЛФК, реабилитолог. Экс-врач мужской сборной России по&nbsp;кёрлингу.</p>
+                      <p class="body-text_component">С&nbsp;2010 года работает в&nbsp;спортивной реабилитации: помогает восстанавливаться после травм и&nbsp;операций любителям и&nbsp;профессиональным спортсменам.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-4" aria-labelledby="staff-tab-4" data-staff-panel>
+                  <div class="sport-staff_visual" aria-hidden="true">
+                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
+                      <g transform="rotate(-12 160 120)">
+                        <path id="staff-orbit-4" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-4"/></animateMotion></circle>
+                      </g>
+                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
+                    </svg>
+                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild3866-3237-4463-a238-303038316431/avatar-loginov.png" alt="" width="800" height="800" loading="lazy" decoding="async">
+                  </div>
+                  <div class="sport-staff_info">
+                    <p class="sport-staff_band">Врач-психиатр</p>
+                    <h3 class="sport-staff_name">Илья Логинов</h3>
+                    <p class="sport-staff_role">Модуль 6: лекция психиатра</p>
+                    <div class="sport-staff_bio">
+                      <p class="body-text_component">Врач-психиатр клиники ALVI, преподаватель психиатрии и&nbsp;психофармакологии.</p>
+                      <p class="body-text_component">Окончил СЗГМУ им.&nbsp;И.&nbsp;И.&nbsp;Мечникова и&nbsp;ординатуру по&nbsp;психиатрии в&nbsp;Военно-медицинской академии им.&nbsp;С.&nbsp;М.&nbsp;Кирова.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2693,126 +2902,6 @@
       <!-- request-form-free:start Разметку собирает request-form-sync.mjs из данных FREE_FORM, руками не править. -->
       <form id="free-course-form" class="request-form_component" data-academy-request-form data-mode="access" data-tilda-form-name="sport-minicourse" data-hours-from="10" data-hours-to="19" data-source="Мини-курс «Спортивная психология»" data-device-field="form_source" data-device-mode="append" aria-labelledby="free-course-form-heading" novalidate><div class="request-form_intro section-header_component is-left is-responsive" data-request-content><h3 class="section-title_component is-left is-responsive" id="free-course-form-heading">Начните мини‑курс бесплатно</h3><p class="section-subtitle_component">Письмо с&nbsp;уроками придёт на&nbsp;почту сразу после заявки.</p></div><div class="request-form_body" data-request-content><p class="request-form_summary" id="free-course-form-summary" role="status" aria-live="polite" data-request-summary></p><div class="request-form_fields"><div class="request-form_field" data-request-field="name" data-state="idle"><label class="request-form_label" for="free-course-form-name">Имя</label><input class="request-form_input" id="free-course-form-name" type="text" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Анна" maxlength="80" required aria-describedby="free-course-form-name-error" aria-invalid="false" data-request-input="name"><p class="request-form_error" id="free-course-form-name-error" aria-live="polite" data-request-error></p></div><div class="request-form_field" data-request-field="email" data-state="idle"><label class="request-form_label" for="free-course-form-email">Почта</label><input class="request-form_input" id="free-course-form-email" type="email" name="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="anna@mail.ru" maxlength="120" required aria-describedby="free-course-form-email-error free-course-form-email-hint" aria-invalid="false" data-request-input="email"><p class="request-form_error" id="free-course-form-email-error" aria-live="polite" data-request-error></p><p class="request-form_hint" id="free-course-form-email-hint" data-request-hint>Пришлём доступ на&nbsp;эту почту</p><p class="request-form_hint" data-request-email-suggest hidden>Может быть, <button class="request-form_link-button is-inline" type="button" data-request-email-fix></button>?</p></div><div class="request-form_field is-phone" data-request-field="phone" data-state="idle"><label class="request-form_label" for="input_free-course-form-phone">Телефон</label><div class="request-form_phone" id="recfree-course-form-phone" data-request-phone-mask><div class="request-form_phone-group" data-input-lid="free-course-form-phone"><div class="t-input-block"><input class="request-form_input js-phonemask-input" id="input_free-course-form-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="+7 900 000-00-00" maxlength="24" required data-phonemask-id="free-course-form-phone" data-phonemask-lid="free-course-form-phone" data-phonemask-maskcountry="RU" data-phonemask-init="no" data-phonemask-skip-auto-init="true" aria-describedby="free-course-form-phone-error" aria-invalid="false" data-request-input="phone"></div></div></div><p class="request-form_error" id="free-course-form-phone-error" aria-live="polite" data-request-error></p></div></div><div class="request-form_actions"><button class="request-form_submit" type="submit" aria-busy="false" disabled data-request-submit><span class="request-form_submit-label">Начать мини‑курс</span><span class="request-form_submit-busy" aria-hidden="true"><span class="request-form_spinner"></span>Отправляем…</span></button><div class="request-form_help" data-request-help hidden><p class="request-form_help-text" data-request-help-text></p><div class="request-form_bots"><a class="request-form_bot is-primary" href="https://t.me/Welcometoasp_bot" target="_blank" rel="noopener"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.4809 4.10863C16.6868 4.02196 16.9122 3.99206 17.1336 4.02206C17.355 4.05206 17.5643 4.14085 17.7398 4.2792C17.9152 4.41755 18.0504 4.60039 18.1312 4.8087C18.212 5.01701 18.2355 5.24316 18.1992 5.46363L16.3092 16.9278C16.1259 18.0336 14.9125 18.6678 13.8984 18.117C13.05 17.6561 11.79 16.9461 10.6567 16.2053C10.09 15.8345 8.3542 14.647 8.56754 13.802C8.75087 13.0795 11.6675 10.3645 13.3342 8.7503C13.9884 8.11613 13.69 7.7503 12.9175 8.33363C10.9992 9.78196 7.9192 11.9845 6.90087 12.6045C6.00254 13.1511 5.5342 13.2445 4.9742 13.1511C3.95254 12.9811 3.00504 12.7178 2.2317 12.397C1.1867 11.9636 1.23754 10.527 2.23087 10.1086L16.4809 4.10863Z" fill="currentColor"/></svg><span>Написать в&nbsp;Telegram</span></a></div></div><p class="request-form_legal">Нажимая на кнопку «Начать мини‑курс», я даю <a href="https://modern-psy.ru/agreement" target="_blank" rel="noopener noreferrer">согласие</a> на обработку моих персональных данных в соответствии с <a href="https://modern-psy.ru/privacy" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a></p></div></div><div class="request-form_success section-header_component is-left is-responsive" tabindex="-1" data-request-success hidden><h3 class="section-title_component is-left is-responsive" id="free-course-form-success-heading" tabindex="-1" data-request-success-heading>Заявка принята</h3><p class="section-subtitle_component" data-request-success-text>Менеджер скоро свяжется с&nbsp;вами.</p><div class="request-form_bots is-success"><a class="request-form_bot is-primary" href="https://t.me/Welcometoasp_bot" target="_blank" rel="noopener"><svg class="request-form_icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.4809 4.10863C16.6868 4.02196 16.9122 3.99206 17.1336 4.02206C17.355 4.05206 17.5643 4.14085 17.7398 4.2792C17.9152 4.41755 18.0504 4.60039 18.1312 4.8087C18.212 5.01701 18.2355 5.24316 18.1992 5.46363L16.3092 16.9278C16.1259 18.0336 14.9125 18.6678 13.8984 18.117C13.05 17.6561 11.79 16.9461 10.6567 16.2053C10.09 15.8345 8.3542 14.647 8.56754 13.802C8.75087 13.0795 11.6675 10.3645 13.3342 8.7503C13.9884 8.11613 13.69 7.7503 12.9175 8.33363C10.9992 9.78196 7.9192 11.9845 6.90087 12.6045C6.00254 13.1511 5.5342 13.2445 4.9742 13.1511C3.95254 12.9811 3.00504 12.7178 2.2317 12.397C1.1867 11.9636 1.23754 10.527 2.23087 10.1086L16.4809 4.10863Z" fill="currentColor"/></svg><span>Написать в&nbsp;Telegram</span></a></div></div></form>
       <!-- request-form-free:end -->
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-</div>
-</div></div></div></div>
-<div class="t-rec"><div class="t123"><div class="t-container_100"><div class="t-width t-width_100">
-<!-- СЕКЦИЯ teachers: Авторы и преподаватели курса. Вставить целиком в отдельный T123 с нулевыми отступами. -->
-<div class="main-wrapper academy-page sport-page" data-academy="1" data-sport-part="teachers">
-<section class="sport-staff_component section-spacing_component" id="teachers" aria-labelledby="teachers-heading">
-        <div class="padding-global">
-          <div class="container-xlarge">
-            <div class="sport-staff_plate" data-staff>
-              <div class="section-header_component is-left is-responsive">
-                <h2 class="section-title_component is-left is-responsive" id="teachers-heading">Авторы и&nbsp;преподаватели курса</h2>
-              </div>
-              <div class="sport-staff_layout">
-                <div class="sport-staff_tabs" role="tablist" aria-label="Преподаватели">
-                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-1" aria-controls="staff-panel-1" aria-selected="true" tabindex="0" data-staff-tab>
-                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild6361-6462-4162-a638-376138623038/avatar-batischeva.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Дарья Батищева</span><span class="sport-staff_tab-band">Спортивный психолог и&nbsp;тренер</span></span>
-                  </button>
-                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-2" aria-controls="staff-panel-2" aria-selected="false" tabindex="-1" data-staff-tab>
-                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild3661-3539-4162-a435-333834303038/Frame_2087329047_1.png" alt="" width="661" height="661" loading="lazy" decoding="async">
-                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Александра Горохова</span><span class="sport-staff_tab-band">Спортивный психолог</span></span>
-                  </button>
-                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-3" aria-controls="staff-panel-3" aria-selected="false" tabindex="-1" data-staff-tab>
-                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild6137-6135-4633-b066-623836306261/avatar-ozolin.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Марк Озолинь</span><span class="sport-staff_tab-band">Врач спортивной медицины</span></span>
-                  </button>
-                  <button class="sport-staff_tab" type="button" role="tab" id="staff-tab-4" aria-controls="staff-panel-4" aria-selected="false" tabindex="-1" data-staff-tab>
-                    <img class="sport-staff_thumb" src="https://static.tildacdn.com/tild3866-3237-4463-a238-303038316431/avatar-loginov.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                    <span class="sport-staff_tab-text"><span class="sport-staff_tab-name">Илья Логинов</span><span class="sport-staff_tab-band">Врач-психиатр</span></span>
-                  </button>
-                </div>
-                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-1" aria-labelledby="staff-tab-1" data-staff-panel>
-                  <div class="sport-staff_visual" aria-hidden="true">
-                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
-                      <g transform="rotate(-12 160 120)">
-                        <path id="staff-orbit-1" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-1"/></animateMotion></circle>
-                      </g>
-                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
-                    </svg>
-                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild6361-6462-4162-a638-376138623038/avatar-batischeva.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                  </div>
-                  <div class="sport-staff_info">
-                    <p class="sport-staff_band">Спортивный психолог и&nbsp;тренер</p>
-                    <h3 class="sport-staff_name">Дарья Батищева</h3>
-                    <p class="sport-staff_role">Ведущий преподаватель курса</p>
-                    <div class="sport-staff_bio">
-                      <p class="body-text_component">Спортивный психолог, специалист по&nbsp;РПП, КПТ- и&nbsp;ACT-терапевт. Член правления АРППС и&nbsp;Ассоциации спортивных психологов.</p>
-                      <p class="body-text_component">Кандидат в&nbsp;мастера спорта по&nbsp;пауэрлифтингу, больше 12&nbsp;лет работает тренером.</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-2" aria-labelledby="staff-tab-2" data-staff-panel>
-                  <div class="sport-staff_visual" aria-hidden="true">
-                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
-                      <g transform="rotate(-12 160 120)">
-                        <path id="staff-orbit-2" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-2"/></animateMotion></circle>
-                      </g>
-                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
-                    </svg>
-                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild3661-3539-4162-a435-333834303038/Frame_2087329047_1.png" alt="" width="661" height="661" loading="lazy" decoding="async">
-                  </div>
-                  <div class="sport-staff_info">
-                    <p class="sport-staff_band">Спортивный психолог</p>
-                    <h3 class="sport-staff_name">Александра Горохова</h3>
-                    <p class="sport-staff_role">Модуль 3: возрастные особенности</p>
-                    <div class="sport-staff_bio">
-                      <p class="body-text_component">Окончила магистратуру СПбГУ «Психология физической культуры и&nbsp;спорта».</p>
-                      <p class="body-text_component">С&nbsp;2018 года работает в&nbsp;центре психологического развития детей и&nbsp;подростков, с&nbsp;2021 года консультирует спортсменов, их&nbsp;родителей и&nbsp;тренеров.</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-3" aria-labelledby="staff-tab-3" data-staff-panel>
-                  <div class="sport-staff_visual" aria-hidden="true">
-                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
-                      <g transform="rotate(-12 160 120)">
-                        <path id="staff-orbit-3" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-3"/></animateMotion></circle>
-                      </g>
-                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
-                    </svg>
-                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild6137-6135-4633-b066-623836306261/avatar-ozolin.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                  </div>
-                  <div class="sport-staff_info">
-                    <p class="sport-staff_band">Врач спортивной медицины</p>
-                    <h3 class="sport-staff_name">Марк Озолинь</h3>
-                    <p class="sport-staff_role">Модуль 6: лекция спортивного врача</p>
-                    <div class="sport-staff_bio">
-                      <p class="body-text_component">Врач спортивной медицины и&nbsp;ЛФК, реабилитолог. Экс-врач мужской сборной России по&nbsp;кёрлингу.</p>
-                      <p class="body-text_component">С&nbsp;2010 года работает в&nbsp;спортивной реабилитации: помогает восстанавливаться после травм и&nbsp;операций любителям и&nbsp;профессиональным спортсменам.</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="sport-staff_panel" role="tabpanel" id="staff-panel-4" aria-labelledby="staff-tab-4" data-staff-panel>
-                  <div class="sport-staff_visual" aria-hidden="true">
-                    <svg class="sport-staff_orbit" viewBox="0 0 320 240" fill="none">
-                      <g transform="rotate(-12 160 120)">
-                        <path id="staff-orbit-4" d="M16 120a144 50 0 1 0 288 0a144 50 0 1 0-288 0" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-                        <circle r="5" fill="#a48df0"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#staff-orbit-4"/></animateMotion></circle>
-                      </g>
-                      <path class="sport-practice_spark" d="M268 46c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#7c5cdb"/>
-                    </svg>
-                    <img class="sport-staff_photo" src="https://static.tildacdn.com/tild3866-3237-4463-a238-303038316431/avatar-loginov.png" alt="" width="800" height="800" loading="lazy" decoding="async">
-                  </div>
-                  <div class="sport-staff_info">
-                    <p class="sport-staff_band">Врач-психиатр</p>
-                    <h3 class="sport-staff_name">Илья Логинов</h3>
-                    <p class="sport-staff_role">Модуль 6: лекция психиатра</p>
-                    <div class="sport-staff_bio">
-                      <p class="body-text_component">Врач-психиатр клиники ALVI, преподаватель психиатрии и&nbsp;психофармакологии.</p>
-                      <p class="body-text_component">Окончил СЗГМУ им.&nbsp;И.&nbsp;И.&nbsp;Мечникова и&nbsp;ординатуру по&nbsp;психиатрии в&nbsp;Военно-медицинской академии им.&nbsp;С.&nbsp;М.&nbsp;Кирова.</p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -4208,6 +4297,122 @@ const init = () => {
   if (!plate || !('IntersectionObserver' in window)) return;
   plate.classList.add('is-offscreen');
   new IntersectionObserver(entries => plate.classList.toggle('is-offscreen', !entries[0].isIntersecting)).observe(plate);
+})();
+
+/* Тактическая доска. Наведение подсказывает связь, а нажатие открывает тему.
+   Без скрипта все шесть ответов остаются на странице. */
+(() => {
+  const board = document.querySelector('.sport-result_board');
+  if (!board) return;
+  const field = board.querySelector('.sport-result_field');
+  const topics = [...board.querySelectorAll('.sport-result_topic')];
+  const groups = topics.map(topic => {
+    const id = topic.getAttribute('aria-controls');
+    return {topic, pin: field.querySelector('[aria-controls="' + id + '"]'), panel: document.getElementById(id)};
+  });
+  const list = board.querySelector('.sport-result_list');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const styles = getComputedStyle(list);
+  const duration = styles.getPropertyValue('--accordion-duration').trim() ||
+    styles.getPropertyValue('--motion-duration').trim() || '300ms';
+  const timing = {
+    duration: parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000),
+    easing: styles.getPropertyValue('--motion-easing').trim() || 'cubic-bezier(.22,1,.36,1)'
+  };
+  // Подбираем высоту всего списка по самому длинному ответу. Сами ответы свободно растут.
+  const measure = () => {
+    const rows = groups.map(({topic, panel}) => {
+      const row = panel.parentElement;
+      return row.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+    });
+    const heights = groups.map(({panel}) => panel.scrollHeight);
+    const height = rows.reduce((sum, h) => sum + h, 0) + Math.max(...heights);
+    list.style.setProperty('--result-height', height / parseFloat(getComputedStyle(document.documentElement).fontSize) + 'rem');
+  };
+  let active;
+  const select = current => {
+    if (current === active) return;
+    const animate = active && !reduce.matches && typeof list.animate === 'function';
+    active = current;
+    const changes = groups.filter(g => g === current || g.topic.getAttribute('aria-expanded') === 'true' || g.motion);
+    const starts = changes.map(({panel}) => ({
+      height: panel.getBoundingClientRect().height + 'px',
+      opacity: panel.getAttribute('aria-hidden') === 'true' && !panel.getBoundingClientRect().height ? 0 : getComputedStyle(panel).opacity
+    }));
+    changes.forEach((group, i) => {
+      const {topic, pin, panel} = group;
+      const open = group === current;
+      group.motion?.cancel();
+      group.motion = null;
+      panel.setAttribute('aria-hidden', String(!open));
+      topic.setAttribute('aria-expanded', String(open));
+      topic.setAttribute('aria-disabled', String(open));
+      pin.setAttribute('aria-expanded', String(open));
+      if (!animate) return;
+      const end = {height: (open ? panel.scrollHeight : 0) + 'px', opacity: open ? 1 : 0};
+      const motion = panel.animate([starts[i], end], timing);
+      group.motion = motion;
+      motion.onfinish = () => {
+        if (group.motion === motion) group.motion = null;
+      };
+    });
+  };
+  groups.forEach(group => {
+    const {topic, pin, panel} = group;
+    [topic, pin].forEach(button => {
+      const highlight = (name, active) => {
+        topic.classList.toggle(name, active);
+        pin.classList.toggle(name, active);
+      };
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') highlight('is-preview', true);
+      });
+      button.addEventListener('pointerleave', () => highlight('is-preview', false));
+      button.addEventListener('focus', () => highlight('is-focused', button.matches(':focus-visible')));
+      button.addEventListener('blur', () => highlight('is-focused', false));
+      button.addEventListener('click', () => {
+        if (active === group) return;
+        select(group);
+        const reveal = () => {
+          if (active !== group) return;
+          const top = topic.getBoundingClientRect().top;
+          if (top < 0 || panel.getBoundingClientRect().bottom > innerHeight) {
+            topic.parentElement.parentElement.scrollIntoView({block: 'nearest', behavior: reduce.matches ? 'instant' : 'smooth'});
+          }
+        };
+        if (group.motion) group.motion.finished.then(reveal, () => {});
+        else reveal();
+      });
+    });
+  });
+  select(groups[0]);
+  field.hidden = false;
+  measure();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measure);
+    groups.forEach(({topic, panel}) => {
+      observer.observe(topic);
+      observer.observe(panel.firstElementChild);
+    });
+  } else {
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => field.classList.toggle('is-active', entry.isIntersecting)).observe(field);
+  }
+})();
+
+/* Запускаем дорожки один раз при появлении диаграммы. */
+(() => {
+  const chart = document.getElementById('survey');
+  if (!chart || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    chart.classList.add('is-visible');
+    observer.disconnect();
+  });
+  observer.observe(chart);
 })();
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});

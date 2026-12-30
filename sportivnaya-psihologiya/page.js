@@ -344,3 +344,119 @@
   plate.classList.add('is-offscreen');
   new IntersectionObserver(entries => plate.classList.toggle('is-offscreen', !entries[0].isIntersecting)).observe(plate);
 })();
+
+/* Тактическая доска. Наведение подсказывает связь, а нажатие открывает тему.
+   Без скрипта все шесть ответов остаются на странице. */
+(() => {
+  const board = document.querySelector('.sport-result_board');
+  if (!board) return;
+  const field = board.querySelector('.sport-result_field');
+  const topics = [...board.querySelectorAll('.sport-result_topic')];
+  const groups = topics.map(topic => {
+    const id = topic.getAttribute('aria-controls');
+    return {topic, pin: field.querySelector('[aria-controls="' + id + '"]'), panel: document.getElementById(id)};
+  });
+  const list = board.querySelector('.sport-result_list');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const styles = getComputedStyle(list);
+  const duration = styles.getPropertyValue('--accordion-duration').trim() ||
+    styles.getPropertyValue('--motion-duration').trim() || '300ms';
+  const timing = {
+    duration: parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000),
+    easing: styles.getPropertyValue('--motion-easing').trim() || 'cubic-bezier(.22,1,.36,1)'
+  };
+  // Подбираем высоту всего списка по самому длинному ответу. Сами ответы свободно растут.
+  const measure = () => {
+    const rows = groups.map(({topic, panel}) => {
+      const row = panel.parentElement;
+      return row.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+    });
+    const heights = groups.map(({panel}) => panel.scrollHeight);
+    const height = rows.reduce((sum, h) => sum + h, 0) + Math.max(...heights);
+    list.style.setProperty('--result-height', height / parseFloat(getComputedStyle(document.documentElement).fontSize) + 'rem');
+  };
+  let active;
+  const select = current => {
+    if (current === active) return;
+    const animate = active && !reduce.matches && typeof list.animate === 'function';
+    active = current;
+    const changes = groups.filter(g => g === current || g.topic.getAttribute('aria-expanded') === 'true' || g.motion);
+    const starts = changes.map(({panel}) => ({
+      height: panel.getBoundingClientRect().height + 'px',
+      opacity: panel.getAttribute('aria-hidden') === 'true' && !panel.getBoundingClientRect().height ? 0 : getComputedStyle(panel).opacity
+    }));
+    changes.forEach((group, i) => {
+      const {topic, pin, panel} = group;
+      const open = group === current;
+      group.motion?.cancel();
+      group.motion = null;
+      panel.setAttribute('aria-hidden', String(!open));
+      topic.setAttribute('aria-expanded', String(open));
+      topic.setAttribute('aria-disabled', String(open));
+      pin.setAttribute('aria-expanded', String(open));
+      if (!animate) return;
+      const end = {height: (open ? panel.scrollHeight : 0) + 'px', opacity: open ? 1 : 0};
+      const motion = panel.animate([starts[i], end], timing);
+      group.motion = motion;
+      motion.onfinish = () => {
+        if (group.motion === motion) group.motion = null;
+      };
+    });
+  };
+  groups.forEach(group => {
+    const {topic, pin, panel} = group;
+    [topic, pin].forEach(button => {
+      const highlight = (name, active) => {
+        topic.classList.toggle(name, active);
+        pin.classList.toggle(name, active);
+      };
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') highlight('is-preview', true);
+      });
+      button.addEventListener('pointerleave', () => highlight('is-preview', false));
+      button.addEventListener('focus', () => highlight('is-focused', button.matches(':focus-visible')));
+      button.addEventListener('blur', () => highlight('is-focused', false));
+      button.addEventListener('click', () => {
+        if (active === group) return;
+        select(group);
+        const reveal = () => {
+          if (active !== group) return;
+          const top = topic.getBoundingClientRect().top;
+          if (top < 0 || panel.getBoundingClientRect().bottom > innerHeight) {
+            topic.parentElement.parentElement.scrollIntoView({block: 'nearest', behavior: reduce.matches ? 'instant' : 'smooth'});
+          }
+        };
+        if (group.motion) group.motion.finished.then(reveal, () => {});
+        else reveal();
+      });
+    });
+  });
+  select(groups[0]);
+  field.hidden = false;
+  measure();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measure);
+    groups.forEach(({topic, panel}) => {
+      observer.observe(topic);
+      observer.observe(panel.firstElementChild);
+    });
+  } else {
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => field.classList.toggle('is-active', entry.isIntersecting)).observe(field);
+  }
+})();
+
+/* Запускаем дорожки один раз при появлении диаграммы. */
+(() => {
+  const chart = document.getElementById('survey');
+  if (!chart || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    chart.classList.add('is-visible');
+    observer.disconnect();
+  });
+  observer.observe(chart);
+})();
