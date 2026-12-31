@@ -1,23 +1,7 @@
-/* Лендинг «Детская психология»: два старта и время занятий из CMS, переключатель групп, вопросы и ответы,
+/* Лендинг «Детская психология»: дата старта и время занятий из CMS, переключатель групп, вопросы и ответы,
    номер посетителя Метрики в заявке. */
 (() => {
-  /* ---------- Два старта из CMS (правки «старт с нуля», 02.12.2026) ----------
-     У курса в CMS (/api/public/course/child-psy) два потока:
-     • «с нуля» — поток, в названии которого есть слова «с нуля» (сейчас 9 декабря);
-     • «для психологов» — любой другой открытый поток (сейчас 25 марта).
-     Открытый поток — со статусом «Идет набор», «Последний шанс» или «Старт в любое время». Так же решает
-     блок цены, поэтому первый экран и цена всегда показывают одни и те же старты.
-
-     Куда ставить, задают метки data-cms в разметке:
-       start-zero — дата старта с нуля («9 декабря», плитки в первом экране и в форме заявки);
-       start-date — дата старта для психологов («25 марта», плитки в первом экране и в форме заявки);
-       schedule — время занятий потока для психологов («По четвергам, 12:00–15:00»).
-
-     Всё, что относится только к старту с нуля, помечено в разметке data-stream="zero": плитки «С нуля» в первом
-     экране и в форме, часы в фактах, карточка в блоке «Даже без опыта», базовый блок в программе, два вопроса в FAQ.
-     Если CMS ответила, а открытого потока «с нуля» в ней нет (ещё не завели или набор закрыли), эти куски
-     прячутся. Если CMS не ответила, остаётся текст из разметки целиком.
-     Подзаголовок первого экрана («Новая профессия с нуля или…») не прячется: после набора его правят руками. */
+  /* Дата старта и расписание основного потока приходят из CMS. */
   const API = 'https://modern-psy-asp-prod-8ceb.twc1.net';
   const SLUG = 'child-psy';
   const OPEN = ['Идет набор', 'Идёт набор', 'Последний шанс', 'Старт в любое время'];
@@ -37,23 +21,18 @@
     return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date).replace(' ', ' ');
   };
 
-  if (document.querySelector('[data-cms], [data-stream]')) {
+  if (document.querySelector('[data-cms]')) {
     getJson('/api/public/course/' + SLUG)
       .then(course => {
         const streams = (course.streams || []).filter(s => s.startDate)
           .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
         const open = streams.filter(s => OPEN.includes(s.status));
-        const zero = open.find(isZero) || null;
         const near = course.nearestStream && !isZero(course.nearestStream) ? course.nearestStream : null;
         const psy = open.find(s => !isZero(s)) || near;
 
-        const zeroStart = zero && dayMonth(zero.startDate);
         const psyStart = psy && dayMonth(psy.startDate);
-        if (zeroStart) put('start-zero', zeroStart);
         if (psyStart) put('start-date', psyStart);
 
-        // нет открытого потока «с нуля» — прячем всё, что про него
-        document.querySelectorAll('[data-stream="zero"]').forEach(node => { node.hidden = !zero; });
 
         /* «По четвергам 12:00–15:00» из CMS → «По четвергам, 12:00–15:00»: запятая перед временем, как в макете */
         const schedule = ((psy && psy.schedule) || '').trim().replace(/\s+(\d{1,2}:\d{2})/, ', $1');
@@ -62,16 +41,6 @@
       .catch(error => console.warn('[child-psy] потоки из CMS не загружены, остался текст страницы', error));
   }
 
-  /* Плитки стартов ведут на свою карточку в блоке цены (#price-zero, #price-psy). Пока в CMS один поток,
-     карточка в блоке цены одна и якорей у неё нет — тогда ведём к началу блока цены. */
-  document.querySelectorAll('[data-start-link]').forEach(link => link.addEventListener('click', event => {
-    const id = (link.getAttribute('href') || '').slice(1);
-    if (!id || document.getElementById(id)) return;
-    const price = document.getElementById('price');
-    if (!price) return;
-    event.preventDefault();
-    price.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  }));
 })();
 
 /* ---------- Блок «Много практики»: переключатель «Малая группа / Большая группа» ----------

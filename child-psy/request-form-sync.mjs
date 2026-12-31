@@ -25,13 +25,9 @@ const js = await fs.readFile(new URL('request-form.js', shared), 'utf8');
 await fs.writeFile(new URL('request-form.css', root), `/* ${note('request-form.css')} */\n${css}`);
 await fs.writeFile(new URL('request-form.js', root), `// ${note('request-form.js')}\n${js}`);
 
-// Два старта плитками под заголовком формы (просьба Дарьи 02.12.2026): как плитки первого экрана, только меньше
-// и без ссылок. Даты — запасной текст: page.js пишет свежие из CMS по тем же меткам, что и в первом экране
-// (start-zero, start-date). Плитка «С нуля» прячется вместе с остальными кусками data-stream="zero",
-// если в CMS нет открытого потока «с нуля». Подписи плиток можно править здесь.
+// Дата старта приходит из CMS, в разметке оставляем запасной текст.
 const NB = '&nbsp;';
-const STARTS = `<ul class="child-psy-signup_starts" aria-label="Старты обучения">`
-  + `<li class="child-psy-signup_start" data-stream="zero"><span class="body-text_component is-caption">С${NB}нуля</span><span class="content-heading_component is-compact" data-cms="start-zero">9${NB}декабря</span></li>`
+const STARTS = `<ul class="child-psy-signup_starts" aria-label="Старт обучения">`
   + `<li class="child-psy-signup_start"><span class="body-text_component is-caption">Для${NB}психологов</span><span class="content-heading_component is-compact" data-cms="start-date">25${NB}марта</span></li>`
   + `</ul>`;
 const markup = renderRequestForm(FORM, {id: 'signup-form'})
